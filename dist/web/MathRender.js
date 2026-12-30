@@ -980,7 +980,12 @@ var parseLinkTypes = memo((stream2) => {
     return pair({ type: TYPES.linkTypes, MacroApp }, nextStream2);
   }, () => {
     const { left: Link, right: nextStream2 } = parseLink(stream2);
+    if (Link.LinkRef?.id.startsWith("^") && stream2.tail().head().type === "^")
+      throw ERROR2;
     return pair({ type: TYPES.linkTypes, Link }, nextStream2);
+  }, () => {
+    const { left: Footnote, right: nextStream2 } = parseFootnote(stream2);
+    return pair({ type: TYPES.linkTypes, Footnote }, nextStream2);
   }, () => {
     const { left: Media, right: nextStream2 } = parseMedia(stream2);
     return pair({ type: TYPES.linkTypes, Media }, nextStream2);
@@ -15871,13 +15876,36 @@ class Render {
     return returnOne([
       {
         predicate: (l) => !!l.AnonLink,
-        value: (l) => this.renderAnonLink(l.AnonLink, context)
+        value: (l) => this.renderLinkParts(l.AnonLink, context, (part) => this.renderAnonLink(part, context))
       },
       {
         predicate: (l) => !!l.LinkRef,
-        value: (l) => this.renderLinkRef(l.LinkRef, context)
+        value: (l) => this.renderLinkParts(l.LinkRef, context, (part) => this.renderLinkRef(part, context))
       }
     ])(link);
+  }
+  renderLinkParts(link, context, renderPart) {
+    const { LinkExpression } = link;
+    const { expressions } = LinkExpression;
+    if (!expressions.some((expr) => expr.Footnote))
+      return renderPart(link);
+    const container = buildDom();
+    let start = 0;
+    const appendLink = (end) => {
+      if (start === end)
+        return;
+      const part = { ...LinkExpression, expressions: expressions.slice(start, end) };
+      container.appendChild(renderPart({ ...link, LinkExpression: part }));
+    };
+    expressions.forEach(({ Footnote }, i2) => {
+      if (!Footnote)
+        return;
+      appendLink(i2);
+      container.appendChild(this.renderFootnote(Footnote, context));
+      start = i2 + 1;
+    });
+    appendLink(expressions.length);
+    return container;
   }
   renderAnonLink(anonLink, context) {
     const { LinkExpression, link: hyperlink } = anonLink;
@@ -15955,7 +15983,12 @@ class Render {
       footnotes.domBuilder = footnotesDiv;
     }
     context.finalActions.push(() => {
-      footnotes.domBuilder.getChildren()[1].insertChild(footnotes.id2label[id] - 1, buildDom("li").appendChild(this.renderExpression(Expression, context), ...footnotes.id2dom[id].map((_, i2) => buildDom("a").attr("id", `fnDef${id}`).attr("href", `#fn${id}-${i2}`).inner("↩"))));
+      footnotes.domBuilder.getChildren()[1].insertChild(footnotes.id2label[id] - 1, buildDom("li").appendChild(this.renderExpression(Expression, context), ...footnotes.id2dom[id].map((_, i2) => {
+        const backlink = buildDom("a");
+        if (i2 === 0)
+          backlink.attr("id", `fnDef${id}`);
+        return backlink.attr("href", `#fn${id}-${i2}`).inner("↩");
+      })));
       footnotes.id2dom[id].forEach((dom) => dom.attr("href", `#fnDef${id}`));
     });
     return buildDom("div");

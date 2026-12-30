@@ -248,13 +248,39 @@ export class Render {
     return returnOne([
       {
         predicate: l => !!l.AnonLink,
-        value: l => this.renderAnonLink(l.AnonLink, context)
+        value: l => this.renderLinkParts(l.AnonLink, context, part => this.renderAnonLink(part, context))
       },
       {
         predicate: l => !!l.LinkRef,
-        value: l => this.renderLinkRef(l.LinkRef, context)
+        value: l => this.renderLinkParts(l.LinkRef, context, part => this.renderLinkRef(part, context))
       }
     ])(link)
+  }
+
+  /**
+   * (link, context, renderPart) => DomBuilder
+   */
+  renderLinkParts(link, context, renderPart) {
+    const { LinkExpression } = link;
+    const { expressions } = LinkExpression;
+    if (!expressions.some(expr => expr.Footnote)) return renderPart(link);
+
+    // Footnotes have their own anchors. Link the text on either side separately.
+    const container = buildDom();
+    let start = 0;
+    const appendLink = end => {
+      if (start === end) return;
+      const part = { ...LinkExpression, expressions: expressions.slice(start, end) };
+      container.appendChild(renderPart({ ...link, LinkExpression: part }));
+    };
+    expressions.forEach(({ Footnote }, i) => {
+      if (!Footnote) return;
+      appendLink(i);
+      container.appendChild(this.renderFootnote(Footnote, context));
+      start = i + 1;
+    });
+    appendLink(expressions.length);
+    return container;
   }
 
   /**
@@ -381,10 +407,11 @@ export class Render {
           buildDom("li")
             .appendChild(
               this.renderExpression(Expression, context),
-              ...footnotes.id2dom[id].map((_, i) => buildDom("a")
-                .attr("id", `fnDef${id}`)
-                .attr("href", `#fn${id}-${i}`)
-                .inner("↩"))
+              ...footnotes.id2dom[id].map((_, i) => {
+                const backlink = buildDom("a");
+                if (i === 0) backlink.attr("id", `fnDef${id}`);
+                return backlink.attr("href", `#fn${id}-${i}`).inner("↩");
+              })
             )
         );
       footnotes.id2dom[id].forEach(dom => dom.attr("href", `#fnDef${id}`));
