@@ -980,7 +980,12 @@ var parseLinkTypes = memo((stream2) => {
     return pair({ type: TYPES.linkTypes, MacroApp }, nextStream);
   }, () => {
     const { left: Link, right: nextStream } = parseLink(stream2);
+    if (Link.LinkRef?.id.startsWith("^") && stream2.tail().head().type === "^")
+      throw ERROR2;
     return pair({ type: TYPES.linkTypes, Link }, nextStream);
+  }, () => {
+    const { left: Footnote, right: nextStream } = parseFootnote(stream2);
+    return pair({ type: TYPES.linkTypes, Footnote }, nextStream);
   }, () => {
     const { left: Media, right: nextStream } = parseMedia(stream2);
     return pair({ type: TYPES.linkTypes, Media }, nextStream);

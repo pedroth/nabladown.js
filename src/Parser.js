@@ -79,6 +79,7 @@ import {
  *              Bold / 
  *              MacroApp / 
  *              Link /
+ *              Footnote /
  *              Media / 
  *              Html / 
  *              SingleBut("\n", "]")
@@ -636,7 +637,13 @@ const parseLinkTypes = memo((stream) => {
     },
     () => {
       const { left: Link, right: nextStream } = parseLink(stream);
+      // Two adjacent footnotes like [^1][^2] look like a reference link.
+      if (Link.LinkRef?.id.startsWith("^") && stream.tail().head().type === "^") throw ERROR;
       return pair({ type: TYPES.linkTypes, Link }, nextStream);
+    },
+    () => {
+      const { left: Footnote, right: nextStream } = parseFootnote(stream);
+      return pair({ type: TYPES.linkTypes, Footnote }, nextStream);
     },
     () => {
       const { left: Media, right: nextStream } = parseMedia(stream);

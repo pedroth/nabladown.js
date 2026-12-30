@@ -1,0 +1,13 @@
+# hello [^1]
+
+A [link with footnote[^2]](https://pedroth.github.io)
+
+An ![image [^1]](https://picsum.photos/640/480)
+
+[before[^1][^2] and *after*][site]
+
+![See [^example][site]](example.png)
+
+[site]: https://pedroth.github.io
+[^1]: Some test
+[^2]: Another
