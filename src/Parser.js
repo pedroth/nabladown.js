@@ -222,7 +222,9 @@ export const TYPES = {
  * parse: String => Abstract syntactic tree
  */
 export function parse(string) {
-  const charStream = stream(string);
+  // lines must end with "\n" to be parsed, including the last one
+  const input = string && !string.endsWith("\n") ? `${string}\n` : string;
+  const charStream = stream(input);
   const tokenStream = tokenizer(charStream);
   const document = parseDocument(tokenStream,);
   return document.left;

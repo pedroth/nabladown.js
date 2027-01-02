@@ -1,21 +1,3 @@
-var __create = Object.create;
-var __getProtoOf = Object.getPrototypeOf;
-var __defProp = Object.defineProperty;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __toESM = (mod, isNodeMode, target) => {
-  target = mod != null ? __create(__getProtoOf(mod)) : {};
-  const to = isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target;
-  for (let key of __getOwnPropNames(mod))
-    if (!__hasOwnProp.call(to, key))
-      __defProp(to, key, {
-        get: () => mod[key],
-        enumerable: true
-      });
-  return to;
-};
-var __commonJS = (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, mod), mod.exports);
-
 // src/Monads.js
 function success(x) {
   return {
@@ -300,11 +282,11 @@ function stream(stringOrArray, index = 0) {
   return ans;
 }
 function eatNSymbol(n, symbolPredicate) {
-  return function(stream2) {
+  return function(stream) {
     if (n === 0)
-      return stream2;
-    if (symbolPredicate(stream2)) {
-      return eatNSymbol(n - 1, symbolPredicate)(stream2.tail());
+      return stream;
+    if (symbolPredicate(stream)) {
+      return eatNSymbol(n - 1, symbolPredicate)(stream.tail());
     }
     throw new Error(`Caught error while eating ${n} symbols`);
   };
@@ -501,8 +483,8 @@ function tokenSymbol(symbol) {
   return {
     symbol,
     lookahead: () => sym[0],
-    parse: (stream2) => {
-      let s = stream2;
+    parse: (stream) => {
+      let s = stream;
       let i = 0;
       while (i < sym.length) {
         if (s.head() === sym[i]) {
@@ -520,9 +502,9 @@ function tokenRepeat(symbol, repeat) {
   return {
     symbol,
     lookahead: () => symbol,
-    parse: (stream2) => {
+    parse: (stream) => {
       let n = repeat;
-      let auxStream = stream2;
+      let auxStream = stream;
       let textArray = [];
       while (auxStream.head() === symbol && n > 0) {
         n--;
@@ -538,12 +520,12 @@ function tokenRepeat(symbol, repeat) {
   };
 }
 function tokenOrderedList() {
-  const orderedListParser = (stream2) => {
-    const char = stream2.head();
+  const orderedListParser = (stream) => {
+    const char = stream.head();
     if (Number.isNaN(Number.parseInt(char))) {
       throw ERROR;
     }
-    const nextStream = stream2.tail();
+    const nextStream = stream.tail();
     return or(() => {
       const { left: token, right: nextNextStream } = orderedListParser(nextStream);
       return pair(tokenBuilder().type(ORDER_LIST_SYMBOL).text(char + token.text).build(), nextNextStream);
@@ -579,10 +561,10 @@ function orToken(...tokenParsers) {
     }
     orMap.put(lookAhead, parse);
   });
-  return (stream2) => {
-    const char = stream2.head();
+  return (stream) => {
+    const char = stream.head();
     const parsers = orMap.get(char) || [];
-    return or(...parsers.map((parser) => () => parser(stream2)), ...defaultParsers.map((parser) => () => parser(stream2)));
+    return or(...parsers.map((parser) => () => parser(stream)), ...defaultParsers.map((parser) => () => parser(stream)));
   };
 }
 var TOKENS_PARSERS = [
@@ -628,8 +610,8 @@ function tokenText() {
   return {
     symbol: TEXT_SYMBOL,
     lookahead: () => {},
-    parse: (stream2) => {
-      let s = stream2;
+    parse: (stream) => {
+      let s = stream;
       const token = [];
       let isFirstChar = true;
       while (!s.isEmpty()) {
@@ -657,11 +639,11 @@ function tokenizer(charStream) {
 }
 var ALL_SYMBOLS = [...TOKENS_PARSERS.map(({ symbol }) => symbol), TEXT_SYMBOL];
 export {
-  tokenizer,
-  TEXT_SYMBOL,
-  ORDER_LIST_SYMBOL,
-  MACRO_IMPORT_SYMBOL,
-  LINE_SEPARATOR_SYMBOL,
+  ALL_SYMBOLS,
   CODE_SYMBOL,
-  ALL_SYMBOLS
+  LINE_SEPARATOR_SYMBOL,
+  MACRO_IMPORT_SYMBOL,
+  ORDER_LIST_SYMBOL,
+  TEXT_SYMBOL,
+  tokenizer
 };

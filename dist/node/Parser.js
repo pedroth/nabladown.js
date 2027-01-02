@@ -1,21 +1,3 @@
-var __create = Object.create;
-var __getProtoOf = Object.getPrototypeOf;
-var __defProp = Object.defineProperty;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __toESM = (mod, isNodeMode, target) => {
-  target = mod != null ? __create(__getProtoOf(mod)) : {};
-  const to = isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target;
-  for (let key of __getOwnPropNames(mod))
-    if (!__hasOwnProp.call(to, key))
-      __defProp(to, key, {
-        get: () => mod[key],
-        enumerable: true
-      });
-  return to;
-};
-var __commonJS = (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, mod), mod.exports);
-
 // src/Monads.js
 function success(x) {
   return {
@@ -300,11 +282,11 @@ function stream(stringOrArray, index = 0) {
   return ans;
 }
 function eatNSymbol(n, symbolPredicate) {
-  return function(stream2) {
+  return function(stream) {
     if (n === 0)
-      return stream2;
-    if (symbolPredicate(stream2)) {
-      return eatNSymbol(n - 1, symbolPredicate)(stream2.tail());
+      return stream;
+    if (symbolPredicate(stream)) {
+      return eatNSymbol(n - 1, symbolPredicate)(stream.tail());
     }
     throw new Error(`Caught error while eating ${n} symbols`);
   };
@@ -501,8 +483,8 @@ function tokenSymbol(symbol) {
   return {
     symbol,
     lookahead: () => sym[0],
-    parse: (stream2) => {
-      let s = stream2;
+    parse: (stream) => {
+      let s = stream;
       let i = 0;
       while (i < sym.length) {
         if (s.head() === sym[i]) {
@@ -520,9 +502,9 @@ function tokenRepeat(symbol, repeat) {
   return {
     symbol,
     lookahead: () => symbol,
-    parse: (stream2) => {
+    parse: (stream) => {
       let n = repeat;
-      let auxStream = stream2;
+      let auxStream = stream;
       let textArray = [];
       while (auxStream.head() === symbol && n > 0) {
         n--;
@@ -538,12 +520,12 @@ function tokenRepeat(symbol, repeat) {
   };
 }
 function tokenOrderedList() {
-  const orderedListParser = (stream2) => {
-    const char = stream2.head();
+  const orderedListParser = (stream) => {
+    const char = stream.head();
     if (Number.isNaN(Number.parseInt(char))) {
       throw ERROR;
     }
-    const nextStream = stream2.tail();
+    const nextStream = stream.tail();
     return or(() => {
       const { left: token, right: nextNextStream } = orderedListParser(nextStream);
       return pair(tokenBuilder().type(ORDER_LIST_SYMBOL).text(char + token.text).build(), nextNextStream);
@@ -579,10 +561,10 @@ function orToken(...tokenParsers) {
     }
     orMap.put(lookAhead, parse);
   });
-  return (stream2) => {
-    const char = stream2.head();
+  return (stream) => {
+    const char = stream.head();
     const parsers = orMap.get(char) || [];
-    return or(...parsers.map((parser) => () => parser(stream2)), ...defaultParsers.map((parser) => () => parser(stream2)));
+    return or(...parsers.map((parser) => () => parser(stream)), ...defaultParsers.map((parser) => () => parser(stream)));
   };
 }
 var TOKENS_PARSERS = [
@@ -628,8 +610,8 @@ function tokenText() {
   return {
     symbol: TEXT_SYMBOL,
     lookahead: () => {},
-    parse: (stream2) => {
-      let s = stream2;
+    parse: (stream) => {
+      let s = stream;
       const token = [];
       let isFirstChar = true;
       while (!s.isEmpty()) {
@@ -712,14 +694,17 @@ var TYPES = {
   attrs: "attrs"
 };
 function parse(string) {
-  const charStream = stream(string);
+  const input = string && !string.endsWith(`
+`) ? `${string}
+` : string;
+  const charStream = stream(input);
   const tokenStream = tokenizer(charStream);
   const document2 = parseDocument(tokenStream);
   return document2.left;
 }
-var parseDocument = memo((stream2) => {
+var parseDocument = memo((stream) => {
   return or(() => {
-    const { left: paragraph, right: nextStream1 } = parseParagraph(stream2);
+    const { left: paragraph, right: nextStream1 } = parseParagraph(stream);
     const { left: document2, right: nextStream2 } = parseDocument(nextStream1);
     return pair({
       type: TYPES.document,
@@ -728,14 +713,14 @@ var parseDocument = memo((stream2) => {
   }, () => pair({
     type: TYPES.document,
     paragraphs: []
-  }, stream2));
+  }, stream));
 });
-var parseParagraph = memo((stream2) => {
+var parseParagraph = memo((stream) => {
   return or(() => {
-    const { left: List, right: nextStream } = parseList(0)(stream2);
+    const { left: List, right: nextStream } = parseList(0)(stream);
     return pair({ type: TYPES.paragraph, List }, nextStream);
   }, () => {
-    const { left: Statement, right: nextStream } = parseStatement(stream2);
+    const { left: Statement, right: nextStream } = parseStatement(stream);
     if (nextStream.head().type === `
 `) {
       return pair({ type: TYPES.paragraph, Statement }, nextStream.tail());
@@ -743,36 +728,36 @@ var parseParagraph = memo((stream2) => {
     throw ERROR2;
   });
 });
-var parseStatement = memo((stream2) => {
+var parseStatement = memo((stream) => {
   return or(() => {
-    const { left: Title, right: nextStream } = parseTitle(stream2);
+    const { left: Title, right: nextStream } = parseTitle(stream);
     return pair({ type: TYPES.statement, Title }, nextStream);
   }, () => {
-    const { left: FootnoteDef, right: nextStream } = parseFootnoteDef(stream2);
+    const { left: FootnoteDef, right: nextStream } = parseFootnoteDef(stream);
     return pair({ type: TYPES.statement, FootnoteDef }, nextStream);
   }, () => {
-    const { left: LinkRefDef, right: nextStream } = parseLinkRefDef(stream2);
+    const { left: LinkRefDef, right: nextStream } = parseLinkRefDef(stream);
     return pair({ type: TYPES.statement, LinkRefDef }, nextStream);
   }, () => {
-    const { left: Break, right: nextStream } = parseBreak(stream2);
+    const { left: Break, right: nextStream } = parseBreak(stream);
     return pair({ type: TYPES.statement, Break }, nextStream);
   }, () => {
-    const { left: Expression, right: nextStream } = parseExpression(stream2);
+    const { left: Expression, right: nextStream } = parseExpression(stream);
     return pair({ type: TYPES.statement, Expression }, nextStream);
   });
 });
-var parseTitle = memo((stream2) => {
-  if (stream2.head().type === "#") {
-    const level = stream2.head().repeat;
-    const filterNextSpace = filterSpace(stream2.tail());
+var parseTitle = memo((stream) => {
+  if (stream.head().type === "#") {
+    const level = stream.head().repeat;
+    const filterNextSpace = filterSpace(stream.tail());
     const { left: Expression, right: nextStream } = parseExpression(filterNextSpace);
     return pair({ type: TYPES.title, Expression, level }, nextStream);
   }
   throw ERROR2;
 });
-var parseExpression = memo((stream2) => {
+var parseExpression = memo((stream) => {
   return or(() => {
-    const { left: ExpressionTypes, right: nextStream } = parseExpressionTypes(stream2);
+    const { left: ExpressionTypes, right: nextStream } = parseExpressionTypes(stream);
     const { left: Expression, right: nextNextStream } = parseExpression(nextStream);
     return pair({
       type: TYPES.expression,
@@ -781,49 +766,49 @@ var parseExpression = memo((stream2) => {
   }, () => pair({
     type: TYPES.expression,
     expressions: []
-  }, stream2));
+  }, stream));
 });
-var parseExpressionTypes = memo((stream2) => {
+var parseExpressionTypes = memo((stream) => {
   return or(() => {
-    const { left: Formula, right: nextStream } = parseFormula(stream2);
+    const { left: Formula, right: nextStream } = parseFormula(stream);
     return pair({ type: TYPES.expressionTypes, Formula }, nextStream);
   }, () => {
-    const { left: Code, right: nextStream } = parseCode(stream2);
+    const { left: Code, right: nextStream } = parseCode(stream);
     return pair({ type: TYPES.expressionTypes, Code }, nextStream);
   }, () => {
-    const { left: Footnote, right: nextStream } = parseFootnote(stream2);
+    const { left: Footnote, right: nextStream } = parseFootnote(stream);
     return pair({ type: TYPES.expressionTypes, Footnote }, nextStream);
   }, () => {
-    const { left: Link, right: nextStream } = parseLink(stream2);
+    const { left: Link, right: nextStream } = parseLink(stream);
     return pair({ type: TYPES.expressionTypes, Link }, nextStream);
   }, () => {
-    const { left: Media, right: nextStream } = parseMedia(stream2);
+    const { left: Media, right: nextStream } = parseMedia(stream);
     return pair({ type: TYPES.expressionTypes, Media }, nextStream);
   }, () => {
-    const { left: Italic, right: nextStream } = parseItalic(stream2);
+    const { left: Italic, right: nextStream } = parseItalic(stream);
     return pair({ type: TYPES.expressionTypes, Italic }, nextStream);
   }, () => {
-    const { left: Bold, right: nextStream } = parseBold(stream2);
+    const { left: Bold, right: nextStream } = parseBold(stream);
     return pair({ type: TYPES.expressionTypes, Bold }, nextStream);
   }, () => {
-    const { left: MacroDef, right: nextStream } = parseMacroDef(stream2);
+    const { left: MacroDef, right: nextStream } = parseMacroDef(stream);
     return pair({ type: TYPES.expressionTypes, MacroDef }, nextStream);
   }, () => {
-    const { left: MacroApp, right: nextStream } = parseMacroApp(stream2);
+    const { left: MacroApp, right: nextStream } = parseMacroApp(stream);
     return pair({ type: TYPES.expressionTypes, MacroApp }, nextStream);
   }, () => {
-    const { left: Html, right: nextStream } = parseHtml(stream2);
+    const { left: Html, right: nextStream } = parseHtml(stream);
     return pair({ type: TYPES.expressionTypes, Html }, nextStream);
   }, () => {
-    const { left: Text, right: nextStream } = parseText(stream2);
+    const { left: Text, right: nextStream } = parseText(stream);
     return pair({ type: TYPES.expressionTypes, Text }, nextStream);
   });
 });
-var parseFormula = memo((stream2) => {
-  const token = stream2.head();
+var parseFormula = memo((stream) => {
+  const token = stream.head();
   const repeat = token.repeat;
   if (token.type === "$") {
-    const { left: AnyBut, right: nextStream } = parseAnyBut((token2) => token2.type === "$")(stream2.tail());
+    const { left: AnyBut, right: nextStream } = parseAnyBut((token) => token.type === "$")(stream.tail());
     const nextToken = nextStream.head();
     if (nextToken.type === "$" && nextToken?.repeat === repeat) {
       return pair({
@@ -836,8 +821,8 @@ var parseFormula = memo((stream2) => {
   throw ERROR2;
 });
 function parseAnyBut(tokenPredicate) {
-  return memo((stream2) => {
-    let nextStream = stream2;
+  return memo((stream) => {
+    let nextStream = stream;
     const textArray = [];
     while (!nextStream.isEmpty() && !tokenPredicate(nextStream.head())) {
       textArray.push(nextStream.head().text);
@@ -846,32 +831,32 @@ function parseAnyBut(tokenPredicate) {
     return pair({ type: TYPES.anyBut, text: textArray.join("") }, nextStream);
   });
 }
-var parseCode = memo((stream2) => {
+var parseCode = memo((stream) => {
   return or(() => {
-    const { left: LineCode, right: nextStream } = parseLineCode(stream2);
+    const { left: LineCode, right: nextStream } = parseLineCode(stream);
     return pair({ type: TYPES.code, LineCode }, nextStream);
   }, () => {
-    const { left: BlockCode, right: nextStream } = parseBlockCode(stream2);
+    const { left: BlockCode, right: nextStream } = parseBlockCode(stream);
     return pair({ type: TYPES.code, BlockCode }, nextStream);
   });
 });
-var parseLineCode = memo((stream2) => {
+var parseLineCode = memo((stream) => {
   const lineCodeTokenPredicate = (t) => t.type === "`";
-  const token = stream2.head();
+  const token = stream.head();
   if (lineCodeTokenPredicate(token)) {
-    const { left: AnyBut, right: nextStream } = parseAnyBut((t) => lineCodeTokenPredicate(t))(stream2.tail());
+    const { left: AnyBut, right: nextStream } = parseAnyBut((t) => lineCodeTokenPredicate(t))(stream.tail());
     if (lineCodeTokenPredicate(nextStream.head())) {
       return pair({ type: TYPES.lineCode, code: AnyBut.text }, nextStream.tail());
     }
   }
   throw ERROR2;
 });
-var parseBlockCode = memo((stream2) => {
+var parseBlockCode = memo((stream) => {
   const blockCodeTokenPredicate = (t) => t.type === CODE_SYMBOL;
-  const token = stream2.head();
+  const token = stream.head();
   if (blockCodeTokenPredicate(token)) {
     const { left: languageAnyBut, right: nextStream } = parseAnyBut((t) => t.type === `
-`)(stream2.tail());
+`)(stream.tail());
     const { left: AnyBut, right: nextNextStream } = parseAnyBut(blockCodeTokenPredicate)(nextStream.tail());
     if (blockCodeTokenPredicate(nextNextStream.head())) {
       return pair({
@@ -883,19 +868,19 @@ var parseBlockCode = memo((stream2) => {
   }
   throw ERROR2;
 });
-var parseLink = memo((stream2) => {
+var parseLink = memo((stream) => {
   return or(() => {
-    const { left: AnonLink, right: nextStream } = parseAnonLink(stream2);
+    const { left: AnonLink, right: nextStream } = parseAnonLink(stream);
     return pair({ type: TYPES.link, AnonLink }, nextStream);
   }, () => {
-    const { left: LinkRef, right: nextStream } = parseLinkRef(stream2);
+    const { left: LinkRef, right: nextStream } = parseLinkRef(stream);
     return pair({ type: TYPES.link, LinkRef }, nextStream);
   });
 });
 function createStringParser(string) {
   let tokenStream = tokenizer(stream(string));
-  return memo((stream2) => {
-    let s = stream2;
+  return memo((stream) => {
+    let s = stream;
     while (!tokenStream.isEmpty()) {
       if (s.head().text !== tokenStream.head().text)
         throw ERROR2;
@@ -905,9 +890,9 @@ function createStringParser(string) {
     return pair(string, s);
   });
 }
-var parseAnonLink = memo((stream2) => {
+var parseAnonLink = memo((stream) => {
   return or(() => {
-    const cleanStream = eatSpaces(stream2);
+    const cleanStream = eatSpaces(stream);
     const { left: httpStr, right: nextStream } = or(() => createStringParser("https://")(cleanStream), () => createStringParser("http://")(cleanStream));
     const { left: AnyBut, right: nextStream2 } = parseAnyBut((s) => s.type === " " || s.type === `
 ` || s.type === "\t")(nextStream);
@@ -921,7 +906,7 @@ var parseAnonLink = memo((stream2) => {
       link: url
     }, nextStream2);
   }, () => {
-    return success(stream2).filter((nextStream) => {
+    return success(stream).filter((nextStream) => {
       const token = nextStream.head();
       return token.type === "[";
     }).map((nextStream) => {
@@ -949,49 +934,49 @@ var parseAnonLink = memo((stream2) => {
     });
   });
 });
-var parseLinkExpression = memo((stream2) => {
+var parseLinkExpression = memo((stream) => {
   return or(() => {
-    const { left: LinkTypes, right: nextStream } = parseLinkTypes(stream2);
+    const { left: LinkTypes, right: nextStream } = parseLinkTypes(stream);
     const { left: LinkExpression, right: nextNextStream } = parseLinkExpression(nextStream);
     return pair({
       type: TYPES.linkExpression,
       expressions: simplifySingleBut([LinkTypes, ...LinkExpression.expressions])
     }, nextNextStream);
-  }, () => pair({ type: TYPES.linkExpression, expressions: [] }, stream2));
+  }, () => pair({ type: TYPES.linkExpression, expressions: [] }, stream));
 });
-var parseLinkTypes = memo((stream2) => {
+var parseLinkTypes = memo((stream) => {
   return or(() => {
-    const { left: Formula, right: nextStream } = parseFormula(stream2);
+    const { left: Formula, right: nextStream } = parseFormula(stream);
     return pair({ type: TYPES.linkTypes, Formula }, nextStream);
   }, () => {
-    const { left: Html, right: nextStream } = parseHtml(stream2);
+    const { left: Html, right: nextStream } = parseHtml(stream);
     return pair({ type: TYPES.linkTypes, Html }, nextStream);
   }, () => {
-    const { left: Code, right: nextStream } = parseCode(stream2);
+    const { left: Code, right: nextStream } = parseCode(stream);
     return pair({ type: TYPES.linkTypes, Code }, nextStream);
   }, () => {
-    const { left: Italic, right: nextStream } = parseItalic(stream2);
+    const { left: Italic, right: nextStream } = parseItalic(stream);
     return pair({ type: TYPES.linkTypes, Italic }, nextStream);
   }, () => {
-    const { left: Bold, right: nextStream } = parseBold(stream2);
+    const { left: Bold, right: nextStream } = parseBold(stream);
     return pair({ type: TYPES.linkTypes, Bold }, nextStream);
   }, () => {
-    const { left: MacroApp, right: nextStream } = parseMacroApp(stream2);
+    const { left: MacroApp, right: nextStream } = parseMacroApp(stream);
     return pair({ type: TYPES.linkTypes, MacroApp }, nextStream);
   }, () => {
-    const { left: Link, right: nextStream } = parseLink(stream2);
+    const { left: Link, right: nextStream } = parseLink(stream);
     return pair({ type: TYPES.linkTypes, Link }, nextStream);
   }, () => {
-    const { left: Media, right: nextStream } = parseMedia(stream2);
+    const { left: Media, right: nextStream } = parseMedia(stream);
     return pair({ type: TYPES.linkTypes, Media }, nextStream);
   }, () => {
     const { left: SingleBut, right: nextStream } = parseSingleBut((token) => [`
-`, "]"].includes(token.type))(stream2);
+`, "]"].includes(token.type))(stream);
     return pair({ type: TYPES.linkTypes, SingleBut }, nextStream);
   });
 });
-var parseLinkRef = memo((stream2) => {
-  return success(stream2).filter((nextStream) => {
+var parseLinkRef = memo((stream) => {
+  return success(stream).filter((nextStream) => {
     const token = nextStream.head();
     return token.type === "[";
   }).map((nextStream) => {
@@ -1018,8 +1003,8 @@ var parseLinkRef = memo((stream2) => {
     throw ERROR2;
   });
 });
-var parseLinkRefDef = memo((stream2) => {
-  return success(stream2).filter((nextStream) => {
+var parseLinkRefDef = memo((stream) => {
+  return success(stream).filter((nextStream) => {
     const token = nextStream.head();
     return token.type === "[";
   }).map((nextStream) => {
@@ -1040,9 +1025,9 @@ var parseLinkRefDef = memo((stream2) => {
     throw ERROR2;
   });
 });
-var parseFootnote = memo((stream2) => {
-  if (stream2.head().type === "[") {
-    const nextStream = stream2.tail();
+var parseFootnote = memo((stream) => {
+  if (stream.head().type === "[") {
+    const nextStream = stream.tail();
     if (nextStream.head().type === "^") {
       const { left: AnyBut, right: nextStream1 } = parseAnyBut((token) => token.type === "]")(nextStream.tail());
       return pair({ type: TYPES.footnote, id: AnyBut.text }, nextStream1.tail());
@@ -1050,8 +1035,8 @@ var parseFootnote = memo((stream2) => {
   }
   throw ERROR2;
 });
-var parseFootnoteDef = memo((stream2) => {
-  return success(stream2).filter((nextStream) => {
+var parseFootnoteDef = memo((stream) => {
+  return success(stream).filter((nextStream) => {
     const token = nextStream.head();
     return token.type === "[";
   }).filter((nextStream) => {
@@ -1074,8 +1059,8 @@ var parseFootnoteDef = memo((stream2) => {
     throw ERROR2;
   });
 });
-var parseItalic = memo((stream2) => {
-  return success(stream2).filter((nextStream) => {
+var parseItalic = memo((stream) => {
+  return success(stream).filter((nextStream) => {
     const token = nextStream.head();
     return token.type === "_";
   }).map((nextStream) => {
@@ -1089,34 +1074,34 @@ var parseItalic = memo((stream2) => {
     throw ERROR2;
   });
 });
-var parseItalicExpression = memo((stream2) => {
+var parseItalicExpression = memo((stream) => {
   return or(() => {
-    const { left: ItalicType, right: nextStream } = parseItalicType(stream2);
+    const { left: ItalicType, right: nextStream } = parseItalicType(stream);
     const { left: ItalicExpression, right: nextNextStream } = parseItalicExpression(nextStream);
     return pair({
       type: TYPES.italicExpression,
       expressions: simplifySingleBut([ItalicType, ...ItalicExpression.expressions])
     }, nextNextStream);
-  }, () => pair({ type: TYPES.italicExpression, expressions: [] }, stream2));
+  }, () => pair({ type: TYPES.italicExpression, expressions: [] }, stream));
 });
-var parseItalicType = memo((stream2) => {
+var parseItalicType = memo((stream) => {
   return or(() => {
-    const { left: Bold, right: nextStream } = parseBold(stream2);
+    const { left: Bold, right: nextStream } = parseBold(stream);
     return pair({ type: TYPES.italicType, Bold }, nextStream);
   }, () => {
-    const { left: Link, right: nextStream } = parseLink(stream2);
+    const { left: Link, right: nextStream } = parseLink(stream);
     return pair({ type: TYPES.italicType, Link }, nextStream);
   }, () => {
-    const { left: MacroApp, right: nextStream } = parseMacroApp(stream2);
+    const { left: MacroApp, right: nextStream } = parseMacroApp(stream);
     return pair({ type: TYPES.italicType, MacroApp }, nextStream);
   }, () => {
     const { left: SingleBut, right: nextStream } = parseSingleBut((token) => [`
-`, "_"].includes(token.type))(stream2);
+`, "_"].includes(token.type))(stream);
     return pair({ type: TYPES.italicType, SingleBut }, nextStream);
   });
 });
-var parseBold = memo((stream2) => {
-  return success(stream2).filter((nextStream) => {
+var parseBold = memo((stream) => {
+  return success(stream).filter((nextStream) => {
     const token = nextStream.head();
     return token.type === "*";
   }).map((nextStream) => {
@@ -1130,56 +1115,56 @@ var parseBold = memo((stream2) => {
     throw ERROR2;
   });
 });
-var parseBoldExpression = memo((stream2) => {
+var parseBoldExpression = memo((stream) => {
   return or(() => {
-    const { left: BoldType, right: nextStream } = parseBoldType(stream2);
+    const { left: BoldType, right: nextStream } = parseBoldType(stream);
     const { left: BoldExpression, right: nextNextStream } = parseBoldExpression(nextStream);
     return pair({
       type: TYPES.boldExpression,
       expressions: simplifySingleBut([BoldType, ...BoldExpression.expressions])
     }, nextNextStream);
-  }, () => pair({ type: TYPES.boldExpression, expressions: [] }, stream2));
+  }, () => pair({ type: TYPES.boldExpression, expressions: [] }, stream));
 });
-var parseBoldType = memo((stream2) => {
+var parseBoldType = memo((stream) => {
   return or(() => {
-    const { left: Italic, right: nextStream } = parseItalic(stream2);
+    const { left: Italic, right: nextStream } = parseItalic(stream);
     return pair({ type: TYPES.boldType, Italic }, nextStream);
   }, () => {
-    const { left: Link, right: nextStream } = parseLink(stream2);
+    const { left: Link, right: nextStream } = parseLink(stream);
     return pair({ type: TYPES.boldType, Link }, nextStream);
   }, () => {
-    const { left: MacroApp, right: nextStream } = parseMacroApp(stream2);
+    const { left: MacroApp, right: nextStream } = parseMacroApp(stream);
     return pair({ type: TYPES.boldType, MacroApp }, nextStream);
   }, () => {
     const { left: SingleBut, right: nextStream } = parseSingleBut((token) => [`
-`, "*"].includes(token.type))(stream2);
+`, "*"].includes(token.type))(stream);
     return pair({ type: TYPES.boldType, SingleBut }, nextStream);
   });
 });
-var parseMedia = memo((stream2) => {
-  const token = stream2.head();
+var parseMedia = memo((stream) => {
+  const token = stream.head();
   if (token.type === "!") {
-    const { left: Link, right: nextStream } = parseLink(stream2.tail());
+    const { left: Link, right: nextStream } = parseLink(stream.tail());
     return pair({ type: TYPES.media, Link }, nextStream);
   }
 });
-var parseMacroFunctionName = memo((stream2) => {
+var parseMacroFunctionName = memo((stream) => {
   const { left: AnyBut, right: nextStream } = parseAnyBut((token) => token.type === "(" || token.type === `
-`)(stream2);
+`)(stream);
   if (AnyBut.text.length === 0)
     throw ERROR2;
   return pair({ type: TYPES.macroFunctionName, name: AnyBut.text }, nextStream);
 });
-var parseMacroArgs = memo((stream2) => {
+var parseMacroArgs = memo((stream) => {
   const { left: AnyBut, right: nextStream } = parseAnyBut((token) => token.type === ")" || token.type === `
-`)(stream2);
+`)(stream);
   if (nextStream.head().type === `
 `)
     throw ERROR2;
   return pair({ type: TYPES.macroArgs, args: AnyBut.text }, nextStream);
 });
-var parseMacroApp = memo((stream2) => {
-  return success(stream2).filter((nextStream) => {
+var parseMacroApp = memo((stream) => {
+  return success(stream).filter((nextStream) => {
     const token = nextStream.head();
     return token.type === "@";
   }).map((nextStream) => {
@@ -1210,9 +1195,9 @@ var parseMacroApp = memo((stream2) => {
     throw ERROR2;
   });
 });
-var parseMacroAppItemAux = memo((stream2) => {
+var parseMacroAppItemAux = memo((stream) => {
   return or(() => {
-    const { left: AnyButLeft, right: nextStream } = parseAnyBut((token) => token.type === "{")(stream2);
+    const { left: AnyButLeft, right: nextStream } = parseAnyBut((token) => token.type === "{")(stream);
     if (AnyButLeft.text.includes("}"))
       throw ERROR2;
     if (nextStream.head().type === "{") {
@@ -1225,16 +1210,16 @@ var parseMacroAppItemAux = memo((stream2) => {
       }
     }
   }, () => {
-    const { left: AnyBut, right: nextStream } = parseAnyBut((token) => token.type === "}")(stream2);
+    const { left: AnyBut, right: nextStream } = parseAnyBut((token) => token.type === "}")(stream);
     return pair({
       type: TYPES.macroAppItemAux,
       text: `${AnyBut.text}`
     }, nextStream);
   });
 });
-var parseMacroAppItem = memo((stream2) => {
+var parseMacroAppItem = memo((stream) => {
   return or(() => {
-    const { left: MacroAppItemAux, right: nextStream } = parseMacroAppItemAux(stream2);
+    const { left: MacroAppItemAux, right: nextStream } = parseMacroAppItemAux(stream);
     const { left: MacroAppItem, right: nextNextStream } = parseMacroAppItem(nextStream);
     return pair({
       type: TYPES.macroAppItem,
@@ -1243,11 +1228,11 @@ var parseMacroAppItem = memo((stream2) => {
   }, () => pair({
     type: TYPES.macroAppItem,
     text: ""
-  }, stream2));
+  }, stream));
 });
-var parseMacroDef = memo((stream2) => {
-  if (stream2.head().type === MACRO_IMPORT_SYMBOL) {
-    const { left: AnyBut, right: nextStream } = parseAnyBut((token) => MACRO_IMPORT_SYMBOL === token.type)(stream2.tail());
+var parseMacroDef = memo((stream) => {
+  if (stream.head().type === MACRO_IMPORT_SYMBOL) {
+    const { left: AnyBut, right: nextStream } = parseAnyBut((token) => MACRO_IMPORT_SYMBOL === token.type)(stream.tail());
     const nextStream1 = nextStream.tail();
     return pair({
       type: TYPES.macroDef,
@@ -1256,65 +1241,65 @@ var parseMacroDef = memo((stream2) => {
   }
   throw ERROR2;
 });
-var parseText = memo((stream2) => {
+var parseText = memo((stream) => {
   return or(() => {
-    const { left: AnyBut, right: nextStream } = parseAnyBut((t) => !(t.type === TEXT_SYMBOL || t.type === " "))(stream2);
+    const { left: AnyBut, right: nextStream } = parseAnyBut((t) => !(t.type === TEXT_SYMBOL || t.type === " "))(stream);
     if (AnyBut.text.length > 0) {
       return pair({ type: TYPES.text, text: AnyBut.text }, nextStream);
     }
     throw ERROR2;
   }, () => {
-    const token = stream2.head();
+    const token = stream.head();
     if (token.type !== `
 ` && token.type !== "</") {
-      return pair({ type: TYPES.text, text: stream2.head().text }, stream2.tail());
+      return pair({ type: TYPES.text, text: stream.head().text }, stream.tail());
     }
     throw ERROR2;
   });
 });
 function parseList(n) {
-  return memo((stream2) => {
+  return memo((stream) => {
     return or(() => {
-      const { left: UList, right: nextStream } = parseUList(n)(stream2);
+      const { left: UList, right: nextStream } = parseUList(n)(stream);
       return pair({ type: TYPES.list, UList }, nextStream);
     }, () => {
-      const { left: OList, right: nextStream } = parseOList(n)(stream2);
+      const { left: OList, right: nextStream } = parseOList(n)(stream);
       return pair({ type: TYPES.list, OList }, nextStream);
     });
   });
 }
 function parseUList(n) {
-  return memo((stream2) => {
+  return memo((stream) => {
     return or(() => {
-      const { left: ListItem, right: stream1 } = parseListItem(n, "-")(stream2);
-      const { left: UList, right: stream22 } = parseUList(n)(stream1);
+      const { left: ListItem, right: stream1 } = parseListItem(n, "-")(stream);
+      const { left: UList, right: stream2 } = parseUList(n)(stream1);
       return pair({
         type: TYPES.ulist,
         list: [ListItem, ...UList.list]
-      }, stream22);
+      }, stream2);
     }, () => {
-      const { left: ListItem, right: stream1 } = parseListItem(n, "-")(stream2);
+      const { left: ListItem, right: stream1 } = parseListItem(n, "-")(stream);
       return pair({ type: TYPES.ulist, list: [ListItem] }, stream1);
     });
   });
 }
 function parseOList(n) {
-  return memo((stream2) => {
+  return memo((stream) => {
     return or(() => {
-      const { left: ListItem, right: stream1 } = or(() => parseListItem(n, "+")(stream2), () => parseListItem(n, ORDER_LIST_SYMBOL)(stream2));
-      const { left: OList, right: stream22 } = parseOList(n)(stream1);
+      const { left: ListItem, right: stream1 } = or(() => parseListItem(n, "+")(stream), () => parseListItem(n, ORDER_LIST_SYMBOL)(stream));
+      const { left: OList, right: stream2 } = parseOList(n)(stream1);
       return pair({
         type: TYPES.olist,
         list: [ListItem, ...OList.list]
-      }, stream22);
+      }, stream2);
     }, () => {
-      const { left: ListItem, right: stream1 } = or(() => parseListItem(n, "+")(stream2), () => parseListItem(n, ORDER_LIST_SYMBOL)(stream2));
+      const { left: ListItem, right: stream1 } = or(() => parseListItem(n, "+")(stream), () => parseListItem(n, ORDER_LIST_SYMBOL)(stream));
       return pair({ type: TYPES.olist, list: [ListItem] }, stream1);
     });
   });
 }
-function parseListItemExpression({ stream: stream2, n, λ }) {
-  return success(stream2).map((nextNextStream) => {
+function parseListItemExpression({ stream, n, λ }) {
+  return success(stream).map((nextNextStream) => {
     return indentation(n, nextNextStream);
   }).filter((nextStream) => {
     return λ === nextStream.head().type;
@@ -1331,43 +1316,43 @@ function parseListItemExpression({ stream: stream2, n, λ }) {
   });
 }
 function parseListItem(n, λ) {
-  return memo((stream2) => {
+  return memo((stream) => {
     return or(() => {
-      const { left: Expression, right: stream22 } = parseListItemExpression({ stream: stream2, n, λ });
-      const { left: List, right: stream3 } = parseList(n + 1)(stream22);
+      const { left: Expression, right: stream2 } = parseListItemExpression({ stream, n, λ });
+      const { left: List, right: stream3 } = parseList(n + 1)(stream2);
       return pair({
         type: TYPES.listItem,
         Expression,
         children: List
       }, stream3);
     }, () => {
-      const { left: Expression, right: stream22 } = parseListItemExpression({ stream: stream2, n, λ });
+      const { left: Expression, right: stream2 } = parseListItemExpression({ stream, n, λ });
       return pair({
         type: TYPES.listItem,
         Expression
-      }, stream22);
+      }, stream2);
     });
   });
 }
-var parseBreak = memo((stream2) => {
-  const token = stream2.head();
+var parseBreak = memo((stream) => {
+  const token = stream.head();
   if (token.type === LINE_SEPARATOR_SYMBOL) {
-    return pair({ type: TYPES.break }, stream2.tail());
+    return pair({ type: TYPES.break }, stream.tail());
   }
 });
 function parseSingleBut(tokenPredicate) {
-  return memo((stream2) => {
-    const token = stream2.head();
+  return memo((stream) => {
+    const token = stream.head();
     if (!tokenPredicate(token)) {
       const text = token.text || "";
-      return pair({ type: TYPES.singleBut, text }, stream2.tail());
+      return pair({ type: TYPES.singleBut, text }, stream.tail());
     }
     throw ERROR2;
   });
 }
-var parseHtml = memo((stream2) => {
+var parseHtml = memo((stream) => {
   return or(() => {
-    const { left: StartTag, right: nextStream1 } = parseStartTag(stream2);
+    const { left: StartTag, right: nextStream1 } = parseStartTag(stream);
     const { left: InnerHtml, right: nextStream2 } = returnOne([
       {
         predicate: () => StartTag.tag === "style" || StartTag.tag === "script",
@@ -1377,17 +1362,17 @@ var parseHtml = memo((stream2) => {
     const { left: EndTag, right: nextStream3 } = parseEndTag(nextStream2);
     return pair({ type: TYPES.html, StartTag, InnerHtml, EndTag }, nextStream3);
   }, () => {
-    const { left: EmptyTag, right: nextStream } = parseEmptyTag(stream2);
+    const { left: EmptyTag, right: nextStream } = parseEmptyTag(stream);
     return pair({ type: TYPES.html, EmptyTag }, nextStream);
   }, () => {
-    const { left: CommentTag, right: nextStream } = parseCommentTag(stream2);
+    const { left: CommentTag, right: nextStream } = parseCommentTag(stream);
     return pair({ type: TYPES.html, CommentTag }, nextStream);
   });
 });
-var parseStartTag = memo((stream2) => {
-  const token = stream2.head();
+var parseStartTag = memo((stream) => {
+  const token = stream.head();
   if (token.type === "<") {
-    const nextStream1 = eatSpaces(stream2.tail());
+    const nextStream1 = eatSpaces(stream.tail());
     const { left: tagName, right: nextStream2 } = parseTagAttrName(nextStream1);
     const nextStream3 = eatSpacesTabsAndNewLines(nextStream2);
     const { left: Attrs, right: nextStream4 } = parseAttrs(nextStream3);
@@ -1398,10 +1383,10 @@ var parseStartTag = memo((stream2) => {
   }
   throw ERROR2;
 });
-var parseEmptyTag = memo((stream2) => {
-  const token = stream2.head();
+var parseEmptyTag = memo((stream) => {
+  const token = stream.head();
   if (token.type === "<") {
-    const nextStream1 = eatSpaces(stream2.tail());
+    const nextStream1 = eatSpaces(stream.tail());
     const { left: tagName, right: nextStream2 } = parseTagAttrName(nextStream1);
     const nextStream3 = eatSpacesTabsAndNewLines(nextStream2);
     const { left: Attrs, right: nextStream4 } = parseAttrs(nextStream3);
@@ -1412,8 +1397,8 @@ var parseEmptyTag = memo((stream2) => {
   }
   throw ERROR2;
 });
-var parseCommentTag = memo((stream2) => {
-  return success(stream2).filter((nextStream) => {
+var parseCommentTag = memo((stream) => {
+  return success(stream).filter((nextStream) => {
     return nextStream.head().type === "<!--";
   }).map((nextStream) => {
     const { left: AnyBut, right: nextStream1 } = parseAnyBut((token) => token.type === "-->")(nextStream.tail());
@@ -1461,9 +1446,9 @@ function parseCharAlphaNumName(tokenStream) {
   }
   return pair(strBuffer.join(""), s);
 }
-var parseAttrs = memo((stream2) => {
+var parseAttrs = memo((stream) => {
   return or(() => {
-    const { left: Attr, right: nextStream } = parseAttr(stream2);
+    const { left: Attr, right: nextStream } = parseAttr(stream);
     const nextStreamNoSpaces = eatSpacesTabsAndNewLines(nextStream);
     const { left: Attrs, right: nextStream1 } = parseAttrs(nextStreamNoSpaces);
     return pair({
@@ -1474,12 +1459,12 @@ var parseAttrs = memo((stream2) => {
     return pair({
       type: TYPES.attrs,
       attributes: []
-    }, stream2);
+    }, stream);
   });
 });
-var parseAttr = memo((stream2) => {
+var parseAttr = memo((stream) => {
   return or(() => {
-    return success(stream2).map((nextStream) => {
+    return success(stream).map((nextStream) => {
       return parseTagAttrName(nextStream);
     }).filter(({ right: nextStream }) => {
       return nextStream.head().type === "=" && nextStream.tail().head().type === '"';
@@ -1494,7 +1479,7 @@ var parseAttr = memo((stream2) => {
       throw ERROR2;
     });
   }, () => {
-    return success(stream2).map((nextStream) => {
+    return success(stream).map((nextStream) => {
       return parseTagAttrName(nextStream);
     }).filter(({ right: nextStream }) => {
       return nextStream.head().type === "=" && nextStream.tail().head().type === "'";
@@ -1509,7 +1494,7 @@ var parseAttr = memo((stream2) => {
       throw ERROR2;
     });
   }, () => {
-    return success(stream2).map((nextStream) => {
+    return success(stream).map((nextStream) => {
       return parseTagAttrName(nextStream);
     }).map(({ left: attrName, right: nextStream }) => {
       return pair({
@@ -1522,9 +1507,9 @@ var parseAttr = memo((stream2) => {
     });
   });
 });
-var parseInnerHtml = memo((stream2) => {
+var parseInnerHtml = memo((stream) => {
   return or(() => {
-    const { left: InnerHtmlTypes, right: nextStream } = parseInnerHtmlTypes(stream2);
+    const { left: InnerHtmlTypes, right: nextStream } = parseInnerHtmlTypes(stream);
     const { left: InnerHtml, right: nextStream1 } = parseInnerHtml(nextStream);
     return pair({
       type: TYPES.innerHtml,
@@ -1534,11 +1519,11 @@ var parseInnerHtml = memo((stream2) => {
     return pair({
       type: TYPES.innerHtml,
       innerHtmls: []
-    }, stream2);
+    }, stream);
   });
 });
-var parseSimpleInnerHtml = memo((stream2) => {
-  const { left: AnyBut, right: nextStream } = parseAnyBut((token) => token.type === "</")(stream2);
+var parseSimpleInnerHtml = memo((stream) => {
+  const { left: AnyBut, right: nextStream } = parseAnyBut((token) => token.type === "</")(stream);
   const text = AnyBut.text;
   return pair({
     type: TYPES.innerHtml,
@@ -1548,8 +1533,8 @@ var parseSimpleInnerHtml = memo((stream2) => {
     }]
   }, nextStream);
 });
-var parseInnerHtmlTypes = memo((stream2) => {
-  const filteredStream = eatSymbolsWhile(stream2, (token) => token.type === " " || token.type === "\t" || token.type === `
+var parseInnerHtmlTypes = memo((stream) => {
+  const filteredStream = eatSymbolsWhile(stream, (token) => token.type === " " || token.type === "\t" || token.type === `
 `);
   return or(() => {
     const { left: Html, right: nextStream } = parseHtml(filteredStream);
@@ -1573,8 +1558,8 @@ var parseInnerHtmlTypes = memo((stream2) => {
     }, nextStream);
   });
 });
-var parseEndTag = memo((stream2) => {
-  const filteredStream = eatSpacesTabsAndNewLines(stream2);
+var parseEndTag = memo((stream) => {
+  const filteredStream = eatSpacesTabsAndNewLines(stream);
   const token = filteredStream.head();
   if (token.type === "</") {
     const nextStream1 = eatSpaces(filteredStream.tail());
@@ -1586,11 +1571,11 @@ var parseEndTag = memo((stream2) => {
   }
   throw ERROR2;
 });
-function filterSpace(stream2) {
-  return stream2.head().type !== " " ? stream2 : stream2.tail();
+function filterSpace(stream) {
+  return stream.head().type !== " " ? stream : stream.tail();
 }
-var indentation = (n, stream2) => {
-  return eatNSymbol(n, (s) => s.head().type === " " || s.head().type === "\t")(stream2);
+var indentation = (n, stream) => {
+  return eatNSymbol(n, (s) => s.head().type === " " || s.head().type === "\t")(stream);
 };
 function simplifySingleBut(expressions) {
   let groupText = [];
@@ -1644,8 +1629,8 @@ function simplifyText(expressions) {
 }
 function memo(fn) {
   const cache = new Map;
-  return function(stream2) {
-    const key = hashTokens(stream2);
+  return function(stream) {
+    const key = hashTokens(stream);
     if (cache.has(key)) {
       const result = cache.get(key);
       if (result && result.throw) {
@@ -1654,7 +1639,7 @@ function memo(fn) {
       return result;
     } else {
       try {
-        const result = fn(stream2);
+        const result = fn(stream);
         cache.set(key, result);
         return result;
       } catch (e) {
@@ -1675,8 +1660,8 @@ function hashTokens(tokens) {
   return hash;
 }
 export {
-  parseTagAttrName,
-  parseExpression,
+  TYPES,
   parse,
-  TYPES
+  parseExpression,
+  parseTagAttrName
 };

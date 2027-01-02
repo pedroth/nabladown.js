@@ -3,21 +3,37 @@ var __getProtoOf = Object.getPrototypeOf;
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
+function __accessProp(key) {
+  return this[key];
+}
+var __toESMCache_node;
+var __toESMCache_esm;
 var __toESM = (mod, isNodeMode, target) => {
+  var canCache = mod != null && typeof mod === "object";
+  if (canCache) {
+    var cache = isNodeMode ? __toESMCache_node ??= new WeakMap : __toESMCache_esm ??= new WeakMap;
+    var cached = cache.get(mod);
+    if (cached)
+      return cached;
+  }
   target = mod != null ? __create(__getProtoOf(mod)) : {};
-  const to = isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target;
-  for (let key of __getOwnPropNames(mod))
-    if (!__hasOwnProp.call(to, key))
-      __defProp(to, key, {
-        get: () => mod[key],
-        enumerable: true
-      });
+  const to = isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", { value: mod, enumerable: true }) : target;
+  if (mod && typeof mod === "object" || typeof mod === "function") {
+    for (let key of __getOwnPropNames(mod))
+      if (!__hasOwnProp.call(to, key))
+        __defProp(to, key, {
+          get: __accessProp.bind(mod, key),
+          enumerable: true
+        });
+  }
+  if (canCache)
+    cache.set(mod, to);
   return to;
 };
 var __commonJS = (cb, mod) => () => (mod || cb((mod = { exports: {} }).exports, mod), mod.exports);
 
 // node_modules/highlight.js/lib/core.js
-var require_core = __commonJS((exports, module) => {
+var require_core = __commonJS(function(exports, module) {
   function deepFreeze(obj) {
     if (obj instanceof Map) {
       obj.clear = obj.delete = obj.set = function() {
@@ -77,20 +93,20 @@ var require_core = __commonJS((exports, module) => {
       const pieces = name.split(".");
       return [
         `${prefix}${pieces.shift()}`,
-        ...pieces.map((x, i2) => `${x}${"_".repeat(i2 + 1)}`)
+        ...pieces.map((x, i) => `${x}${"_".repeat(i + 1)}`)
       ].join(" ");
     }
     return `${prefix}${name}`;
   };
 
   class HTMLRenderer {
-    constructor(parseTree3, options) {
+    constructor(parseTree, options) {
       this.buffer = "";
       this.classPrefix = options.classPrefix;
-      parseTree3.walk(this);
+      parseTree.walk(this);
     }
-    addText(text2) {
-      this.buffer += escapeHTML(text2);
+    addText(text) {
+      this.buffer += escapeHTML(text);
     }
     openNode(node) {
       if (!emitsWrappingTags(node))
@@ -181,11 +197,11 @@ var require_core = __commonJS((exports, module) => {
       super();
       this.options = options;
     }
-    addText(text2) {
-      if (text2 === "") {
+    addText(text) {
+      if (text === "") {
         return;
       }
-      this.add(text2);
+      this.add(text);
     }
     startScope(scope) {
       this.openNode(scope);
@@ -237,7 +253,7 @@ var require_core = __commonJS((exports, module) => {
       return {};
     }
   }
-  function either2(...args) {
+  function either(...args) {
     const opts = stripOptionsFromArgs(args);
     const joined = "(" + (opts.capture ? "" : "?:") + args.map((x) => source(x)).join("|") + ")";
     return joined;
@@ -335,7 +351,7 @@ var require_core = __commonJS((exports, module) => {
       excludeBegin: true,
       relevance: 0
     });
-    const ENGLISH_WORD = either2("I", "a", "is", "so", "us", "to", "at", "if", "in", "it", "on", /[A-Za-z]+['](d|ve|re|ll|t|s|n)/, /[A-Za-z]+[-][a-z]+/, /[A-Za-z][a-z]{2,}/);
+    const ENGLISH_WORD = either("I", "a", "is", "so", "us", "to", "at", "if", "in", "it", "on", /[A-Za-z]+['](d|ve|re|ll|t|s|n)/, /[A-Za-z]+[-][a-z]+/, /[A-Za-z][a-z]{2,}/);
     mode.contains.push({
       begin: concat(/[ ]+/, "(", ENGLISH_WORD, /[.]?[:]?([.][ ]|[ ])/, "){3}")
     });
@@ -456,7 +472,7 @@ var require_core = __commonJS((exports, module) => {
   function compileIllegal(mode, _parent) {
     if (!Array.isArray(mode.illegal))
       return;
-    mode.illegal = either2(...mode.illegal);
+    mode.illegal = either(...mode.illegal);
   }
   function compileMatch(mode, _parent) {
     if (!mode.match)
@@ -511,18 +527,18 @@ var require_core = __commonJS((exports, module) => {
     } else if (Array.isArray(rawKeywords)) {
       compileList(scopeName, rawKeywords);
     } else {
-      Object.keys(rawKeywords).forEach(function(scopeName2) {
-        Object.assign(compiledKeywords, compileKeywords(rawKeywords[scopeName2], caseInsensitive, scopeName2));
+      Object.keys(rawKeywords).forEach(function(scopeName) {
+        Object.assign(compiledKeywords, compileKeywords(rawKeywords[scopeName], caseInsensitive, scopeName));
       });
     }
     return compiledKeywords;
-    function compileList(scopeName2, keywordList) {
+    function compileList(scopeName, keywordList) {
       if (caseInsensitive) {
         keywordList = keywordList.map((x) => x.toLowerCase());
       }
       keywordList.forEach(function(keyword) {
-        const pair2 = keyword.split("|");
-        compiledKeywords[pair2[0]] = [scopeName2, scoreForKeyword(pair2[0], pair2[1])];
+        const pair = keyword.split("|");
+        compiledKeywords[pair[0]] = [scopeName, scoreForKeyword(pair[0], pair[1])];
       });
     }
   }
@@ -542,11 +558,11 @@ var require_core = __commonJS((exports, module) => {
   var warn = (message, ...args) => {
     console.log(`WARN: ${message}`, ...args);
   };
-  var deprecated = (version2, message) => {
-    if (seenDeprecations[`${version2}/${message}`])
+  var deprecated = (version, message) => {
+    if (seenDeprecations[`${version}/${message}`])
       return;
-    console.log(`Deprecated as of ${version2}. ${message}`);
-    seenDeprecations[`${version2}/${message}`] = true;
+    console.log(`Deprecated as of ${version}. ${message}`);
+    seenDeprecations[`${version}/${message}`] = true;
   };
   var MultiClassError = new Error;
   function remapScopeNames(mode, regexes, { key }) {
@@ -554,10 +570,10 @@ var require_core = __commonJS((exports, module) => {
     const scopeNames = mode[key];
     const emit = {};
     const positions = {};
-    for (let i2 = 1;i2 <= regexes.length; i2++) {
-      positions[i2 + offset] = scopeNames[i2];
-      emit[i2 + offset] = true;
-      offset += countMatchGroups(regexes[i2 - 1]);
+    for (let i = 1;i <= regexes.length; i++) {
+      positions[i + offset] = scopeNames[i];
+      emit[i + offset] = true;
+      offset += countMatchGroups(regexes[i - 1]);
     }
     mode[key] = positions;
     mode[key]._emit = emit;
@@ -640,9 +656,9 @@ var require_core = __commonJS((exports, module) => {
         if (!match) {
           return null;
         }
-        const i2 = match.findIndex((el, i3) => i3 > 0 && el !== undefined);
-        const matchData = this.matchIndexes[i2];
-        match.splice(0, i2);
+        const i = match.findIndex((el, i) => i > 0 && el !== undefined);
+        const matchData = this.matchIndexes[i];
+        match.splice(0, i);
         return Object.assign(match, matchData);
       }
     }
@@ -805,9 +821,9 @@ var require_core = __commonJS((exports, module) => {
       this.html = html;
     }
   }
-  var escape2 = escapeHTML;
+  var escape = escapeHTML;
   var inherit = inherit$1;
-  var NO_MATCH = Symbol("nomatch");
+  var NO_MATCH = /* @__PURE__ */ Symbol("nomatch");
   var MAX_KEYWORD_HITS = 7;
   var HLJS = function(hljs) {
     const languages = Object.create(null);
@@ -843,7 +859,7 @@ var require_core = __commonJS((exports, module) => {
       }
       return classes.split(/\s+/).find((_class) => shouldNotHighlight(_class) || getLanguage(_class));
     }
-    function highlight2(codeOrLanguageName, optionsOrCode, ignoreIllegals) {
+    function highlight(codeOrLanguageName, optionsOrCode, ignoreIllegals) {
       let code = "";
       let languageName = "";
       if (typeof optionsOrCode === "object") {
@@ -913,21 +929,21 @@ https://github.com/highlightjs/highlight.js/issues/2277`);
       function processSubLanguage() {
         if (modeBuffer === "")
           return;
-        let result2 = null;
+        let result = null;
         if (typeof top.subLanguage === "string") {
           if (!languages[top.subLanguage]) {
             emitter.addText(modeBuffer);
             return;
           }
-          result2 = _highlight(top.subLanguage, modeBuffer, true, continuations[top.subLanguage]);
-          continuations[top.subLanguage] = result2._top;
+          result = _highlight(top.subLanguage, modeBuffer, true, continuations[top.subLanguage]);
+          continuations[top.subLanguage] = result._top;
         } else {
-          result2 = highlightAuto(modeBuffer, top.subLanguage.length ? top.subLanguage : null);
+          result = highlightAuto(modeBuffer, top.subLanguage.length ? top.subLanguage : null);
         }
         if (top.relevance > 0) {
-          relevance += result2.relevance;
+          relevance += result.relevance;
         }
-        emitter.__addSublanguage(result2._emitter, result2.language);
+        emitter.__addSublanguage(result._emitter, result.language);
       }
       function processBuffer() {
         if (top.subLanguage != null) {
@@ -945,23 +961,23 @@ https://github.com/highlightjs/highlight.js/issues/2277`);
         emitter.endScope();
       }
       function emitMultiClass(scope, match) {
-        let i2 = 1;
+        let i = 1;
         const max = match.length - 1;
-        while (i2 <= max) {
-          if (!scope._emit[i2]) {
-            i2++;
+        while (i <= max) {
+          if (!scope._emit[i]) {
+            i++;
             continue;
           }
-          const klass = language.classNameAliases[scope[i2]] || scope[i2];
-          const text2 = match[i2];
+          const klass = language.classNameAliases[scope[i]] || scope[i];
+          const text = match[i];
           if (klass) {
-            emitKeyword(text2, klass);
+            emitKeyword(text, klass);
           } else {
-            modeBuffer = text2;
+            modeBuffer = text;
             processKeywords();
             modeBuffer = "";
           }
-          i2++;
+          i++;
         }
       }
       function startNewMode(mode, match) {
@@ -1176,7 +1192,7 @@ https://github.com/highlightjs/highlight.js/issues/2277`);
         if (err.message && err.message.includes("Illegal")) {
           return {
             language: languageName,
-            value: escape2(codeToHighlight),
+            value: escape(codeToHighlight),
             illegal: true,
             relevance: 0,
             _illegalBy: {
@@ -1191,7 +1207,7 @@ https://github.com/highlightjs/highlight.js/issues/2277`);
         } else if (SAFE_MODE) {
           return {
             language: languageName,
-            value: escape2(codeToHighlight),
+            value: escape(codeToHighlight),
             illegal: false,
             relevance: 0,
             errorRaised: err,
@@ -1205,7 +1221,7 @@ https://github.com/highlightjs/highlight.js/issues/2277`);
     }
     function justTextHighlightResult(code) {
       const result = {
-        value: escape2(code),
+        value: escape(code),
         illegal: false,
         relevance: 0,
         _top: PLAINTEXT_LANGUAGE,
@@ -1260,8 +1276,8 @@ https://github.com/highlightjs/highlight.js/issues/2277`);
         }
       }
       node = element;
-      const text2 = node.textContent;
-      const result = language ? highlight2(text2, { language, ignoreIllegals: true }) : highlightAuto(text2);
+      const text = node.textContent;
+      const result = language ? highlight(text, { language, ignoreIllegals: true }) : highlightAuto(text);
       element.innerHTML = result.value;
       updateClassName(element, language, result.language);
       element.result = {
@@ -1275,7 +1291,7 @@ https://github.com/highlightjs/highlight.js/issues/2277`);
           relevance: result.secondBest.relevance
         };
       }
-      fire("after:highlightElement", { el: element, result, text: text2 });
+      fire("after:highlightElement", { el: element, result, text });
     }
     function configure(userOptions) {
       options = inherit(options, userOptions);
@@ -1388,7 +1404,7 @@ https://github.com/highlightjs/highlight.js/issues/2277`);
       return highlightElement(el);
     }
     Object.assign(hljs, {
-      highlight: highlight2,
+      highlight,
       highlightAuto,
       highlightAll,
       highlightElement,
@@ -1416,7 +1432,7 @@ https://github.com/highlightjs/highlight.js/issues/2277`);
     hljs.regex = {
       concat,
       lookahead,
-      either: either2,
+      either,
       optional,
       anyNumberOfTimes
     };
@@ -1436,7 +1452,7 @@ https://github.com/highlightjs/highlight.js/issues/2277`);
 });
 
 // node_modules/highlight.js/lib/languages/1c.js
-var require_1c = __commonJS((exports, module) => {
+var require__1c = __commonJS(function(exports, module) {
   function _1c(hljs) {
     const UNDERSCORE_IDENT_RE = "[A-Za-zА-Яа-яёЁ_][A-Za-zА-Яа-яёЁ_0-9]+";
     const v7_keywords = "далее ";
@@ -1581,7 +1597,7 @@ var require_1c = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/abnf.js
-var require_abnf = __commonJS((exports, module) => {
+var require_abnf = __commonJS(function(exports, module) {
   function abnf(hljs) {
     const regex = hljs.regex;
     const IDENT = /^[a-zA-Z][a-zA-Z0-9-]*/;
@@ -1649,7 +1665,7 @@ var require_abnf = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/accesslog.js
-var require_accesslog = __commonJS((exports, module) => {
+var require_accesslog = __commonJS(function(exports, module) {
   function accesslog(hljs) {
     const regex = hljs.regex;
     const HTTP_VERBS = [
@@ -1724,7 +1740,7 @@ var require_accesslog = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/actionscript.js
-var require_actionscript = __commonJS((exports, module) => {
+var require_actionscript = __commonJS(function(exports, module) {
   function actionscript(hljs) {
     const regex = hljs.regex;
     const IDENT_RE = /[a-zA-Z_$][a-zA-Z0-9_$]*/;
@@ -1866,7 +1882,7 @@ var require_actionscript = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/ada.js
-var require_ada = __commonJS((exports, module) => {
+var require_ada = __commonJS(function(exports, module) {
   function ada(hljs) {
     const INTEGER_RE = "\\d(_|\\d)*";
     const EXPONENT_RE = "[eE][-+]?" + INTEGER_RE;
@@ -2060,7 +2076,7 @@ var require_ada = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/angelscript.js
-var require_angelscript = __commonJS((exports, module) => {
+var require_angelscript = __commonJS(function(exports, module) {
   function angelscript(hljs) {
     const builtInTypeMode = {
       className: "built_in",
@@ -2214,7 +2230,7 @@ var require_angelscript = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/apache.js
-var require_apache = __commonJS((exports, module) => {
+var require_apache = __commonJS(function(exports, module) {
   function apache(hljs) {
     const NUMBER_REF = {
       className: "number",
@@ -2303,7 +2319,7 @@ var require_apache = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/applescript.js
-var require_applescript = __commonJS((exports, module) => {
+var require_applescript = __commonJS(function(exports, module) {
   function applescript(hljs) {
     const regex = hljs.regex;
     const STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, { illegal: null });
@@ -2411,7 +2427,7 @@ var require_applescript = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/arcade.js
-var require_arcade = __commonJS((exports, module) => {
+var require_arcade = __commonJS(function(exports, module) {
   function arcade(hljs) {
     const IDENT_RE = "[A-Za-z_][0-9A-Za-z_]*";
     const KEYWORDS = {
@@ -2765,7 +2781,7 @@ var require_arcade = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/arduino.js
-var require_arduino = __commonJS((exports, module) => {
+var require_arduino = __commonJS(function(exports, module) {
   function cPlusPlus(hljs) {
     const regex = hljs.regex;
     const C_LINE_COMMENT_MODE = hljs.COMMENT("//", "$", { contains: [{ begin: /\\\n/ }] });
@@ -3661,7 +3677,7 @@ var require_arduino = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/armasm.js
-var require_armasm = __commonJS((exports, module) => {
+var require_armasm = __commonJS(function(exports, module) {
   function armasm(hljs) {
     const COMMENT = { variants: [
       hljs.COMMENT("^[ \\t]*(?=#)", "$", {
@@ -3741,7 +3757,7 @@ var require_armasm = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/xml.js
-var require_xml = __commonJS((exports, module) => {
+var require_xml = __commonJS(function(exports, module) {
   function xml(hljs) {
     const regex = hljs.regex;
     const TAG_NAME_RE = regex.concat(/[\p{L}_]/u, regex.optional(/[\p{L}0-9_.-]*:/u), /[\p{L}0-9_.-]*/u);
@@ -3941,7 +3957,7 @@ var require_xml = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/asciidoc.js
-var require_asciidoc = __commonJS((exports, module) => {
+var require_asciidoc = __commonJS(function(exports, module) {
   function asciidoc(hljs) {
     const regex = hljs.regex;
     const HORIZONTAL_RULE = {
@@ -4135,7 +4151,7 @@ var require_asciidoc = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/aspectj.js
-var require_aspectj = __commonJS((exports, module) => {
+var require_aspectj = __commonJS(function(exports, module) {
   function aspectj(hljs) {
     const regex = hljs.regex;
     const KEYWORDS = [
@@ -4349,7 +4365,7 @@ var require_aspectj = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/autohotkey.js
-var require_autohotkey = __commonJS((exports, module) => {
+var require_autohotkey = __commonJS(function(exports, module) {
   function autohotkey(hljs) {
     const BACKTICK_ESCAPE = { begin: "`[\\s\\S]" };
     return {
@@ -4409,7 +4425,7 @@ var require_autohotkey = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/autoit.js
-var require_autoit = __commonJS((exports, module) => {
+var require_autoit = __commonJS(function(exports, module) {
   function autoit(hljs) {
     const KEYWORDS = "ByRef Case Const ContinueCase ContinueLoop " + "Dim Do Else ElseIf EndFunc EndIf EndSelect " + "EndSwitch EndWith Enum Exit ExitLoop For Func " + "Global If In Local Next ReDim Return Select Static " + "Step Switch Then To Until Volatile WEnd While With";
     const DIRECTIVES = [
@@ -4562,7 +4578,7 @@ var require_autoit = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/avrasm.js
-var require_avrasm = __commonJS((exports, module) => {
+var require_avrasm = __commonJS(function(exports, module) {
   function avrasm(hljs) {
     return {
       name: "AVR Assembly",
@@ -4609,7 +4625,7 @@ var require_avrasm = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/awk.js
-var require_awk = __commonJS((exports, module) => {
+var require_awk = __commonJS(function(exports, module) {
   function awk(hljs) {
     const VARIABLE = {
       className: "variable",
@@ -4671,7 +4687,7 @@ var require_awk = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/axapta.js
-var require_axapta = __commonJS((exports, module) => {
+var require_axapta = __commonJS(function(exports, module) {
   function axapta(hljs) {
     const IDENT_RE = hljs.UNDERSCORE_IDENT_RE;
     const BUILT_IN_KEYWORDS = [
@@ -4848,7 +4864,7 @@ var require_axapta = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/bash.js
-var require_bash = __commonJS((exports, module) => {
+var require_bash = __commonJS(function(exports, module) {
   function bash(hljs) {
     const regex = hljs.regex;
     const VAR = {};
@@ -5213,7 +5229,7 @@ var require_bash = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/basic.js
-var require_basic = __commonJS((exports, module) => {
+var require_basic = __commonJS(function(exports, module) {
   function basic(hljs) {
     const KEYWORDS = [
       "ABS",
@@ -5431,7 +5447,7 @@ var require_basic = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/bnf.js
-var require_bnf = __commonJS((exports, module) => {
+var require_bnf = __commonJS(function(exports, module) {
   function bnf(hljs) {
     return {
       name: "Backus–Naur Form",
@@ -5462,7 +5478,7 @@ var require_bnf = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/brainfuck.js
-var require_brainfuck = __commonJS((exports, module) => {
+var require_brainfuck = __commonJS(function(exports, module) {
   function brainfuck(hljs) {
     const LITERAL = {
       className: "literal",
@@ -5505,7 +5521,7 @@ var require_brainfuck = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/c.js
-var require_c = __commonJS((exports, module) => {
+var require_c = __commonJS(function(exports, module) {
   function c(hljs) {
     const regex = hljs.regex;
     const C_LINE_COMMENT_MODE = hljs.COMMENT("//", "$", { contains: [{ begin: /\\\n/ }] });
@@ -5513,7 +5529,7 @@ var require_c = __commonJS((exports, module) => {
     const NAMESPACE_RE = "[a-zA-Z_]\\w*::";
     const TEMPLATE_ARGUMENT_RE = "<[^<>]+>";
     const FUNCTION_TYPE_RE = "(" + DECLTYPE_AUTO_RE + "|" + regex.optional(NAMESPACE_RE) + "[a-zA-Z_]\\w*" + regex.optional(TEMPLATE_ARGUMENT_RE) + ")";
-    const TYPES2 = {
+    const TYPES = {
       className: "type",
       variants: [
         { begin: "\\b[a-z\\d_]*_t\\b" },
@@ -5645,7 +5661,7 @@ var require_c = __commonJS((exports, module) => {
     };
     const EXPRESSION_CONTAINS = [
       PREPROCESSOR,
-      TYPES2,
+      TYPES,
       C_LINE_COMMENT_MODE,
       hljs.C_BLOCK_COMMENT_MODE,
       NUMBERS,
@@ -5712,7 +5728,7 @@ var require_c = __commonJS((exports, module) => {
             hljs.C_BLOCK_COMMENT_MODE,
             STRINGS,
             NUMBERS,
-            TYPES2,
+            TYPES,
             {
               begin: /\(/,
               end: /\)/,
@@ -5724,12 +5740,12 @@ var require_c = __commonJS((exports, module) => {
                 hljs.C_BLOCK_COMMENT_MODE,
                 STRINGS,
                 NUMBERS,
-                TYPES2
+                TYPES
               ]
             }
           ]
         },
-        TYPES2,
+        TYPES,
         C_LINE_COMMENT_MODE,
         hljs.C_BLOCK_COMMENT_MODE,
         PREPROCESSOR
@@ -5768,7 +5784,7 @@ var require_c = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/cal.js
-var require_cal = __commonJS((exports, module) => {
+var require_cal = __commonJS(function(exports, module) {
   function cal(hljs) {
     const regex = hljs.regex;
     const KEYWORDS = [
@@ -5910,7 +5926,7 @@ var require_cal = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/capnproto.js
-var require_capnproto = __commonJS((exports, module) => {
+var require_capnproto = __commonJS(function(exports, module) {
   function capnproto(hljs) {
     const KEYWORDS = [
       "struct",
@@ -5931,7 +5947,7 @@ var require_capnproto = __commonJS((exports, module) => {
       "from",
       "fixed"
     ];
-    const TYPES2 = [
+    const TYPES = [
       "Void",
       "Bool",
       "Int8",
@@ -5979,7 +5995,7 @@ var require_capnproto = __commonJS((exports, module) => {
       aliases: ["capnp"],
       keywords: {
         keyword: KEYWORDS,
-        type: TYPES2,
+        type: TYPES,
         literal: LITERALS
       },
       contains: [
@@ -6003,7 +6019,7 @@ var require_capnproto = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/ceylon.js
-var require_ceylon = __commonJS((exports, module) => {
+var require_ceylon = __commonJS(function(exports, module) {
   function ceylon(hljs) {
     const KEYWORDS = [
       "assembly",
@@ -6129,7 +6145,7 @@ var require_ceylon = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/clean.js
-var require_clean = __commonJS((exports, module) => {
+var require_clean = __commonJS(function(exports, module) {
   function clean(hljs) {
     const KEYWORDS = [
       "if",
@@ -6190,7 +6206,7 @@ var require_clean = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/clojure.js
-var require_clojure = __commonJS((exports, module) => {
+var require_clojure = __commonJS(function(exports, module) {
   function clojure(hljs) {
     const SYMBOLSTART = "a-zA-Z_\\-!.?+*=<>&'";
     const SYMBOL_RE = "[#]?[" + SYMBOLSTART + "][" + SYMBOLSTART + "0-9/;:$#]*";
@@ -6330,7 +6346,7 @@ var require_clojure = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/clojure-repl.js
-var require_clojure_repl = __commonJS((exports, module) => {
+var require_clojure_repl = __commonJS(function(exports, module) {
   function clojureRepl(hljs) {
     return {
       name: "Clojure REPL",
@@ -6350,7 +6366,7 @@ var require_clojure_repl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/cmake.js
-var require_cmake = __commonJS((exports, module) => {
+var require_cmake = __commonJS(function(exports, module) {
   function cmake(hljs) {
     return {
       name: "CMake",
@@ -6374,7 +6390,7 @@ var require_cmake = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/coffeescript.js
-var require_coffeescript = __commonJS((exports, module) => {
+var require_coffeescript = __commonJS(function(exports, module) {
   var KEYWORDS = [
     "as",
     "in",
@@ -6423,7 +6439,7 @@ var require_coffeescript = __commonJS((exports, module) => {
     "NaN",
     "Infinity"
   ];
-  var TYPES2 = [
+  var TYPES = [
     "Object",
     "Function",
     "Boolean",
@@ -6493,7 +6509,7 @@ var require_coffeescript = __commonJS((exports, module) => {
     "escape",
     "unescape"
   ];
-  var BUILT_INS = [].concat(BUILT_IN_GLOBALS, TYPES2, ERROR_TYPES);
+  var BUILT_INS = [].concat(BUILT_IN_GLOBALS, TYPES, ERROR_TYPES);
   function coffeescript(hljs) {
     const COFFEE_BUILT_INS = [
       "npm",
@@ -6700,7 +6716,7 @@ var require_coffeescript = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/coq.js
-var require_coq = __commonJS((exports, module) => {
+var require_coq = __commonJS(function(exports, module) {
   function coq(hljs) {
     const KEYWORDS = [
       "_|0",
@@ -7141,7 +7157,7 @@ var require_coq = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/cos.js
-var require_cos = __commonJS((exports, module) => {
+var require_cos = __commonJS(function(exports, module) {
   function cos(hljs) {
     const STRINGS = {
       className: "string",
@@ -7226,7 +7242,7 @@ var require_cos = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/cpp.js
-var require_cpp = __commonJS((exports, module) => {
+var require_cpp = __commonJS(function(exports, module) {
   function cpp(hljs) {
     const regex = hljs.regex;
     const C_LINE_COMMENT_MODE = hljs.COMMENT("//", "$", { contains: [{ begin: /\\\n/ }] });
@@ -7735,14 +7751,14 @@ var require_cpp = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/crmsh.js
-var require_crmsh = __commonJS((exports, module) => {
+var require_crmsh = __commonJS(function(exports, module) {
   function crmsh(hljs) {
     const RESOURCES = "primitive rsc_template";
     const COMMANDS = "group clone ms master location colocation order fencing_topology " + "rsc_ticket acl_target acl_group user role " + "tag xml";
     const PROPERTY_SETS = "property rsc_defaults op_defaults";
     const KEYWORDS = "params meta operations op rule attributes utilization";
     const OPERATORS = "read write deny defined not_defined in_range date spec in " + "ref reference attribute type xpath version and or lt gt tag " + "lte gte eq ne \\";
-    const TYPES2 = "number string";
+    const TYPES = "number string";
     const LITERALS = "Master Started Slave Stopped start promote demote stop monitor true false";
     return {
       name: "crmsh",
@@ -7752,7 +7768,7 @@ var require_crmsh = __commonJS((exports, module) => {
       ],
       case_insensitive: true,
       keywords: {
-        keyword: KEYWORDS + " " + OPERATORS + " " + TYPES2,
+        keyword: KEYWORDS + " " + OPERATORS + " " + TYPES,
         literal: LITERALS
       },
       contains: [
@@ -7824,7 +7840,7 @@ var require_crmsh = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/crystal.js
-var require_crystal = __commonJS((exports, module) => {
+var require_crystal = __commonJS(function(exports, module) {
   function crystal(hljs) {
     const INT_SUFFIX = "(_?[ui](8|16|32|64|128))?";
     const FLOAT_SUFFIX = "(_?f(32|64))?";
@@ -7861,14 +7877,14 @@ var require_crystal = __commonJS((exports, module) => {
       keywords: CRYSTAL_KEYWORDS
     };
     function recursiveParen(begin, end) {
-      const contains3 = [
+      const contains = [
         {
           begin,
           end
         }
       ];
-      contains3[0].contains = contains3;
-      return contains3;
+      contains[0].contains = contains;
+      return contains;
     }
     const STRING = {
       className: "string",
@@ -8122,7 +8138,7 @@ var require_crystal = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/csharp.js
-var require_csharp = __commonJS((exports, module) => {
+var require_csharp = __commonJS(function(exports, module) {
   function csharp(hljs) {
     const BUILT_IN_KEYWORDS = [
       "bool",
@@ -8503,7 +8519,7 @@ var require_csharp = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/csp.js
-var require_csp = __commonJS((exports, module) => {
+var require_csp = __commonJS(function(exports, module) {
   function csp(hljs) {
     const KEYWORDS = [
       "base-uri",
@@ -8553,7 +8569,7 @@ var require_csp = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/css.js
-var require_css = __commonJS((exports, module) => {
+var require_css = __commonJS(function(exports, module) {
   var MODES = (hljs) => {
     return {
       IMPORTANT: {
@@ -9251,7 +9267,7 @@ var require_css = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/d.js
-var require_d = __commonJS((exports, module) => {
+var require_d = __commonJS(function(exports, module) {
   function d(hljs) {
     const D_KEYWORDS = {
       $pattern: hljs.UNDERSCORE_IDENT_RE,
@@ -9362,7 +9378,7 @@ var require_d = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/markdown.js
-var require_markdown = __commonJS((exports, module) => {
+var require_markdown = __commonJS(function(exports, module) {
   function markdown(hljs) {
     const regex = hljs.regex;
     const INLINE_HTML = {
@@ -9579,7 +9595,7 @@ var require_markdown = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/dart.js
-var require_dart = __commonJS((exports, module) => {
+var require_dart = __commonJS(function(exports, module) {
   function dart(hljs) {
     const SUBST = {
       className: "subst",
@@ -9815,7 +9831,7 @@ var require_dart = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/delphi.js
-var require_delphi = __commonJS((exports, module) => {
+var require_delphi = __commonJS(function(exports, module) {
   function delphi(hljs) {
     const KEYWORDS = [
       "exports",
@@ -10041,7 +10057,7 @@ var require_delphi = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/diff.js
-var require_diff = __commonJS((exports, module) => {
+var require_diff = __commonJS(function(exports, module) {
   function diff(hljs) {
     const regex = hljs.regex;
     return {
@@ -10085,7 +10101,7 @@ var require_diff = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/django.js
-var require_django = __commonJS((exports, module) => {
+var require_django = __commonJS(function(exports, module) {
   function django(hljs) {
     const FILTER = {
       begin: /\|[A-Za-z]+:?/,
@@ -10134,7 +10150,7 @@ var require_django = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/dns.js
-var require_dns = __commonJS((exports, module) => {
+var require_dns = __commonJS(function(exports, module) {
   function dns(hljs) {
     const KEYWORDS = [
       "IN",
@@ -10205,7 +10221,7 @@ var require_dns = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/dockerfile.js
-var require_dockerfile = __commonJS((exports, module) => {
+var require_dockerfile = __commonJS(function(exports, module) {
   function dockerfile(hljs) {
     const KEYWORDS = [
       "from",
@@ -10242,7 +10258,7 @@ var require_dockerfile = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/dos.js
-var require_dos = __commonJS((exports, module) => {
+var require_dos = __commonJS(function(exports, module) {
   function dos(hljs) {
     const COMMENT = hljs.COMMENT(/^\s*@?rem\b/, /$/, { relevance: 10 });
     const LABEL = {
@@ -10399,7 +10415,7 @@ var require_dos = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/dsconfig.js
-var require_dsconfig = __commonJS((exports, module) => {
+var require_dsconfig = __commonJS(function(exports, module) {
   function dsconfig(hljs) {
     const QUOTED_PROPERTY = {
       className: "string",
@@ -10459,7 +10475,7 @@ var require_dsconfig = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/dts.js
-var require_dts = __commonJS((exports, module) => {
+var require_dts = __commonJS(function(exports, module) {
   function dts(hljs) {
     const STRINGS = {
       className: "string",
@@ -10596,7 +10612,7 @@ var require_dts = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/dust.js
-var require_dust = __commonJS((exports, module) => {
+var require_dust = __commonJS(function(exports, module) {
   function dust(hljs) {
     const EXPRESSION_KEYWORDS = "if eq ne lt lte gt gte select default math sep";
     return {
@@ -10636,7 +10652,7 @@ var require_dust = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/ebnf.js
-var require_ebnf = __commonJS((exports, module) => {
+var require_ebnf = __commonJS(function(exports, module) {
   function ebnf(hljs) {
     const commentMode = hljs.COMMENT(/\(\*/, /\*\)/);
     const nonTerminalMode = {
@@ -10680,7 +10696,7 @@ var require_ebnf = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/elixir.js
-var require_elixir = __commonJS((exports, module) => {
+var require_elixir = __commonJS(function(exports, module) {
   function elixir(hljs) {
     const regex = hljs.regex;
     const ELIXIR_IDENT_RE = "[a-zA-Z_][a-zA-Z0-9_.]*(!|\\?)?";
@@ -10934,7 +10950,7 @@ var require_elixir = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/elm.js
-var require_elm = __commonJS((exports, module) => {
+var require_elm = __commonJS(function(exports, module) {
   function elm(hljs) {
     const COMMENT = { variants: [
       hljs.COMMENT("--", "$"),
@@ -11057,7 +11073,7 @@ var require_elm = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/ruby.js
-var require_ruby = __commonJS((exports, module) => {
+var require_ruby = __commonJS(function(exports, module) {
   function ruby(hljs) {
     const regex = hljs.regex;
     const RUBY_METHOD_RE = "([a-zA-Z_]\\w*[!?=]?|[-+~]@|<<|>>|=~|===?|<=>|[<>]=?|\\*\\*|[-/+%^&*~`|]|\\[\\]=?)";
@@ -11444,7 +11460,7 @@ var require_ruby = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/erb.js
-var require_erb = __commonJS((exports, module) => {
+var require_erb = __commonJS(function(exports, module) {
   function erb(hljs) {
     return {
       name: "ERB",
@@ -11465,7 +11481,7 @@ var require_erb = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/erlang-repl.js
-var require_erlang_repl = __commonJS((exports, module) => {
+var require_erlang_repl = __commonJS(function(exports, module) {
   function erlangRepl(hljs) {
     const regex = hljs.regex;
     return {
@@ -11507,7 +11523,7 @@ var require_erlang_repl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/erlang.js
-var require_erlang = __commonJS((exports, module) => {
+var require_erlang = __commonJS(function(exports, module) {
   function erlang(hljs) {
     const BASIC_ATOM_RE = "[a-z'][a-zA-Z0-9_']*";
     const FUNCTION_NAME_RE = "(" + BASIC_ATOM_RE + ":" + BASIC_ATOM_RE + "|" + BASIC_ATOM_RE + ")";
@@ -11681,7 +11697,7 @@ var require_erlang = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/excel.js
-var require_excel = __commonJS((exports, module) => {
+var require_excel = __commonJS(function(exports, module) {
   function excel(hljs) {
     const BUILT_INS = [
       "ABS",
@@ -12213,7 +12229,7 @@ var require_excel = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/fix.js
-var require_fix = __commonJS((exports, module) => {
+var require_fix = __commonJS(function(exports, module) {
   function fix(hljs) {
     return {
       name: "FIX",
@@ -12249,7 +12265,7 @@ var require_fix = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/flix.js
-var require_flix = __commonJS((exports, module) => {
+var require_flix = __commonJS(function(exports, module) {
   function flix(hljs) {
     const CHAR = {
       className: "string",
@@ -12319,7 +12335,7 @@ var require_flix = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/fortran.js
-var require_fortran = __commonJS((exports, module) => {
+var require_fortran = __commonJS(function(exports, module) {
   function fortran(hljs) {
     const regex = hljs.regex;
     const PARAMS = {
@@ -12878,8 +12894,8 @@ var require_fortran = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/fsharp.js
-var require_fsharp = __commonJS((exports, module) => {
-  function escape2(value) {
+var require_fsharp = __commonJS(function(exports, module) {
+  function escape(value) {
     return new RegExp(value.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&"), "m");
   }
   function source(re) {
@@ -12905,7 +12921,7 @@ var require_fsharp = __commonJS((exports, module) => {
       return {};
     }
   }
-  function either2(...args) {
+  function either(...args) {
     const opts = stripOptionsFromArgs(args);
     const joined = "(" + (opts.capture ? "" : "?:") + args.map((x) => source(x)).join("|") + ")";
     return joined;
@@ -13122,13 +13138,13 @@ var require_fsharp = __commonJS((exports, module) => {
       else
         allOperatorChars = "!%&*+-/<>@^|~?";
       const OPERATOR_CHARS = Array.from(allOperatorChars);
-      const OPERATOR_CHAR_RE = concat("[", ...OPERATOR_CHARS.map(escape2), "]");
-      const OPERATOR_CHAR_OR_DOT_RE = either2(OPERATOR_CHAR_RE, /\./);
+      const OPERATOR_CHAR_RE = concat("[", ...OPERATOR_CHARS.map(escape), "]");
+      const OPERATOR_CHAR_OR_DOT_RE = either(OPERATOR_CHAR_RE, /\./);
       const OPERATOR_FIRST_CHAR_OF_MULTIPLE_RE = concat(OPERATOR_CHAR_OR_DOT_RE, lookahead(OPERATOR_CHAR_OR_DOT_RE));
-      const SYMBOLIC_OPERATOR_RE = either2(concat(OPERATOR_FIRST_CHAR_OF_MULTIPLE_RE, OPERATOR_CHAR_OR_DOT_RE, "*"), concat(OPERATOR_CHAR_RE, "+"));
+      const SYMBOLIC_OPERATOR_RE = either(concat(OPERATOR_FIRST_CHAR_OF_MULTIPLE_RE, OPERATOR_CHAR_OR_DOT_RE, "*"), concat(OPERATOR_CHAR_RE, "+"));
       return {
         scope: "operator",
-        match: either2(SYMBOLIC_OPERATOR_RE, /:\?>/, /:\?/, /:>/, /:=/, /::?/, /\$/),
+        match: either(SYMBOLIC_OPERATOR_RE, /:\?>/, /:\?/, /:>/, /:=/, /::?/, /\$/),
         relevance: 0
       };
     };
@@ -13136,9 +13152,9 @@ var require_fsharp = __commonJS((exports, module) => {
     const OPERATOR_WITHOUT_EQUAL = makeOperatorMode({ includeEqual: false });
     const makeTypeAnnotationMode = function(prefix, prefixScope) {
       return {
-        begin: concat(prefix, lookahead(concat(/\s*/, either2(/\w/, /'/, /\^/, /#/, /``/, /\(/, /{\|/)))),
+        begin: concat(prefix, lookahead(concat(/\s*/, either(/\w/, /'/, /\^/, /#/, /``/, /\(/, /{\|/)))),
         beginScope: prefixScope,
-        end: lookahead(either2(/\n/, /=/)),
+        end: lookahead(either(/\n/, /=/)),
         relevance: 0,
         keywords: hljs.inherit(ALL_KEYWORDS, { type: KNOWN_TYPES }),
         contains: [
@@ -13182,7 +13198,7 @@ var require_fsharp = __commonJS((exports, module) => {
     const PREPROCESSOR = {
       begin: [
         /^\s*/,
-        concat(/#/, either2(...PREPROCESSOR_KEYWORDS)),
+        concat(/#/, either(...PREPROCESSOR_KEYWORDS)),
         /\b/
       ],
       beginScope: { 2: "meta" },
@@ -13275,7 +13291,7 @@ var require_fsharp = __commonJS((exports, module) => {
     };
     const CHAR_LITERAL = {
       scope: "string",
-      match: concat(/'/, either2(/[^\\']/, /\\(?:.|\d{3}|x[a-fA-F\d]{2}|u[a-fA-F\d]{4}|U[a-fA-F\d]{8})/), /'/)
+      match: concat(/'/, either(/[^\\']/, /\\(?:.|\d{3}|x[a-fA-F\d]{2}|u[a-fA-F\d]{4}|U[a-fA-F\d]{8})/), /'/)
     };
     SUBST.contains = [
       INTERPOLATED_VERBATIM_STRING,
@@ -13349,7 +13365,7 @@ var require_fsharp = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/gams.js
-var require_gams = __commonJS((exports, module) => {
+var require_gams = __commonJS(function(exports, module) {
   function gams(hljs) {
     const regex = hljs.regex;
     const KEYWORDS = {
@@ -13492,7 +13508,7 @@ var require_gams = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/gauss.js
-var require_gauss = __commonJS((exports, module) => {
+var require_gauss = __commonJS(function(exports, module) {
   function gauss(hljs) {
     const KEYWORDS = {
       keyword: "bool break call callexe checkinterrupt clear clearg closeall cls comlog compile " + "continue create debug declare delete disable dlibrary dllcall do dos ed edit else " + "elseif enable end endfor endif endp endo errorlog errorlogat expr external fn " + "for format goto gosub graph if keyword let lib library line load loadarray loadexe " + "loadf loadk loadm loadp loads loadx local locate loopnextindex lprint lpwidth lshow " + "matrix msym ndpclex new open output outwidth plot plotsym pop prcsn print " + "printdos proc push retp return rndcon rndmod rndmult rndseed run save saveall screen " + "scroll setarray show sparse stop string struct system trace trap threadfor " + "threadendfor threadbegin threadjoin threadstat threadend until use while winprint " + "ne ge le gt lt and xor or not eq eqv",
@@ -13670,7 +13686,7 @@ var require_gauss = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/gcode.js
-var require_gcode = __commonJS((exports, module) => {
+var require_gcode = __commonJS(function(exports, module) {
   function gcode(hljs) {
     const GCODE_IDENT_RE = "[A-Z_][A-Z0-9_.]*";
     const GCODE_CLOSE_RE = "%";
@@ -13742,7 +13758,7 @@ var require_gcode = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/gherkin.js
-var require_gherkin = __commonJS((exports, module) => {
+var require_gherkin = __commonJS(function(exports, module) {
   function gherkin(hljs) {
     return {
       name: "Gherkin",
@@ -13787,7 +13803,7 @@ var require_gherkin = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/glsl.js
-var require_glsl = __commonJS((exports, module) => {
+var require_glsl = __commonJS(function(exports, module) {
   function glsl(hljs) {
     return {
       name: "GLSL",
@@ -13814,7 +13830,7 @@ var require_glsl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/gml.js
-var require_gml = __commonJS((exports, module) => {
+var require_gml = __commonJS(function(exports, module) {
   function gml(hljs) {
     const KEYWORDS = [
       "#endregion",
@@ -16622,7 +16638,7 @@ var require_gml = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/go.js
-var require_go = __commonJS((exports, module) => {
+var require_go = __commonJS(function(exports, module) {
   function go(hljs) {
     const LITERALS = [
       "true",
@@ -16647,7 +16663,7 @@ var require_go = __commonJS((exports, module) => {
       "recover",
       "delete"
     ];
-    const TYPES2 = [
+    const TYPES = [
       "bool",
       "byte",
       "complex64",
@@ -16698,7 +16714,7 @@ var require_go = __commonJS((exports, module) => {
     ];
     const KEYWORDS = {
       keyword: KWS,
-      type: TYPES2,
+      type: TYPES,
       literal: LITERALS,
       built_in: BUILT_INS
     };
@@ -16758,7 +16774,7 @@ var require_go = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/golo.js
-var require_golo = __commonJS((exports, module) => {
+var require_golo = __commonJS(function(exports, module) {
   function golo(hljs) {
     const KEYWORDS = [
       "println",
@@ -16833,7 +16849,7 @@ var require_golo = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/gradle.js
-var require_gradle = __commonJS((exports, module) => {
+var require_gradle = __commonJS(function(exports, module) {
   function gradle(hljs) {
     const KEYWORDS = [
       "task",
@@ -17017,7 +17033,7 @@ var require_gradle = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/graphql.js
-var require_graphql = __commonJS((exports, module) => {
+var require_graphql = __commonJS(function(exports, module) {
   function graphql(hljs) {
     const regex = hljs.regex;
     const GQL_NAME = /[_A-Za-z][_0-9A-Za-z]*/;
@@ -17090,9 +17106,9 @@ var require_graphql = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/groovy.js
-var require_groovy = __commonJS((exports, module) => {
-  function variants(variants2, obj = {}) {
-    obj.variants = variants2;
+var require_groovy = __commonJS(function(exports, module) {
+  function variants(variants, obj = {}) {
+    obj.variants = variants;
     return obj;
   }
   function groovy(hljs) {
@@ -17152,7 +17168,7 @@ var require_groovy = __commonJS((exports, module) => {
         3: "title.class"
       }
     };
-    const TYPES2 = [
+    const TYPES = [
       "byte",
       "short",
       "char",
@@ -17208,7 +17224,7 @@ var require_groovy = __commonJS((exports, module) => {
       keywords: {
         "variable.language": "this super",
         literal: "true false null",
-        type: TYPES2,
+        type: TYPES,
         keyword: KEYWORDS
       },
       contains: [
@@ -17258,7 +17274,7 @@ var require_groovy = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/haml.js
-var require_haml = __commonJS((exports, module) => {
+var require_haml = __commonJS(function(exports, module) {
   function haml(hljs) {
     return {
       name: "HAML",
@@ -17360,7 +17376,7 @@ var require_haml = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/handlebars.js
-var require_handlebars = __commonJS((exports, module) => {
+var require_handlebars = __commonJS(function(exports, module) {
   function handlebars(hljs) {
     const regex = hljs.regex;
     const BUILT_INS = {
@@ -17561,7 +17577,7 @@ var require_handlebars = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/haskell.js
-var require_haskell = __commonJS((exports, module) => {
+var require_haskell = __commonJS(function(exports, module) {
   function haskell(hljs) {
     const COMMENT = { variants: [
       hljs.COMMENT("--", "$"),
@@ -17725,7 +17741,7 @@ var require_haskell = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/haxe.js
-var require_haxe = __commonJS((exports, module) => {
+var require_haxe = __commonJS(function(exports, module) {
   function haxe(hljs) {
     const HAXE_BASIC_TYPES = "Int Float String Bool Dynamic Void Array ";
     return {
@@ -17866,7 +17882,7 @@ var require_haxe = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/hsp.js
-var require_hsp = __commonJS((exports, module) => {
+var require_hsp = __commonJS(function(exports, module) {
   function hsp(hljs) {
     return {
       name: "HSP",
@@ -17913,7 +17929,7 @@ var require_hsp = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/http.js
-var require_http = __commonJS((exports, module) => {
+var require_http = __commonJS(function(exports, module) {
   function http(hljs) {
     const regex = hljs.regex;
     const VERSION = "HTTP/([32]|1\\.[01])";
@@ -18001,7 +18017,7 @@ var require_http = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/hy.js
-var require_hy = __commonJS((exports, module) => {
+var require_hy = __commonJS(function(exports, module) {
   function hy(hljs) {
     const SYMBOLSTART = "a-zA-Z_\\-!.?+*=<>&#'";
     const SYMBOL_RE = "[" + SYMBOLSTART + "][" + SYMBOLSTART + "0-9/;:]*";
@@ -18095,7 +18111,7 @@ var require_hy = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/inform7.js
-var require_inform7 = __commonJS((exports, module) => {
+var require_inform7 = __commonJS(function(exports, module) {
   function inform7(hljs) {
     const START_BRACKET = "\\[";
     const END_BRACKET = "\\]";
@@ -18148,7 +18164,7 @@ var require_inform7 = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/ini.js
-var require_ini = __commonJS((exports, module) => {
+var require_ini = __commonJS(function(exports, module) {
   function ini(hljs) {
     const regex = hljs.regex;
     const NUMBERS = {
@@ -18257,7 +18273,7 @@ var require_ini = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/irpf90.js
-var require_irpf90 = __commonJS((exports, module) => {
+var require_irpf90 = __commonJS(function(exports, module) {
   function irpf90(hljs) {
     const regex = hljs.regex;
     const PARAMS = {
@@ -18314,7 +18330,7 @@ var require_irpf90 = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/isbl.js
-var require_isbl = __commonJS((exports, module) => {
+var require_isbl = __commonJS(function(exports, module) {
   function isbl(hljs) {
     const UNDERSCORE_IDENT_RE = "[A-Za-zА-Яа-яёЁ_!][A-Za-zА-Яа-яёЁ_0-9]*";
     const FUNCTION_NAME_IDENT_RE = "[A-Za-zА-Яа-яёЁ_][A-Za-zА-Яа-яёЁ_0-9]*";
@@ -18510,7 +18526,7 @@ var require_isbl = __commonJS((exports, module) => {
       keywords: KEYWORDS,
       relevance: 0
     };
-    const TYPES2 = {
+    const TYPES = {
       className: "type",
       begin: ":[ \\t]*(" + interfaces.trim().replace(/\s/g, "|") + ")",
       end: "[ \\t]*=",
@@ -18522,7 +18538,7 @@ var require_isbl = __commonJS((exports, module) => {
       begin: UNDERSCORE_IDENT_RE,
       relevance: 0,
       contains: [
-        TYPES2,
+        TYPES,
         METHODS
       ]
     };
@@ -18561,7 +18577,7 @@ var require_isbl = __commonJS((exports, module) => {
       illegal: "\\$|\\?|%|,|;$|~|#|@|</",
       contains: [
         FUNCTIONS,
-        TYPES2,
+        TYPES,
         METHODS,
         VARIABLES,
         STRINGS,
@@ -18574,7 +18590,7 @@ var require_isbl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/java.js
-var require_java = __commonJS((exports, module) => {
+var require_java = __commonJS(function(exports, module) {
   var decimalDigits = "[0-9](_*[0-9])*";
   var frac = `\\.(${decimalDigits})`;
   var hexDigits = "[0-9a-fA-F](_*[0-9a-fA-F])*";
@@ -18657,7 +18673,7 @@ var require_java = __commonJS((exports, module) => {
       "true",
       "null"
     ];
-    const TYPES2 = [
+    const TYPES = [
       "char",
       "boolean",
       "long",
@@ -18670,7 +18686,7 @@ var require_java = __commonJS((exports, module) => {
     const KEYWORDS = {
       keyword: MAIN_KEYWORDS,
       literal: LITERALS,
-      type: TYPES2,
+      type: TYPES,
       built_in: BUILT_INS
     };
     const ANNOTATION = {
@@ -18812,7 +18828,7 @@ var require_java = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/javascript.js
-var require_javascript = __commonJS((exports, module) => {
+var require_javascript = __commonJS(function(exports, module) {
   var IDENT_RE = "[A-Za-z$_][0-9A-Za-z$_]*";
   var KEYWORDS = [
     "as",
@@ -18862,7 +18878,7 @@ var require_javascript = __commonJS((exports, module) => {
     "NaN",
     "Infinity"
   ];
-  var TYPES2 = [
+  var TYPES = [
     "Object",
     "Function",
     "Boolean",
@@ -18944,7 +18960,7 @@ var require_javascript = __commonJS((exports, module) => {
     "module",
     "global"
   ];
-  var BUILT_INS = [].concat(BUILT_IN_GLOBALS, TYPES2, ERROR_TYPES);
+  var BUILT_INS = [].concat(BUILT_IN_GLOBALS, TYPES, ERROR_TYPES);
   function javascript(hljs) {
     const regex = hljs.regex;
     const hasClosingTag = (match, { after }) => {
@@ -19180,7 +19196,7 @@ var require_javascript = __commonJS((exports, module) => {
       className: "title.class",
       keywords: {
         _: [
-          ...TYPES2,
+          ...TYPES,
           ...ERROR_TYPES
         ]
       }
@@ -19416,7 +19432,7 @@ var require_javascript = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/jboss-cli.js
-var require_jboss_cli = __commonJS((exports, module) => {
+var require_jboss_cli = __commonJS(function(exports, module) {
   function jbossCli(hljs) {
     const PARAM = {
       begin: /[\w-]+ *=/,
@@ -19471,7 +19487,7 @@ var require_jboss_cli = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/json.js
-var require_json = __commonJS((exports, module) => {
+var require_json = __commonJS(function(exports, module) {
   function json(hljs) {
     const ATTRIBUTE = {
       className: "attr",
@@ -19513,7 +19529,7 @@ var require_json = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/julia.js
-var require_julia = __commonJS((exports, module) => {
+var require_julia = __commonJS(function(exports, module) {
   function julia(hljs) {
     const VARIABLE_NAME_RE = "[A-Za-z_\\u00A1-\\uFFFF][A-Za-z_0-9\\u00A1-\\uFFFF]*";
     const KEYWORD_LIST = [
@@ -19877,7 +19893,7 @@ var require_julia = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/julia-repl.js
-var require_julia_repl = __commonJS((exports, module) => {
+var require_julia_repl = __commonJS(function(exports, module) {
   function juliaRepl(hljs) {
     return {
       name: "Julia REPL",
@@ -19899,7 +19915,7 @@ var require_julia_repl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/kotlin.js
-var require_kotlin = __commonJS((exports, module) => {
+var require_kotlin = __commonJS(function(exports, module) {
   var decimalDigits = "[0-9](_*[0-9])*";
   var frac = `\\.(${decimalDigits})`;
   var hexDigits = "[0-9a-fA-F](_*[0-9a-fA-F])*";
@@ -20138,7 +20154,7 @@ var require_kotlin = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/lasso.js
-var require_lasso = __commonJS((exports, module) => {
+var require_lasso = __commonJS(function(exports, module) {
   function lasso(hljs) {
     const LASSO_IDENT_RE = "[a-zA-Z_][\\w.]*";
     const LASSO_ANGLE_RE = "<\\?(lasso(script)?|=)";
@@ -20279,7 +20295,7 @@ var require_lasso = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/latex.js
-var require_latex = __commonJS((exports, module) => {
+var require_latex = __commonJS(function(exports, module) {
   function latex(hljs) {
     const regex = hljs.regex;
     const KNOWN_CONTROL_WORDS = regex.either(...[
@@ -20527,7 +20543,7 @@ var require_latex = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/ldif.js
-var require_ldif = __commonJS((exports, module) => {
+var require_ldif = __commonJS(function(exports, module) {
   function ldif(hljs) {
     return {
       name: "LDIF",
@@ -20553,7 +20569,7 @@ var require_ldif = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/leaf.js
-var require_leaf = __commonJS((exports, module) => {
+var require_leaf = __commonJS(function(exports, module) {
   function leaf(hljs) {
     return {
       name: "Leaf",
@@ -20599,7 +20615,7 @@ var require_leaf = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/less.js
-var require_less = __commonJS((exports, module) => {
+var require_less = __commonJS(function(exports, module) {
   var MODES = (hljs) => {
     return {
       IMPORTANT: {
@@ -21353,7 +21369,7 @@ var require_less = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/lisp.js
-var require_lisp = __commonJS((exports, module) => {
+var require_lisp = __commonJS(function(exports, module) {
   function lisp(hljs) {
     const LISP_IDENT_RE = "[a-zA-Z_\\-+\\*\\/<=>&#][a-zA-Z0-9_\\-+*\\/<=>&#!]*";
     const MEC_RE = "\\|[^]*?\\|";
@@ -21484,7 +21500,7 @@ var require_lisp = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/livecodeserver.js
-var require_livecodeserver = __commonJS((exports, module) => {
+var require_livecodeserver = __commonJS(function(exports, module) {
   function livecodeserver(hljs) {
     const VARIABLE = {
       className: "variable",
@@ -21581,7 +21597,7 @@ var require_livecodeserver = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/livescript.js
-var require_livescript = __commonJS((exports, module) => {
+var require_livescript = __commonJS(function(exports, module) {
   var KEYWORDS = [
     "as",
     "in",
@@ -21630,7 +21646,7 @@ var require_livescript = __commonJS((exports, module) => {
     "NaN",
     "Infinity"
   ];
-  var TYPES2 = [
+  var TYPES = [
     "Object",
     "Function",
     "Boolean",
@@ -21700,7 +21716,7 @@ var require_livescript = __commonJS((exports, module) => {
     "escape",
     "unescape"
   ];
-  var BUILT_INS = [].concat(BUILT_IN_GLOBALS, TYPES2, ERROR_TYPES);
+  var BUILT_INS = [].concat(BUILT_IN_GLOBALS, TYPES, ERROR_TYPES);
   function livescript(hljs) {
     const LIVESCRIPT_BUILT_INS = [
       "npm",
@@ -21919,7 +21935,7 @@ var require_livescript = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/llvm.js
-var require_llvm = __commonJS((exports, module) => {
+var require_llvm = __commonJS(function(exports, module) {
   function llvm(hljs) {
     const regex = hljs.regex;
     const IDENT_RE = /([-a-zA-Z$._][\w$.-]*)/;
@@ -22001,7 +22017,7 @@ var require_llvm = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/lsl.js
-var require_lsl = __commonJS((exports, module) => {
+var require_lsl = __commonJS(function(exports, module) {
   function lsl(hljs) {
     const LSL_STRING_ESCAPE_CHARS = {
       className: "subst",
@@ -22067,7 +22083,7 @@ var require_lsl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/lua.js
-var require_lua = __commonJS((exports, module) => {
+var require_lua = __commonJS(function(exports, module) {
   function lua(hljs) {
     const OPENING_LONG_BRACKET = "\\[=*\\[";
     const CLOSING_LONG_BRACKET = "\\]=*\\]";
@@ -22123,7 +22139,7 @@ var require_lua = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/makefile.js
-var require_makefile = __commonJS((exports, module) => {
+var require_makefile = __commonJS(function(exports, module) {
   function makefile(hljs) {
     const VARIABLE = {
       className: "variable",
@@ -22193,7 +22209,7 @@ var require_makefile = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/mathematica.js
-var require_mathematica = __commonJS((exports, module) => {
+var require_mathematica = __commonJS(function(exports, module) {
   var SYSTEM_SYMBOLS = [
     "AASTriangle",
     "AbelianGroup",
@@ -29524,7 +29540,7 @@ var require_mathematica = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/matlab.js
-var require_matlab = __commonJS((exports, module) => {
+var require_matlab = __commonJS(function(exports, module) {
   function matlab(hljs) {
     const TRANSPOSE_RE = "('|\\.')+";
     const TRANSPOSE = {
@@ -29603,7 +29619,7 @@ var require_matlab = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/maxima.js
-var require_maxima = __commonJS((exports, module) => {
+var require_maxima = __commonJS(function(exports, module) {
   function maxima(hljs) {
     const KEYWORDS = "if then else elseif for thru do while unless step in and or not";
     const LITERALS = "true false unknown inf minf ind und %e %i %pi %phi %gamma";
@@ -29653,7 +29669,7 @@ var require_maxima = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/mel.js
-var require_mel = __commonJS((exports, module) => {
+var require_mel = __commonJS(function(exports, module) {
   function mel(hljs) {
     return {
       name: "MEL",
@@ -29681,7 +29697,7 @@ var require_mel = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/mercury.js
-var require_mercury = __commonJS((exports, module) => {
+var require_mercury = __commonJS(function(exports, module) {
   function mercury(hljs) {
     const KEYWORDS = {
       keyword: "module use_module import_module include_module end_module initialise " + "mutable initialize finalize finalise interface implementation pred " + "mode func type inst solver any_pred any_func is semidet det nondet " + "multi erroneous failure cc_nondet cc_multi typeclass instance where " + "pragma promise external trace atomic or_else require_complete_switch " + "require_det require_semidet require_multi require_nondet " + "require_cc_multi require_cc_nondet require_erroneous require_failure",
@@ -29757,7 +29773,7 @@ var require_mercury = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/mipsasm.js
-var require_mipsasm = __commonJS((exports, module) => {
+var require_mipsasm = __commonJS(function(exports, module) {
   function mipsasm(hljs) {
     return {
       name: "MIPS Assembly",
@@ -29825,7 +29841,7 @@ var require_mipsasm = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/mizar.js
-var require_mizar = __commonJS((exports, module) => {
+var require_mizar = __commonJS(function(exports, module) {
   function mizar(hljs) {
     return {
       name: "Mizar",
@@ -29837,7 +29853,7 @@ var require_mizar = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/perl.js
-var require_perl = __commonJS((exports, module) => {
+var require_perl = __commonJS(function(exports, module) {
   function perl(hljs) {
     const regex = hljs.regex;
     const KEYWORDS = [
@@ -30109,12 +30125,12 @@ var require_perl = __commonJS((exports, module) => {
       /"/,
       /#/
     ];
-    const PAIRED_DOUBLE_RE = (prefix, open2, close2 = "\\1") => {
-      const middle = close2 === "\\1" ? close2 : regex.concat(close2, open2);
-      return regex.concat(regex.concat("(?:", prefix, ")"), open2, /(?:\\.|[^\\\/])*?/, middle, /(?:\\.|[^\\\/])*?/, close2, REGEX_MODIFIERS);
+    const PAIRED_DOUBLE_RE = (prefix, open, close = "\\1") => {
+      const middle = close === "\\1" ? close : regex.concat(close, open);
+      return regex.concat(regex.concat("(?:", prefix, ")"), open, /(?:\\.|[^\\\/])*?/, middle, /(?:\\.|[^\\\/])*?/, close, REGEX_MODIFIERS);
     };
-    const PAIRED_RE = (prefix, open2, close2) => {
-      return regex.concat(regex.concat("(?:", prefix, ")"), open2, /(?:\\.|[^\\\/])*?/, close2, REGEX_MODIFIERS);
+    const PAIRED_RE = (prefix, open, close) => {
+      return regex.concat(regex.concat("(?:", prefix, ")"), open, /(?:\\.|[^\\\/])*?/, close, REGEX_MODIFIERS);
     };
     const PERL_DEFAULT_CONTAINS = [
       VAR,
@@ -30257,7 +30273,7 @@ var require_perl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/mojolicious.js
-var require_mojolicious = __commonJS((exports, module) => {
+var require_mojolicious = __commonJS(function(exports, module) {
   function mojolicious(hljs) {
     return {
       name: "Mojolicious",
@@ -30286,7 +30302,7 @@ var require_mojolicious = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/monkey.js
-var require_monkey = __commonJS((exports, module) => {
+var require_monkey = __commonJS(function(exports, module) {
   function monkey(hljs) {
     const NUMBER = {
       className: "number",
@@ -30459,7 +30475,7 @@ var require_monkey = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/moonscript.js
-var require_moonscript = __commonJS((exports, module) => {
+var require_moonscript = __commonJS(function(exports, module) {
   function moonscript(hljs) {
     const KEYWORDS = {
       keyword: "if then not for in while do return else elseif break continue switch and or " + "unless when class extends super local import export from using",
@@ -30583,7 +30599,7 @@ var require_moonscript = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/n1ql.js
-var require_n1ql = __commonJS((exports, module) => {
+var require_n1ql = __commonJS(function(exports, module) {
   function n1ql(hljs) {
     const KEYWORDS = [
       "all",
@@ -30937,7 +30953,7 @@ var require_n1ql = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/nestedtext.js
-var require_nestedtext = __commonJS((exports, module) => {
+var require_nestedtext = __commonJS(function(exports, module) {
   function nestedtext(hljs) {
     const NESTED = {
       match: [
@@ -31014,7 +31030,7 @@ var require_nestedtext = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/nginx.js
-var require_nginx = __commonJS((exports, module) => {
+var require_nginx = __commonJS(function(exports, module) {
   function nginx(hljs) {
     const regex = hljs.regex;
     const VAR = {
@@ -31154,9 +31170,9 @@ var require_nginx = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/nim.js
-var require_nim = __commonJS((exports, module) => {
+var require_nim = __commonJS(function(exports, module) {
   function nim(hljs) {
-    const TYPES2 = [
+    const TYPES = [
       "int",
       "int8",
       "int16",
@@ -31290,7 +31306,7 @@ var require_nim = __commonJS((exports, module) => {
       keywords: {
         keyword: KEYWORDS,
         literal: LITERALS,
-        type: TYPES2,
+        type: TYPES,
         built_in: BUILT_INS
       },
       contains: [
@@ -31335,7 +31351,7 @@ var require_nim = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/nix.js
-var require_nix = __commonJS((exports, module) => {
+var require_nix = __commonJS(function(exports, module) {
   function nix(hljs) {
     const KEYWORDS = {
       keyword: [
@@ -31425,7 +31441,7 @@ var require_nix = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/node-repl.js
-var require_node_repl = __commonJS((exports, module) => {
+var require_node_repl = __commonJS(function(exports, module) {
   function nodeRepl(hljs) {
     return {
       name: "Node REPL",
@@ -31451,7 +31467,7 @@ var require_node_repl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/nsis.js
-var require_nsis = __commonJS((exports, module) => {
+var require_nsis = __commonJS(function(exports, module) {
   function nsis(hljs) {
     const regex = hljs.regex;
     const LANGUAGE_CONSTANTS = [
@@ -31969,14 +31985,14 @@ var require_nsis = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/objectivec.js
-var require_objectivec = __commonJS((exports, module) => {
+var require_objectivec = __commonJS(function(exports, module) {
   function objectivec(hljs) {
     const API_CLASS = {
       className: "built_in",
       begin: "\\b(AV|CA|CF|CG|CI|CL|CM|CN|CT|MK|MP|MTK|MTL|NS|SCN|SK|UI|WK|XC)\\w+"
     };
     const IDENTIFIER_RE = /[a-zA-Z@][a-zA-Z0-9_]*/;
-    const TYPES2 = [
+    const TYPES = [
       "int",
       "float",
       "char",
@@ -32135,7 +32151,7 @@ var require_objectivec = __commonJS((exports, module) => {
       keyword: KWS,
       literal: LITERALS,
       built_in: BUILT_INS,
-      type: TYPES2
+      type: TYPES
     };
     const CLASS_KEYWORDS = {
       $pattern: IDENTIFIER_RE,
@@ -32215,7 +32231,7 @@ var require_objectivec = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/ocaml.js
-var require_ocaml = __commonJS((exports, module) => {
+var require_ocaml = __commonJS(function(exports, module) {
   function ocaml(hljs) {
     return {
       name: "OCaml",
@@ -32271,7 +32287,7 @@ var require_ocaml = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/openscad.js
-var require_openscad = __commonJS((exports, module) => {
+var require_openscad = __commonJS(function(exports, module) {
   function openscad(hljs) {
     const SPECIAL_VARS = {
       className: "keyword",
@@ -32342,7 +32358,7 @@ var require_openscad = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/oxygene.js
-var require_oxygene = __commonJS((exports, module) => {
+var require_oxygene = __commonJS(function(exports, module) {
   function oxygene(hljs) {
     const OXYGENE_KEYWORDS = {
       $pattern: /\.?\w+/,
@@ -32406,7 +32422,7 @@ var require_oxygene = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/parser3.js
-var require_parser3 = __commonJS((exports, module) => {
+var require_parser3 = __commonJS(function(exports, module) {
   function parser3(hljs) {
     const CURLY_SUBCOMMENT = hljs.COMMENT(/\{/, /\}/, { contains: ["self"] });
     return {
@@ -32448,7 +32464,7 @@ var require_parser3 = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/pf.js
-var require_pf = __commonJS((exports, module) => {
+var require_pf = __commonJS(function(exports, module) {
   function pf(hljs) {
     const MACRO = {
       className: "variable",
@@ -32482,7 +32498,7 @@ var require_pf = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/pgsql.js
-var require_pgsql = __commonJS((exports, module) => {
+var require_pgsql = __commonJS(function(exports, module) {
   function pgsql(hljs) {
     const COMMENT_MODE = hljs.COMMENT("--", "$");
     const UNQUOTED_IDENT = "[a-zA-Z_][a-zA-Z_0-9$]*";
@@ -32491,8 +32507,8 @@ var require_pgsql = __commonJS((exports, module) => {
     const SQL_KW = "ABORT ALTER ANALYZE BEGIN CALL CHECKPOINT|10 CLOSE CLUSTER COMMENT COMMIT COPY CREATE DEALLOCATE DECLARE " + "DELETE DISCARD DO DROP END EXECUTE EXPLAIN FETCH GRANT IMPORT INSERT LISTEN LOAD LOCK MOVE NOTIFY " + "PREPARE REASSIGN|10 REFRESH REINDEX RELEASE RESET REVOKE ROLLBACK SAVEPOINT SECURITY SELECT SET SHOW " + "START TRUNCATE UNLISTEN|10 UPDATE VACUUM|10 VALUES " + "AGGREGATE COLLATION CONVERSION|10 DATABASE DEFAULT PRIVILEGES DOMAIN TRIGGER EXTENSION FOREIGN " + "WRAPPER|10 TABLE FUNCTION GROUP LANGUAGE LARGE OBJECT MATERIALIZED VIEW OPERATOR CLASS " + "FAMILY POLICY PUBLICATION|10 ROLE RULE SCHEMA SEQUENCE SERVER STATISTICS SUBSCRIPTION SYSTEM " + "TABLESPACE CONFIGURATION DICTIONARY PARSER TEMPLATE TYPE USER MAPPING PREPARED ACCESS " + "METHOD CAST AS TRANSFORM TRANSACTION OWNED TO INTO SESSION AUTHORIZATION " + "INDEX PROCEDURE ASSERTION " + "ALL ANALYSE AND ANY ARRAY ASC ASYMMETRIC|10 BOTH CASE CHECK " + "COLLATE COLUMN CONCURRENTLY|10 CONSTRAINT CROSS " + "DEFERRABLE RANGE " + "DESC DISTINCT ELSE EXCEPT FOR FREEZE|10 FROM FULL HAVING " + "ILIKE IN INITIALLY INNER INTERSECT IS ISNULL JOIN LATERAL LEADING LIKE LIMIT " + "NATURAL NOT NOTNULL NULL OFFSET ON ONLY OR ORDER OUTER OVERLAPS PLACING PRIMARY " + "REFERENCES RETURNING SIMILAR SOME SYMMETRIC TABLESAMPLE THEN " + "TRAILING UNION UNIQUE USING VARIADIC|10 VERBOSE WHEN WHERE WINDOW WITH " + "BY RETURNS INOUT OUT SETOF|10 IF STRICT CURRENT CONTINUE OWNER LOCATION OVER PARTITION WITHIN " + "BETWEEN ESCAPE EXTERNAL INVOKER DEFINER WORK RENAME VERSION CONNECTION CONNECT " + "TABLES TEMP TEMPORARY FUNCTIONS SEQUENCES TYPES SCHEMAS OPTION CASCADE RESTRICT ADD ADMIN " + "EXISTS VALID VALIDATE ENABLE DISABLE REPLICA|10 ALWAYS PASSING COLUMNS PATH " + "REF VALUE OVERRIDING IMMUTABLE STABLE VOLATILE BEFORE AFTER EACH ROW PROCEDURAL " + "ROUTINE NO HANDLER VALIDATOR OPTIONS STORAGE OIDS|10 WITHOUT INHERIT DEPENDS CALLED " + "INPUT LEAKPROOF|10 COST ROWS NOWAIT SEARCH UNTIL ENCRYPTED|10 PASSWORD CONFLICT|10 " + "INSTEAD INHERITS CHARACTERISTICS WRITE CURSOR ALSO STATEMENT SHARE EXCLUSIVE INLINE " + "ISOLATION REPEATABLE READ COMMITTED SERIALIZABLE UNCOMMITTED LOCAL GLOBAL SQL PROCEDURES " + "RECURSIVE SNAPSHOT ROLLUP CUBE TRUSTED|10 INCLUDE FOLLOWING PRECEDING UNBOUNDED RANGE GROUPS " + "UNENCRYPTED|10 SYSID FORMAT DELIMITER HEADER QUOTE ENCODING FILTER OFF " + "FORCE_QUOTE FORCE_NOT_NULL FORCE_NULL COSTS BUFFERS TIMING SUMMARY DISABLE_PAGE_SKIPPING " + "RESTART CYCLE GENERATED IDENTITY DEFERRED IMMEDIATE LEVEL LOGGED UNLOGGED " + "OF NOTHING NONE EXCLUDE ATTRIBUTE " + "USAGE ROUTINES " + "TRUE FALSE NAN INFINITY ";
     const ROLE_ATTRS = "SUPERUSER NOSUPERUSER CREATEDB NOCREATEDB CREATEROLE NOCREATEROLE INHERIT NOINHERIT " + "LOGIN NOLOGIN REPLICATION NOREPLICATION BYPASSRLS NOBYPASSRLS ";
     const PLPGSQL_KW = "ALIAS BEGIN CONSTANT DECLARE END EXCEPTION RETURN PERFORM|10 RAISE GET DIAGNOSTICS " + "STACKED|10 FOREACH LOOP ELSIF EXIT WHILE REVERSE SLICE DEBUG LOG INFO NOTICE WARNING ASSERT " + "OPEN ";
-    const TYPES2 = "BIGINT INT8 BIGSERIAL SERIAL8 BIT VARYING VARBIT BOOLEAN BOOL BOX BYTEA CHARACTER CHAR VARCHAR " + "CIDR CIRCLE DATE DOUBLE PRECISION FLOAT8 FLOAT INET INTEGER INT INT4 INTERVAL JSON JSONB LINE LSEG|10 " + "MACADDR MACADDR8 MONEY NUMERIC DEC DECIMAL PATH POINT POLYGON REAL FLOAT4 SMALLINT INT2 " + "SMALLSERIAL|10 SERIAL2|10 SERIAL|10 SERIAL4|10 TEXT TIME ZONE TIMETZ|10 TIMESTAMP TIMESTAMPTZ|10 TSQUERY|10 TSVECTOR|10 " + "TXID_SNAPSHOT|10 UUID XML NATIONAL NCHAR " + "INT4RANGE|10 INT8RANGE|10 NUMRANGE|10 TSRANGE|10 TSTZRANGE|10 DATERANGE|10 " + "ANYELEMENT ANYARRAY ANYNONARRAY ANYENUM ANYRANGE CSTRING INTERNAL " + "RECORD PG_DDL_COMMAND VOID UNKNOWN OPAQUE REFCURSOR " + "NAME " + "OID REGPROC|10 REGPROCEDURE|10 REGOPER|10 REGOPERATOR|10 REGCLASS|10 REGTYPE|10 REGROLE|10 " + "REGNAMESPACE|10 REGCONFIG|10 REGDICTIONARY|10 ";
-    const TYPES_RE = TYPES2.trim().split(" ").map(function(val) {
+    const TYPES = "BIGINT INT8 BIGSERIAL SERIAL8 BIT VARYING VARBIT BOOLEAN BOOL BOX BYTEA CHARACTER CHAR VARCHAR " + "CIDR CIRCLE DATE DOUBLE PRECISION FLOAT8 FLOAT INET INTEGER INT INT4 INTERVAL JSON JSONB LINE LSEG|10 " + "MACADDR MACADDR8 MONEY NUMERIC DEC DECIMAL PATH POINT POLYGON REAL FLOAT4 SMALLINT INT2 " + "SMALLSERIAL|10 SERIAL2|10 SERIAL|10 SERIAL4|10 TEXT TIME ZONE TIMETZ|10 TIMESTAMP TIMESTAMPTZ|10 TSQUERY|10 TSVECTOR|10 " + "TXID_SNAPSHOT|10 UUID XML NATIONAL NCHAR " + "INT4RANGE|10 INT8RANGE|10 NUMRANGE|10 TSRANGE|10 TSTZRANGE|10 DATERANGE|10 " + "ANYELEMENT ANYARRAY ANYNONARRAY ANYENUM ANYRANGE CSTRING INTERNAL " + "RECORD PG_DDL_COMMAND VOID UNKNOWN OPAQUE REFCURSOR " + "NAME " + "OID REGPROC|10 REGPROCEDURE|10 REGOPER|10 REGOPERATOR|10 REGCLASS|10 REGTYPE|10 REGROLE|10 " + "REGNAMESPACE|10 REGCONFIG|10 REGDICTIONARY|10 ";
+    const TYPES_RE = TYPES.trim().split(" ").map(function(val) {
       return val.split("|")[0];
     }).join("|");
     const SQL_BI = "CURRENT_TIME CURRENT_TIMESTAMP CURRENT_USER CURRENT_CATALOG|10 CURRENT_DATE LOCALTIME LOCALTIMESTAMP " + "CURRENT_ROLE|10 CURRENT_SCHEMA|10 SESSION_USER PUBLIC ";
@@ -32627,7 +32643,7 @@ var require_pgsql = __commonJS((exports, module) => {
           begin: "\\b(" + TYPES_RE + ")\\s+PATH\\b",
           keywords: {
             keyword: "PATH",
-            type: TYPES2.replace("PATH ", "")
+            type: TYPES.replace("PATH ", "")
           }
         },
         {
@@ -32707,7 +32723,7 @@ var require_pgsql = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/php.js
-var require_php = __commonJS((exports, module) => {
+var require_php = __commonJS(function(exports, module) {
   function php(hljs) {
     const regex = hljs.regex;
     const NOT_PERL_ETC = /(?![A-Za-z0-9])(?![$])/;
@@ -33250,7 +33266,7 @@ var require_php = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/php-template.js
-var require_php_template = __commonJS((exports, module) => {
+var require_php_template = __commonJS(function(exports, module) {
   function phpTemplate(hljs) {
     return {
       name: "PHP template",
@@ -33297,7 +33313,7 @@ var require_php_template = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/plaintext.js
-var require_plaintext = __commonJS((exports, module) => {
+var require_plaintext = __commonJS(function(exports, module) {
   function plaintext(hljs) {
     return {
       name: "Plain text",
@@ -33312,7 +33328,7 @@ var require_plaintext = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/pony.js
-var require_pony = __commonJS((exports, module) => {
+var require_pony = __commonJS(function(exports, module) {
   function pony(hljs) {
     const KEYWORDS = {
       keyword: "actor addressof and as be break class compile_error compile_intrinsic " + "consume continue delegate digestof do else elseif embed end error " + "for fun if ifdef in interface is isnt lambda let match new not object " + "or primitive recover repeat return struct then trait try type until " + "use var where while with xor",
@@ -33371,9 +33387,9 @@ var require_pony = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/powershell.js
-var require_powershell = __commonJS((exports, module) => {
+var require_powershell = __commonJS(function(exports, module) {
   function powershell(hljs) {
-    const TYPES2 = [
+    const TYPES = [
       "string",
       "char",
       "byte",
@@ -33574,7 +33590,7 @@ var require_powershell = __commonJS((exports, module) => {
       excludeEnd: true,
       relevance: 0,
       contains: [].concat("self", GENTLEMANS_SET, {
-        begin: "(" + TYPES2.join("|") + ")",
+        begin: "(" + TYPES.join("|") + ")",
         className: "built_in",
         relevance: 0
       }, {
@@ -33600,7 +33616,7 @@ var require_powershell = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/processing.js
-var require_processing = __commonJS((exports, module) => {
+var require_processing = __commonJS(function(exports, module) {
   function processing(hljs) {
     const regex = hljs.regex;
     const BUILT_INS = [
@@ -33920,7 +33936,7 @@ var require_processing = __commonJS((exports, module) => {
         7: "title.class.inherited"
       }
     };
-    const TYPES2 = [
+    const TYPES = [
       "boolean",
       "byte",
       "char",
@@ -34006,7 +34022,7 @@ var require_processing = __commonJS((exports, module) => {
           ...BUILT_INS,
           ...CLASSES
         ],
-        type: TYPES2
+        type: TYPES
       },
       contains: [
         CLASS,
@@ -34025,7 +34041,7 @@ var require_processing = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/profile.js
-var require_profile = __commonJS((exports, module) => {
+var require_profile = __commonJS(function(exports, module) {
   function profile(hljs) {
     return {
       name: "Python profiler",
@@ -34065,7 +34081,7 @@ var require_profile = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/prolog.js
-var require_prolog = __commonJS((exports, module) => {
+var require_prolog = __commonJS(function(exports, module) {
   function prolog(hljs) {
     const ATOM = {
       begin: /[a-z][A-Za-z0-9_]*/,
@@ -34111,7 +34127,7 @@ var require_prolog = __commonJS((exports, module) => {
     const PRED_OP = {
       begin: /:-/
     };
-    const inner2 = [
+    const inner = [
       ATOM,
       VAR,
       PARENTED,
@@ -34126,11 +34142,11 @@ var require_prolog = __commonJS((exports, module) => {
       SPACE_CODE,
       hljs.C_NUMBER_MODE
     ];
-    PARENTED.contains = inner2;
-    LIST.contains = inner2;
+    PARENTED.contains = inner;
+    LIST.contains = inner;
     return {
       name: "Prolog",
-      contains: inner2.concat([
+      contains: inner.concat([
         {
           begin: /\.$/
         }
@@ -34141,7 +34157,7 @@ var require_prolog = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/properties.js
-var require_properties = __commonJS((exports, module) => {
+var require_properties = __commonJS(function(exports, module) {
   function properties(hljs) {
     const WS0 = "[ \\t\\f]*";
     const WS1 = "[ \\t\\f]+";
@@ -34195,7 +34211,7 @@ var require_properties = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/protobuf.js
-var require_protobuf = __commonJS((exports, module) => {
+var require_protobuf = __commonJS(function(exports, module) {
   function protobuf(hljs) {
     const KEYWORDS = [
       "package",
@@ -34207,7 +34223,7 @@ var require_protobuf = __commonJS((exports, module) => {
       "group",
       "oneof"
     ];
-    const TYPES2 = [
+    const TYPES = [
       "double",
       "float",
       "int32",
@@ -34239,7 +34255,7 @@ var require_protobuf = __commonJS((exports, module) => {
       aliases: ["proto"],
       keywords: {
         keyword: KEYWORDS,
-        type: TYPES2,
+        type: TYPES,
         literal: [
           "true",
           "false"
@@ -34268,7 +34284,7 @@ var require_protobuf = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/puppet.js
-var require_puppet = __commonJS((exports, module) => {
+var require_puppet = __commonJS(function(exports, module) {
   function puppet(hljs) {
     const PUPPET_KEYWORDS = {
       keyword: "and case default else elsif false if in import enherits node or true undef unless main settings $string ",
@@ -34373,7 +34389,7 @@ var require_puppet = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/purebasic.js
-var require_purebasic = __commonJS((exports, module) => {
+var require_purebasic = __commonJS(function(exports, module) {
   function purebasic(hljs) {
     const STRINGS = {
       className: "string",
@@ -34422,7 +34438,7 @@ var require_purebasic = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/python.js
-var require_python = __commonJS((exports, module) => {
+var require_python = __commonJS(function(exports, module) {
   function python(hljs) {
     const regex = hljs.regex;
     const IDENT_RE = /[\p{XID_Start}_]\p{XID_Continue}*/u;
@@ -34541,7 +34557,7 @@ var require_python = __commonJS((exports, module) => {
       "NotImplemented",
       "True"
     ];
-    const TYPES2 = [
+    const TYPES = [
       "Any",
       "Callable",
       "Coroutine",
@@ -34561,7 +34577,7 @@ var require_python = __commonJS((exports, module) => {
       keyword: RESERVED_WORDS,
       built_in: BUILT_INS,
       literal: LITERALS,
-      type: TYPES2
+      type: TYPES
     };
     const PROMPT = {
       className: "meta",
@@ -34814,7 +34830,7 @@ var require_python = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/python-repl.js
-var require_python_repl = __commonJS((exports, module) => {
+var require_python_repl = __commonJS(function(exports, module) {
   function pythonRepl(hljs) {
     return {
       aliases: ["pycon"],
@@ -34840,7 +34856,7 @@ var require_python_repl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/q.js
-var require_q = __commonJS((exports, module) => {
+var require_q = __commonJS(function(exports, module) {
   function q(hljs) {
     const KEYWORDS = {
       $pattern: /(`?)[A-Za-z0-9_]+\b/,
@@ -34867,7 +34883,7 @@ var require_q = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/qml.js
-var require_qml = __commonJS((exports, module) => {
+var require_qml = __commonJS(function(exports, module) {
   function qml(hljs) {
     const regex = hljs.regex;
     const KEYWORDS = {
@@ -35014,7 +35030,7 @@ var require_qml = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/r.js
-var require_r = __commonJS((exports, module) => {
+var require_r = __commonJS(function(exports, module) {
   function r(hljs) {
     const regex = hljs.regex;
     const IDENT_RE = /(?:(?:[a-zA-Z]|\.[._a-zA-Z])[._a-zA-Z0-9]*)|\.(?!\d)/;
@@ -35180,11 +35196,11 @@ var require_r = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/reasonml.js
-var require_reasonml = __commonJS((exports, module) => {
+var require_reasonml = __commonJS(function(exports, module) {
   function reasonml(hljs) {
     function orReValues(ops) {
-      return ops.map(function(op2) {
-        return op2.split("").map(function(char) {
+      return ops.map(function(op) {
+        return op.split("").map(function(char) {
           return "\\" + char;
         }).join("");
       }).join("|");
@@ -35455,7 +35471,7 @@ var require_reasonml = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/rib.js
-var require_rib = __commonJS((exports, module) => {
+var require_rib = __commonJS(function(exports, module) {
   function rib(hljs) {
     return {
       name: "RenderMan RIB",
@@ -35473,7 +35489,7 @@ var require_rib = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/roboconf.js
-var require_roboconf = __commonJS((exports, module) => {
+var require_roboconf = __commonJS(function(exports, module) {
   function roboconf(hljs) {
     const IDENTIFIER = "[a-zA-Z-_][^\\n{]+\\{";
     const PROPERTY = {
@@ -35541,7 +35557,7 @@ var require_roboconf = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/routeros.js
-var require_routeros = __commonJS((exports, module) => {
+var require_routeros = __commonJS(function(exports, module) {
   function routeros(hljs) {
     const STATEMENTS = "foreach do while for if from to step else on-error and or not in";
     const GLOBAL_COMMANDS = "global local beep delay put len typeof pick log time set find environment terminal error execute parse resolve toarray tobool toid toip toip6 tonum tostr totime";
@@ -35665,7 +35681,7 @@ var require_routeros = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/rsl.js
-var require_rsl = __commonJS((exports, module) => {
+var require_rsl = __commonJS(function(exports, module) {
   function rsl(hljs) {
     const BUILT_INS = [
       "abs",
@@ -35744,7 +35760,7 @@ var require_rsl = __commonJS((exports, module) => {
       "ycomp",
       "zcomp"
     ];
-    const TYPES2 = [
+    const TYPES = [
       "matrix",
       "float",
       "color",
@@ -35779,7 +35795,7 @@ var require_rsl = __commonJS((exports, module) => {
       keywords: {
         keyword: KEYWORDS,
         built_in: BUILT_INS,
-        type: TYPES2
+        type: TYPES
       },
       illegal: "</",
       contains: [
@@ -35805,7 +35821,7 @@ var require_rsl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/ruleslanguage.js
-var require_ruleslanguage = __commonJS((exports, module) => {
+var require_ruleslanguage = __commonJS(function(exports, module) {
   function ruleslanguage(hljs) {
     return {
       name: "Oracle Rules Language",
@@ -35836,7 +35852,7 @@ var require_ruleslanguage = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/rust.js
-var require_rust = __commonJS((exports, module) => {
+var require_rust = __commonJS(function(exports, module) {
   function rust(hljs) {
     const regex = hljs.regex;
     const FUNCTION_INVOKE = {
@@ -35970,7 +35986,7 @@ var require_rust = __commonJS((exports, module) => {
       "assert_ne!",
       "debug_assert_ne!"
     ];
-    const TYPES2 = [
+    const TYPES = [
       "i8",
       "i16",
       "i32",
@@ -35999,7 +36015,7 @@ var require_rust = __commonJS((exports, module) => {
       aliases: ["rs"],
       keywords: {
         $pattern: hljs.IDENT_RE + "!?",
-        type: TYPES2,
+        type: TYPES,
         keyword: KEYWORDS,
         literal: LITERALS,
         built_in: BUILTINS
@@ -36110,7 +36126,7 @@ var require_rust = __commonJS((exports, module) => {
           keywords: {
             keyword: "Self",
             built_in: BUILTINS,
-            type: TYPES2
+            type: TYPES
           }
         },
         {
@@ -36125,7 +36141,7 @@ var require_rust = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/sas.js
-var require_sas = __commonJS((exports, module) => {
+var require_sas = __commonJS(function(exports, module) {
   function sas(hljs) {
     const regex = hljs.regex;
     const SAS_KEYWORDS = [
@@ -36664,7 +36680,7 @@ var require_sas = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/scala.js
-var require_scala = __commonJS((exports, module) => {
+var require_scala = __commonJS(function(exports, module) {
   function scala(hljs) {
     const regex = hljs.regex;
     const ANNOTATION = {
@@ -36821,7 +36837,7 @@ var require_scala = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/scheme.js
-var require_scheme = __commonJS((exports, module) => {
+var require_scheme = __commonJS(function(exports, module) {
   function scheme(hljs) {
     const SCHEME_IDENT_RE = "[^\\(\\)\\[\\]\\{\\}\",'`;#|\\\\\\s]+";
     const SCHEME_SIMPLE_NUMBER_RE = "(-|\\+)?\\d+([./]\\d+)?";
@@ -36959,7 +36975,7 @@ var require_scheme = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/scilab.js
-var require_scilab = __commonJS((exports, module) => {
+var require_scilab = __commonJS(function(exports, module) {
   function scilab(hljs) {
     const COMMON_CONTAINS = [
       hljs.C_NUMBER_MODE,
@@ -37015,7 +37031,7 @@ var require_scilab = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/scss.js
-var require_scss = __commonJS((exports, module) => {
+var require_scss = __commonJS(function(exports, module) {
   var MODES = (hljs) => {
     return {
       IMPORTANT: {
@@ -37709,7 +37725,7 @@ var require_scss = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/shell.js
-var require_shell = __commonJS((exports, module) => {
+var require_shell = __commonJS(function(exports, module) {
   function shell(hljs) {
     return {
       name: "Shell Session",
@@ -37733,7 +37749,7 @@ var require_shell = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/smali.js
-var require_smali = __commonJS((exports, module) => {
+var require_smali = __commonJS(function(exports, module) {
   function smali(hljs) {
     const smali_instr_low_prio = [
       "add",
@@ -37851,7 +37867,7 @@ var require_smali = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/smalltalk.js
-var require_smalltalk = __commonJS((exports, module) => {
+var require_smalltalk = __commonJS(function(exports, module) {
   function smalltalk(hljs) {
     const VAR_IDENT_RE = "[a-z][a-zA-Z0-9_]*";
     const CHAR = {
@@ -37912,7 +37928,7 @@ var require_smalltalk = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/sml.js
-var require_sml = __commonJS((exports, module) => {
+var require_sml = __commonJS(function(exports, module) {
   function sml(hljs) {
     return {
       name: "SML (Standard ML)",
@@ -37967,7 +37983,7 @@ var require_sml = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/sqf.js
-var require_sqf = __commonJS((exports, module) => {
+var require_sqf = __commonJS(function(exports, module) {
   function sqf(hljs) {
     const VARIABLE = {
       className: "variable",
@@ -40575,7 +40591,7 @@ var require_sqf = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/sql.js
-var require_sql = __commonJS((exports, module) => {
+var require_sql = __commonJS(function(exports, module) {
   function sql(hljs) {
     const regex = hljs.regex;
     const COMMENT_MODE = hljs.COMMENT("--", "$");
@@ -40605,7 +40621,7 @@ var require_sql = __commonJS((exports, module) => {
       "with timezone",
       "without timezone"
     ];
-    const TYPES2 = [
+    const TYPES = [
       "bigint",
       "binary",
       "blob",
@@ -41179,7 +41195,7 @@ var require_sql = __commonJS((exports, module) => {
         $pattern: /\b[\w\.]+/,
         keyword: reduceRelevancy(KEYWORDS, { when: (x) => x.length < 3 }),
         literal: LITERALS,
-        type: TYPES2,
+        type: TYPES,
         built_in: POSSIBLE_WITHOUT_PARENS
       },
       contains: [
@@ -41190,7 +41206,7 @@ var require_sql = __commonJS((exports, module) => {
             $pattern: /[\w\.]+/,
             keyword: KEYWORDS.concat(COMBOS),
             literal: LITERALS,
-            type: TYPES2
+            type: TYPES
           }
         },
         {
@@ -41212,7 +41228,7 @@ var require_sql = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/stan.js
-var require_stan = __commonJS((exports, module) => {
+var require_stan = __commonJS(function(exports, module) {
   function stan(hljs) {
     const regex = hljs.regex;
     const BLOCKS = [
@@ -41234,7 +41250,7 @@ var require_stan = __commonJS((exports, module) => {
       "continue",
       "return"
     ];
-    const TYPES2 = [
+    const TYPES = [
       "array",
       "complex",
       "int",
@@ -41586,7 +41602,7 @@ var require_stan = __commonJS((exports, module) => {
       keywords: {
         $pattern: hljs.IDENT_RE,
         title: BLOCKS,
-        type: TYPES2,
+        type: TYPES,
         keyword: STATEMENTS,
         built_in: FUNCTIONS
       },
@@ -41662,7 +41678,7 @@ var require_stan = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/stata.js
-var require_stata = __commonJS((exports, module) => {
+var require_stata = __commonJS(function(exports, module) {
   function stata(hljs) {
     return {
       name: "Stata",
@@ -41705,7 +41721,7 @@ var require_stata = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/step21.js
-var require_step21 = __commonJS((exports, module) => {
+var require_step21 = __commonJS(function(exports, module) {
   function step21(hljs) {
     const STEP21_IDENT_RE = "[A-Z_][A-Z0-9_.]*";
     const STEP21_KEYWORDS = {
@@ -41766,7 +41782,7 @@ var require_step21 = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/stylus.js
-var require_stylus = __commonJS((exports, module) => {
+var require_stylus = __commonJS(function(exports, module) {
   var MODES = (hljs) => {
     return {
       IMPORTANT: {
@@ -42490,7 +42506,7 @@ var require_stylus = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/subunit.js
-var require_subunit = __commonJS((exports, module) => {
+var require_subunit = __commonJS(function(exports, module) {
   function subunit(hljs) {
     const DETAILS = {
       className: "string",
@@ -42532,7 +42548,7 @@ var require_subunit = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/swift.js
-var require_swift = __commonJS((exports, module) => {
+var require_swift = __commonJS(function(exports, module) {
   function source(re) {
     if (!re)
       return null;
@@ -42556,7 +42572,7 @@ var require_swift = __commonJS((exports, module) => {
       return {};
     }
   }
-  function either2(...args) {
+  function either(...args) {
     const opts = stripOptionsFromArgs(args);
     const joined = "(" + (opts.capture ? "" : "?:") + args.map((x) => source(x)).join("|") + ")";
     return joined;
@@ -42735,16 +42751,16 @@ var require_swift = __commonJS((exports, module) => {
     "withoutActuallyEscaping",
     "zip"
   ];
-  var operatorHead = either2(/[/=\-+!*%<>&|^~?]/, /[\u00A1-\u00A7]/, /[\u00A9\u00AB]/, /[\u00AC\u00AE]/, /[\u00B0\u00B1]/, /[\u00B6\u00BB\u00BF\u00D7\u00F7]/, /[\u2016-\u2017]/, /[\u2020-\u2027]/, /[\u2030-\u203E]/, /[\u2041-\u2053]/, /[\u2055-\u205E]/, /[\u2190-\u23FF]/, /[\u2500-\u2775]/, /[\u2794-\u2BFF]/, /[\u2E00-\u2E7F]/, /[\u3001-\u3003]/, /[\u3008-\u3020]/, /[\u3030]/);
-  var operatorCharacter = either2(operatorHead, /[\u0300-\u036F]/, /[\u1DC0-\u1DFF]/, /[\u20D0-\u20FF]/, /[\uFE00-\uFE0F]/, /[\uFE20-\uFE2F]/);
+  var operatorHead = either(/[/=\-+!*%<>&|^~?]/, /[\u00A1-\u00A7]/, /[\u00A9\u00AB]/, /[\u00AC\u00AE]/, /[\u00B0\u00B1]/, /[\u00B6\u00BB\u00BF\u00D7\u00F7]/, /[\u2016-\u2017]/, /[\u2020-\u2027]/, /[\u2030-\u203E]/, /[\u2041-\u2053]/, /[\u2055-\u205E]/, /[\u2190-\u23FF]/, /[\u2500-\u2775]/, /[\u2794-\u2BFF]/, /[\u2E00-\u2E7F]/, /[\u3001-\u3003]/, /[\u3008-\u3020]/, /[\u3030]/);
+  var operatorCharacter = either(operatorHead, /[\u0300-\u036F]/, /[\u1DC0-\u1DFF]/, /[\u20D0-\u20FF]/, /[\uFE00-\uFE0F]/, /[\uFE20-\uFE2F]/);
   var operator = concat(operatorHead, operatorCharacter, "*");
-  var identifierHead = either2(/[a-zA-Z_]/, /[\u00A8\u00AA\u00AD\u00AF\u00B2-\u00B5\u00B7-\u00BA]/, /[\u00BC-\u00BE\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF]/, /[\u0100-\u02FF\u0370-\u167F\u1681-\u180D\u180F-\u1DBF]/, /[\u1E00-\u1FFF]/, /[\u200B-\u200D\u202A-\u202E\u203F-\u2040\u2054\u2060-\u206F]/, /[\u2070-\u20CF\u2100-\u218F\u2460-\u24FF\u2776-\u2793]/, /[\u2C00-\u2DFF\u2E80-\u2FFF]/, /[\u3004-\u3007\u3021-\u302F\u3031-\u303F\u3040-\uD7FF]/, /[\uF900-\uFD3D\uFD40-\uFDCF\uFDF0-\uFE1F\uFE30-\uFE44]/, /[\uFE47-\uFEFE\uFF00-\uFFFD]/);
-  var identifierCharacter = either2(identifierHead, /\d/, /[\u0300-\u036F\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/);
+  var identifierHead = either(/[a-zA-Z_]/, /[\u00A8\u00AA\u00AD\u00AF\u00B2-\u00B5\u00B7-\u00BA]/, /[\u00BC-\u00BE\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF]/, /[\u0100-\u02FF\u0370-\u167F\u1681-\u180D\u180F-\u1DBF]/, /[\u1E00-\u1FFF]/, /[\u200B-\u200D\u202A-\u202E\u203F-\u2040\u2054\u2060-\u206F]/, /[\u2070-\u20CF\u2100-\u218F\u2460-\u24FF\u2776-\u2793]/, /[\u2C00-\u2DFF\u2E80-\u2FFF]/, /[\u3004-\u3007\u3021-\u302F\u3031-\u303F\u3040-\uD7FF]/, /[\uF900-\uFD3D\uFD40-\uFDCF\uFDF0-\uFE1F\uFE30-\uFE44]/, /[\uFE47-\uFEFE\uFF00-\uFFFD]/);
+  var identifierCharacter = either(identifierHead, /\d/, /[\u0300-\u036F\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/);
   var identifier = concat(identifierHead, identifierCharacter, "*");
   var typeIdentifier = concat(/[A-Z]/, identifierCharacter, "*");
   var keywordAttributes = [
     "autoclosure",
-    concat(/convention\(/, either2("swift", "block", "c"), /\)/),
+    concat(/convention\(/, either("swift", "block", "c"), /\)/),
     "discardableResult",
     "dynamicCallable",
     "dynamicMemberLookup",
@@ -42799,12 +42815,12 @@ var require_swift = __commonJS((exports, module) => {
     const DOT_KEYWORD = {
       match: [
         /\./,
-        either2(...dotKeywords, ...optionalDotKeywords)
+        either(...dotKeywords, ...optionalDotKeywords)
       ],
       className: { 2: "keyword" }
     };
     const KEYWORD_GUARD = {
-      match: concat(/\./, either2(...keywords)),
+      match: concat(/\./, either(...keywords)),
       relevance: 0
     };
     const PLAIN_KEYWORDS = keywords.filter((kw) => typeof kw === "string").concat(["_|0"]);
@@ -42812,11 +42828,11 @@ var require_swift = __commonJS((exports, module) => {
     const KEYWORD = { variants: [
       {
         className: "keyword",
-        match: either2(...REGEX_KEYWORDS, ...optionalDotKeywords)
+        match: either(...REGEX_KEYWORDS, ...optionalDotKeywords)
       }
     ] };
     const KEYWORDS = {
-      $pattern: either2(/\b\w+/, /#\w+/),
+      $pattern: either(/\b\w+/, /#\w+/),
       keyword: PLAIN_KEYWORDS.concat(numberSignKeywords),
       literal: literals
     };
@@ -42826,12 +42842,12 @@ var require_swift = __commonJS((exports, module) => {
       KEYWORD
     ];
     const BUILT_IN_GUARD = {
-      match: concat(/\./, either2(...builtIns)),
+      match: concat(/\./, either(...builtIns)),
       relevance: 0
     };
     const BUILT_IN = {
       className: "built_in",
-      match: concat(/\b/, either2(...builtIns), /(?=\()/)
+      match: concat(/\b/, either(...builtIns), /(?=\()/)
     };
     const BUILT_INS = [
       BUILT_IN_GUARD,
@@ -42946,7 +42962,7 @@ var require_swift = __commonJS((exports, module) => {
     };
     const KEYWORD_ATTRIBUTE = {
       className: "keyword",
-      match: concat(/@/, either2(...keywordAttributes))
+      match: concat(/@/, either(...keywordAttributes))
     };
     const USER_DEFINED_ATTRIBUTE = {
       className: "meta",
@@ -43030,7 +43046,7 @@ var require_swift = __commonJS((exports, module) => {
       ]
     };
     const FUNCTION_PARAMETER_NAME = {
-      begin: either2(lookahead(concat(identifier, /\s*:/)), lookahead(concat(identifier, /\s+/, identifier, /\s*:/))),
+      begin: either(lookahead(concat(identifier, /\s*:/)), lookahead(concat(identifier, /\s+/, identifier, /\s*:/))),
       end: /:/,
       relevance: 0,
       contains: [
@@ -43066,7 +43082,7 @@ var require_swift = __commonJS((exports, module) => {
       match: [
         /func/,
         /\s+/,
-        either2(QUOTED_IDENTIFIER.match, identifier, operator)
+        either(QUOTED_IDENTIFIER.match, identifier, operator)
       ],
       className: {
         1: "keyword",
@@ -43190,7 +43206,7 @@ var require_swift = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/taggerscript.js
-var require_taggerscript = __commonJS((exports, module) => {
+var require_taggerscript = __commonJS(function(exports, module) {
   function taggerscript(hljs) {
     const NOOP = {
       className: "comment",
@@ -43240,7 +43256,7 @@ var require_taggerscript = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/yaml.js
-var require_yaml = __commonJS((exports, module) => {
+var require_yaml = __commonJS(function(exports, module) {
   function yaml(hljs) {
     const LITERALS = "true false yes no null";
     const URI_CHARACTERS = "[\\w#;/?:@&=+$,.~*'()[\\]]+";
@@ -43406,7 +43422,7 @@ var require_yaml = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/tap.js
-var require_tap = __commonJS((exports, module) => {
+var require_tap = __commonJS(function(exports, module) {
   function tap(hljs) {
     return {
       name: "Test Anything Protocol",
@@ -43444,7 +43460,7 @@ var require_tap = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/tcl.js
-var require_tcl = __commonJS((exports, module) => {
+var require_tcl = __commonJS(function(exports, module) {
   function tcl(hljs) {
     const regex = hljs.regex;
     const TCL_IDENT = /[a-zA-Z_][a-zA-Z0-9_]*/;
@@ -43620,9 +43636,9 @@ var require_tcl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/thrift.js
-var require_thrift = __commonJS((exports, module) => {
+var require_thrift = __commonJS(function(exports, module) {
   function thrift(hljs) {
-    const TYPES2 = [
+    const TYPES = [
       "bool",
       "byte",
       "i16",
@@ -43652,7 +43668,7 @@ var require_thrift = __commonJS((exports, module) => {
       name: "Thrift",
       keywords: {
         keyword: KEYWORDS,
-        type: TYPES2,
+        type: TYPES,
         literal: "true false"
       },
       contains: [
@@ -43677,7 +43693,7 @@ var require_thrift = __commonJS((exports, module) => {
         {
           begin: "\\b(set|list|map)\\s*<",
           keywords: { type: [
-            ...TYPES2,
+            ...TYPES,
             "set",
             "list",
             "map"
@@ -43692,7 +43708,7 @@ var require_thrift = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/tp.js
-var require_tp = __commonJS((exports, module) => {
+var require_tp = __commonJS(function(exports, module) {
   function tp(hljs) {
     const TPID = {
       className: "number",
@@ -43853,7 +43869,7 @@ var require_tp = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/twig.js
-var require_twig = __commonJS((exports, module) => {
+var require_twig = __commonJS(function(exports, module) {
   function twig(hljs) {
     const regex = hljs.regex;
     const FUNCTION_NAMES = [
@@ -44095,7 +44111,7 @@ var require_twig = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/typescript.js
-var require_typescript = __commonJS((exports, module) => {
+var require_typescript = __commonJS(function(exports, module) {
   var IDENT_RE = "[A-Za-z$_][0-9A-Za-z$_]*";
   var KEYWORDS = [
     "as",
@@ -44145,7 +44161,7 @@ var require_typescript = __commonJS((exports, module) => {
     "NaN",
     "Infinity"
   ];
-  var TYPES2 = [
+  var TYPES = [
     "Object",
     "Function",
     "Boolean",
@@ -44227,7 +44243,7 @@ var require_typescript = __commonJS((exports, module) => {
     "module",
     "global"
   ];
-  var BUILT_INS = [].concat(BUILT_IN_GLOBALS, TYPES2, ERROR_TYPES);
+  var BUILT_INS = [].concat(BUILT_IN_GLOBALS, TYPES, ERROR_TYPES);
   function javascript(hljs) {
     const regex = hljs.regex;
     const hasClosingTag = (match, { after }) => {
@@ -44463,7 +44479,7 @@ var require_typescript = __commonJS((exports, module) => {
       className: "title.class",
       keywords: {
         _: [
-          ...TYPES2,
+          ...TYPES,
           ...ERROR_TYPES
         ]
       }
@@ -44698,7 +44714,7 @@ var require_typescript = __commonJS((exports, module) => {
   function typescript(hljs) {
     const tsLanguage = javascript(hljs);
     const IDENT_RE$1 = IDENT_RE;
-    const TYPES3 = [
+    const TYPES = [
       "any",
       "void",
       "number",
@@ -44722,7 +44738,7 @@ var require_typescript = __commonJS((exports, module) => {
       excludeEnd: true,
       keywords: {
         keyword: "interface extends",
-        built_in: TYPES3
+        built_in: TYPES
       },
       contains: [tsLanguage.exports.CLASS_REFERENCE]
     };
@@ -44749,7 +44765,7 @@ var require_typescript = __commonJS((exports, module) => {
       $pattern: IDENT_RE,
       keyword: KEYWORDS.concat(TS_SPECIFIC_KEYWORDS),
       literal: LITERALS,
-      built_in: BUILT_INS.concat(TYPES3),
+      built_in: BUILT_INS.concat(TYPES),
       "variable.language": BUILT_IN_VARIABLES
     };
     const DECORATOR = {
@@ -44789,7 +44805,7 @@ var require_typescript = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/vala.js
-var require_vala = __commonJS((exports, module) => {
+var require_vala = __commonJS(function(exports, module) {
   function vala(hljs) {
     return {
       name: "Vala",
@@ -44830,7 +44846,7 @@ var require_vala = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/vbnet.js
-var require_vbnet = __commonJS((exports, module) => {
+var require_vbnet = __commonJS(function(exports, module) {
   function vbnet(hljs) {
     const regex = hljs.regex;
     const CHARACTER = {
@@ -44942,7 +44958,7 @@ var require_vbnet = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/vbscript.js
-var require_vbscript = __commonJS((exports, module) => {
+var require_vbscript = __commonJS(function(exports, module) {
   function vbscript(hljs) {
     const regex = hljs.regex;
     const BUILT_IN_FUNCTIONS = [
@@ -45145,7 +45161,7 @@ var require_vbscript = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/vbscript-html.js
-var require_vbscript_html = __commonJS((exports, module) => {
+var require_vbscript_html = __commonJS(function(exports, module) {
   function vbscriptHtml(hljs) {
     return {
       name: "VBScript in HTML",
@@ -45163,7 +45179,7 @@ var require_vbscript_html = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/verilog.js
-var require_verilog = __commonJS((exports, module) => {
+var require_verilog = __commonJS(function(exports, module) {
   function verilog(hljs) {
     const regex = hljs.regex;
     const KEYWORDS = {
@@ -45705,7 +45721,7 @@ var require_verilog = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/vhdl.js
-var require_vhdl = __commonJS((exports, module) => {
+var require_vhdl = __commonJS(function(exports, module) {
   function vhdl(hljs) {
     const INTEGER_RE = "\\d(_|\\d)*";
     const EXPONENT_RE = "[eE][-+]?" + INTEGER_RE;
@@ -45906,7 +45922,7 @@ var require_vhdl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/vim.js
-var require_vim = __commonJS((exports, module) => {
+var require_vim = __commonJS(function(exports, module) {
   function vim(hljs) {
     return {
       name: "Vim Script",
@@ -45964,7 +45980,7 @@ var require_vim = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/wasm.js
-var require_wasm = __commonJS((exports, module) => {
+var require_wasm = __commonJS(function(exports, module) {
   function wasm(hljs) {
     hljs.regex;
     const BLOCK_COMMENT = hljs.COMMENT(/\(;/, /;\)/);
@@ -46085,7 +46101,7 @@ var require_wasm = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/wren.js
-var require_wren = __commonJS((exports, module) => {
+var require_wren = __commonJS(function(exports, module) {
   function wren(hljs) {
     const regex = hljs.regex;
     const IDENT_RE = /[a-zA-Z]\w*/;
@@ -46344,7 +46360,7 @@ var require_wren = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/x86asm.js
-var require_x86asm = __commonJS((exports, module) => {
+var require_x86asm = __commonJS(function(exports, module) {
   function x86asm(hljs) {
     return {
       name: "Intel x86 Assembly",
@@ -46416,7 +46432,7 @@ var require_x86asm = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/xl.js
-var require_xl = __commonJS((exports, module) => {
+var require_xl = __commonJS(function(exports, module) {
   function xl(hljs) {
     const KWS = [
       "if",
@@ -46616,7 +46632,7 @@ var require_xl = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/xquery.js
-var require_xquery = __commonJS((exports, module) => {
+var require_xquery = __commonJS(function(exports, module) {
   function xquery(_hljs) {
     const KEYWORDS = [
       "module",
@@ -46715,7 +46731,7 @@ var require_xquery = __commonJS((exports, module) => {
       "modify",
       "update"
     ];
-    const TYPES2 = [
+    const TYPES = [
       "item",
       "document-node",
       "node",
@@ -46934,7 +46950,7 @@ var require_xquery = __commonJS((exports, module) => {
       keywords: {
         $pattern: /[a-zA-Z$][a-zA-Z0-9_:-]*/,
         keyword: KEYWORDS,
-        type: TYPES2,
+        type: TYPES,
         literal: LITERALS
       },
       contains: CONTAINS
@@ -46944,7 +46960,7 @@ var require_xquery = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/languages/zephir.js
-var require_zephir = __commonJS((exports, module) => {
+var require_zephir = __commonJS(function(exports, module) {
   function zephir(hljs) {
     const STRING = {
       className: "string",
@@ -47037,9 +47053,9 @@ var require_zephir = __commonJS((exports, module) => {
 });
 
 // node_modules/highlight.js/lib/index.js
-var require_lib = __commonJS((exports, module) => {
+var require_lib = __commonJS(function(exports, module) {
   var hljs = require_core();
-  hljs.registerLanguage("1c", require_1c());
+  hljs.registerLanguage("1c", require__1c());
   hljs.registerLanguage("abnf", require_abnf());
   hljs.registerLanguage("accesslog", require_accesslog());
   hljs.registerLanguage("actionscript", require_actionscript());
@@ -47236,1665 +47252,6 @@ var require_lib = __commonJS((exports, module) => {
   module.exports = hljs;
 });
 
-// src/Monads.js
-function success(x) {
-  return {
-    isSuccess: () => true,
-    filter: (p) => {
-      if (p(x))
-        return success(x);
-      return fail();
-    },
-    map: (f) => {
-      try {
-        return success(f(x));
-      } catch (e) {
-        return fail(x);
-      }
-    },
-    failBind: () => success(x),
-    orCatch: () => x
-  };
-}
-function fail(x) {
-  const monad = {};
-  monad.isSuccess = () => false;
-  monad.filter = () => monad;
-  monad.map = () => monad;
-  monad.failBind = (f) => f(x);
-  monad.orCatch = (lazyError) => lazyError(x);
-  return monad;
-}
-function left(x) {
-  return {
-    mapLeft: (f) => left(f(x)),
-    mapRight: () => left(x),
-    actual: () => x
-  };
-}
-function right(x) {
-  return {
-    mapLeft: () => right(x),
-    mapRight: (f) => right(f(x)),
-    actual: () => x
-  };
-}
-function either(a, b) {
-  if (a)
-    return left(a);
-  return right(b);
-}
-function some(x) {
-  return {
-    map: (f) => maybe(f(x)),
-    orElse: () => x
-  };
-}
-function none() {
-  return { map: () => none(), orElse: (f) => f() };
-}
-function maybe(x) {
-  if (x) {
-    return some(x);
-  }
-  return none(x);
-}
-
-// src/buildDom.js
-var SVG_URL = "http://www.w3.org/2000/svg";
-var SVG_TAGS = [
-  "svg",
-  "g",
-  "circle",
-  "ellipse",
-  "line",
-  "path",
-  "polygon",
-  "polyline",
-  "rect"
-];
-function buildDom(nodeType) {
-  const domNode = {};
-  let type = nodeType;
-  const attrs = {};
-  const events = [];
-  let children = [];
-  const lazyActions = [];
-  let innerHtml = "";
-  let innerText = "";
-  let ref = null;
-  domNode.setType = (newType) => {
-    type = newType;
-    return domNode;
-  };
-  domNode.appendChild = (...nodes) => {
-    nodes.forEach((node) => children.push(node));
-    return domNode;
-  };
-  domNode.insertChild = (index, ...nodes) => {
-    if (index < 0) {
-      throw new Error("Index cannot be negative");
-    }
-    if (index >= 0 && index < children.length) {
-      children.splice(index, 0, ...nodes);
-      return domNode;
-    }
-    let i = children.length;
-    while (i < index - 1) {
-      children.push(null);
-      i++;
-    }
-    domNode.appendChild(...nodes);
-    return domNode;
-  };
-  domNode.appendChildFirst = (...nodes) => {
-    children = nodes.concat(children);
-    return domNode;
-  };
-  domNode.inner = (content) => {
-    innerHtml = content;
-    return domNode;
-  };
-  domNode.innerText = (content) => {
-    innerText = content;
-    return domNode;
-  };
-  domNode.attr = (attribute, value) => {
-    attrs[attribute] = value;
-    return domNode;
-  };
-  domNode.style = (value) => {
-    return domNode.attr("style", value);
-  };
-  domNode.event = (eventType, lambda) => {
-    events.push({ eventType, lambda });
-    return domNode;
-  };
-  domNode.lazy = (lazyAction) => {
-    lazyActions.push(lazyAction);
-    return domNode;
-  };
-  domNode.build = () => {
-    if (typeof window === "undefined")
-      return domNode.toString();
-    const dom = SVG_TAGS.includes(type) ? document.createElementNS(SVG_URL, type) : document.createElement(type);
-    Object.entries(attrs).forEach(([attr, value]) => dom.setAttribute(attr, value));
-    events.forEach((event) => dom.addEventListener(event.eventType, event.lambda));
-    innerHtml ? dom.innerHTML = innerHtml : dom.innerText = innerText;
-    if (children.length > 0) {
-      children.forEach((child) => {
-        if (child == null || child.isEmpty())
-          return;
-        dom.appendChild(child.build());
-      });
-    }
-    lazyActions.forEach((lazyAction) => lazyAction(dom));
-    ref = dom;
-    return dom;
-  };
-  domNode.toString = (options = {}) => {
-    const { isFormatted = false, n = 0 } = options;
-    const domArray = [];
-    domArray.push(...startTagToString({ nodeType: type, attrs, isFormatted }));
-    domArray.push(...childrenToString({
-      n,
-      children,
-      isFormatted,
-      innerHtml: innerHtml ? innerHtml : innerText,
-      nodeType: type
-    }));
-    domArray.push(...endTagToString({ nodeType: type, isFormatted, n }));
-    const result = domArray.join("");
-    return result;
-  };
-  domNode.isEmpty = () => !type && children.length === 0 && Object.values(attrs).length === 0 && events.length === 0 && innerHtml === "" && innerText === "";
-  domNode.getChildren = () => children;
-  domNode.getInner = () => innerHtml;
-  domNode.getAttrs = () => attrs;
-  domNode.getEvents = () => events;
-  domNode.getLazyActions = () => lazyActions;
-  domNode.getType = () => type;
-  domNode.getRef = () => (f) => f(maybe(ref));
-  domNode.log = () => {
-    return `
-            type: ${type},
-            children: ${children.map((c) => c.getType()).join()}
-            attrs: ${Object.values(attrs).join()}
-            hasEvents: ${events.length > 0}
-            innerHtml: ${innerHtml}
-            innerText: ${innerText}
-        `;
-  };
-  return domNode;
-}
-function childrenToString({
-  n,
-  children,
-  innerHtml,
-  isFormatted,
-  nodeType
-}) {
-  const result = [];
-  const verbatim = isFormatted && VERBATIM_TAGS.has(nodeType);
-  const indentation = Array(n + 1).fill("  ").join("");
-  if (children.length > 0) {
-    result.push(...children.filter((child) => child && !child.isEmpty()).map((child) => {
-      return `${isFormatted && !verbatim ? indentation : ""}${child.toString({ isFormatted, n: n + 1 })}${isFormatted && !verbatim ? `
-` : ""}`;
-    }));
-  } else {
-    result.push(innerHtml);
-    if (isFormatted && !verbatim)
-      result.push(`
-`);
-  }
-  return result;
-}
-var VERBATIM_TAGS = new Set(["code", "script", "style", "pre", "textarea"]);
-function startTagToString({ nodeType, attrs, isFormatted }) {
-  const result = [];
-  if (!nodeType)
-    return "";
-  result.push(`<${nodeType}`);
-  result.push(...Object.entries(attrs).map(([attr, value]) => ` ${attr}="${value}" `));
-  result.push(`>`);
-  if (isFormatted && !VERBATIM_TAGS.has(nodeType))
-    result.push(`
-`);
-  return result;
-}
-function endTagToString({ nodeType, isFormatted, n }) {
-  if (!nodeType)
-    return "";
-  const indentation = Array(n).fill("  ").join("");
-  const result = [];
-  if (isFormatted && !VERBATIM_TAGS.has(nodeType))
-    result.push(indentation);
-  result.push(`</${nodeType}>`);
-  return result;
-}
-
-// src/Utils.js
-var {readFileSync} = (() => ({}));
-function pair(a, b) {
-  return { left: a, right: b };
-}
-function stream(stringOrArray, index = 0) {
-  const array = stringOrArray;
-  const size = array.length;
-  const ans = {};
-  ans.head = () => array[index];
-  ans.tail = () => stream(array, index + 1);
-  ans.take = (n) => stream(array, index + n);
-  ans.isEmpty = () => index >= size;
-  ans.toString = () => {
-    const acc = [];
-    for (let i = index;i < size; i++) {
-      const s = array[i];
-      acc.push(typeof s === "string" ? s : JSON.stringify(s));
-    }
-    return acc.join("");
-  };
-  ans.filter = (predicate) => {
-    const acc = [];
-    for (let i = index;i < size; i++) {
-      if (predicate(array[i])) {
-        acc.push(array[i]);
-      }
-    }
-    return stream(acc);
-  };
-  ans.map = (lambda) => {
-    const acc = [];
-    for (let i = index;i < size; i++) {
-      acc.push(lambda(array[i]));
-    }
-    return acc;
-  };
-  ans.array = () => array.slice(index);
-  ans.log = () => {
-    for (let i = index;i < size; i++) {
-      console.log(array[i]);
-    }
-  };
-  return ans;
-}
-function eatNSymbol(n, symbolPredicate) {
-  return function(stream2) {
-    if (n === 0)
-      return stream2;
-    if (symbolPredicate(stream2)) {
-      return eatNSymbol(n - 1, symbolPredicate)(stream2.tail());
-    }
-    throw new Error(`Caught error while eating ${n} symbols`);
-  };
-}
-function eatSpaces(tokenStream) {
-  return eatSymbolsWhile(tokenStream, (s) => s.type === " ");
-}
-function eatSpacesTabsAndNewLines(tokenStream) {
-  return eatSymbolsWhile(tokenStream, (s) => s.type === " " || s.type === "\t" || s.type === `
-`);
-}
-function eatSymbolsWhile(tokenStream, predicate) {
-  let s = tokenStream;
-  while (!s.isEmpty()) {
-    if (!predicate(s.head()))
-      break;
-    s = s.tail();
-  }
-  return s;
-}
-function or(...rules) {
-  let accError = null;
-  for (let i = 0;i < rules.length; i++) {
-    try {
-      return rules[i]();
-    } catch (error) {
-      accError = error;
-    }
-  }
-  throw accError;
-}
-function returnOne(listOfPredicates, lazyDefaultValue = createDefaultEl) {
-  return (input) => {
-    for (let i = 0;i < listOfPredicates.length; i++) {
-      if (listOfPredicates[i].predicate(input))
-        return listOfPredicates[i].value(input);
-    }
-    return lazyDefaultValue(input);
-  };
-}
-function evalScriptTagOld(scriptTag) {
-  const globalEval = eval;
-  const srcUrl = scriptTag?.attributes["src"]?.textContent;
-  if (srcUrl) {
-    return fetch(srcUrl).then((code) => code.text()).then((code) => {
-      globalEval(code);
-    });
-  } else {
-    return new Promise((re) => {
-      globalEval(scriptTag.textContent);
-      re(true);
-    });
-  }
-}
-function evalScriptTag(scriptTag) {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    const type = scriptTag?.attributes["type"]?.textContent;
-    if (type)
-      s.type = type;
-    const srcUrl = scriptTag?.attributes["src"]?.textContent;
-    if (srcUrl) {
-      s.onload = resolve;
-      s.onerror = reject;
-      s.src = srcUrl;
-    } else {
-      s.textContent = scriptTag.textContent;
-    }
-    scriptTag.replaceWith(s);
-    if (!srcUrl)
-      resolve();
-  });
-}
-async function runLazyAsyncInOrder(asyncLambdas) {
-  const results = [];
-  for (const asyncLambda of asyncLambdas) {
-    try {
-      const result = await asyncLambda();
-      results.push({ status: "fulfilled", value: result });
-    } catch (error) {
-      console.error("Error in lazy async lambda:", error);
-      results.push({ status: "rejected", reason: error });
-    }
-  }
-  return results;
-}
-function createDefaultEl() {
-  const defaultDiv = buildDom("div");
-  defaultDiv.inner("This could be a bug!!");
-  return defaultDiv;
-}
-function measureTime(lambda) {
-  const t = performance.now();
-  lambda();
-  return 0.001 * (performance.now() - t);
-}
-
-class MultiMap {
-  constructor() {
-    this.map = {};
-  }
-  put(key, value) {
-    if (!this.map[key])
-      this.map[key] = [];
-    this.map[key].push(value);
-  }
-  get(key) {
-    const value = this.map[key];
-    return value;
-  }
-}
-function isAlpha(str) {
-  const charCode = str.charCodeAt(0);
-  return charCode >= 65 && charCode <= 90 || charCode >= 97 && charCode <= 122;
-}
-function isNumeric(str) {
-  const charCode = str.charCodeAt(0);
-  return charCode >= 48 && charCode <= 57;
-}
-function isAlphaNumeric(str) {
-  return isAlpha(str) || isNumeric(str);
-}
-function innerHTMLToInnerText(innerHTML) {
-  let innerText = innerHTML.replace(/<[^>]*>/g, "");
-  const entities = {
-    "&lt;": "<",
-    "&gt;": ">",
-    "&amp;": "&",
-    "&quot;": '"',
-    "&apos;": "'"
-  };
-  for (const entity in entities) {
-    innerText = innerText.replace(new RegExp(entity, "g"), entities[entity]);
-  }
-  return innerText.replaceAll(`
-`, "");
-}
-function fetchResource(resourceName) {
-  return fetch(resourceName).then((data) => {
-    if (!data.ok)
-      throw new Error(`Resource ${resourceName}, not found`);
-    return data;
-  });
-}
-function readResource(resourceName) {
-  return success(resourceName).map((url) => {
-    return readFileSync(url, { encoding: "utf8" });
-  });
-}
-function tryFetch(...urls) {
-  if (urls.length === 0)
-    return Promise.reject("Fetching null resource");
-  const [url, ...rest] = urls;
-  return fetchResource(url).catch(() => tryFetch(...rest));
-}
-function tryRead(...urls) {
-  if (urls.length === 0)
-    return fail("Reading null resource");
-  const [url, ...rest] = urls;
-  return readResource(url).failBind(() => tryRead(...rest));
-}
-function sanitizeText(text) {
-  return text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-// src/Lexer.js
-var ERROR = new Error("Lex error");
-var MACRO_IMPORT_SYMBOL = "::";
-var CODE_SYMBOL = "```";
-var ORDER_LIST_SYMBOL = "order_list";
-var LINE_SEPARATOR_SYMBOL = "---";
-var TEXT_SYMBOL = "text";
-var tokenBuilder = () => {
-  let _type, _text, _repeat = 1;
-  const builder = {
-    type: (t) => {
-      _type = t;
-      return builder;
-    },
-    text: (t) => {
-      _text = t;
-      return builder;
-    },
-    repeat: (r) => {
-      _repeat = r;
-      return builder;
-    },
-    build: () => ({ type: _type, text: _text, repeat: _repeat })
-  };
-  return builder;
-};
-function tokenSymbol(symbol) {
-  const sym = [...symbol];
-  return {
-    symbol,
-    lookahead: () => sym[0],
-    parse: (stream2) => {
-      let s = stream2;
-      let i = 0;
-      while (i < sym.length) {
-        if (s.head() === sym[i]) {
-          i++;
-          s = s.tail();
-          continue;
-        }
-        throw ERROR;
-      }
-      return pair(tokenBuilder().type(symbol).text(symbol).build(), s);
-    }
-  };
-}
-function tokenRepeat(symbol, repeat) {
-  return {
-    symbol,
-    lookahead: () => symbol,
-    parse: (stream2) => {
-      let n = repeat;
-      let auxStream = stream2;
-      let textArray = [];
-      while (auxStream.head() === symbol && n > 0) {
-        n--;
-        textArray.push(auxStream.head());
-        auxStream = auxStream.tail();
-      }
-      const finalN = repeat - n;
-      if (finalN > 0) {
-        return pair(tokenBuilder().type(symbol).repeat(finalN).text(textArray.join("")).build(), auxStream);
-      }
-      throw ERROR;
-    }
-  };
-}
-function tokenOrderedList() {
-  const orderedListParser = (stream2) => {
-    const char = stream2.head();
-    if (Number.isNaN(Number.parseInt(char))) {
-      throw ERROR;
-    }
-    const nextStream2 = stream2.tail();
-    return or(() => {
-      const { left: token, right: nextNextStream } = orderedListParser(nextStream2);
-      return pair(tokenBuilder().type(ORDER_LIST_SYMBOL).text(char + token.text).build(), nextNextStream);
-    }, () => {
-      const char2 = nextStream2.head();
-      if (char2 !== ".") {
-        throw ERROR;
-      }
-      return pair(tokenBuilder().type(ORDER_LIST_SYMBOL).text(char + char2).build(), nextStream2.tail());
-    });
-  };
-  return {
-    symbol: ORDER_LIST_SYMBOL,
-    lookahead: () => [...Array(10)].map((_, i) => "" + i),
-    parse: orderedListParser
-  };
-}
-function orToken(...tokenParsers) {
-  const orMap = new MultiMap;
-  let defaultParsers = [];
-  tokenParsers.forEach((parser) => {
-    const lookAhead = parser.lookahead();
-    const parse = parser.parse;
-    if (!lookAhead) {
-      defaultParsers.push(parse);
-      return;
-    }
-    if (Array.isArray(lookAhead)) {
-      lookAhead.forEach((lookahead) => {
-        orMap.put(lookahead, parse);
-      });
-      return;
-    }
-    orMap.put(lookAhead, parse);
-  });
-  return (stream2) => {
-    const char = stream2.head();
-    const parsers = orMap.get(char) || [];
-    return or(...parsers.map((parser) => () => parser(stream2)), ...defaultParsers.map((parser) => () => parser(stream2)));
-  };
-}
-var TOKENS_PARSERS = [
-  tokenRepeat("#", 6),
-  tokenRepeat("$", 2),
-  tokenSymbol("<!--"),
-  tokenSymbol("-->"),
-  tokenSymbol("*"),
-  tokenSymbol("_"),
-  tokenSymbol(MACRO_IMPORT_SYMBOL),
-  tokenSymbol("["),
-  tokenSymbol("]"),
-  tokenSymbol("("),
-  tokenSymbol(")"),
-  tokenSymbol(LINE_SEPARATOR_SYMBOL),
-  tokenSymbol("-"),
-  tokenSymbol(CODE_SYMBOL),
-  tokenSymbol("`"),
-  tokenSymbol("^"),
-  tokenSymbol(":"),
-  tokenSymbol("!"),
-  tokenSymbol(`
-`),
-  tokenSymbol("\t"),
-  tokenSymbol(" "),
-  tokenSymbol("</"),
-  tokenSymbol("/>"),
-  tokenSymbol("/"),
-  tokenSymbol("<"),
-  tokenSymbol(">"),
-  tokenSymbol('"'),
-  tokenSymbol("'"),
-  tokenSymbol("="),
-  tokenSymbol("+"),
-  tokenSymbol("@"),
-  tokenSymbol("{"),
-  tokenSymbol("}"),
-  tokenSymbol("http"),
-  tokenOrderedList()
-];
-function tokenText() {
-  const tokenParserLookAHeads = TOKENS_PARSERS.map(({ lookahead }) => lookahead()).map((lookAHeads) => Array.isArray(lookAHeads) ? lookAHeads : [lookAHeads]).flatMap((x) => x);
-  return {
-    symbol: TEXT_SYMBOL,
-    lookahead: () => {},
-    parse: (stream2) => {
-      let s = stream2;
-      const token = [];
-      let isFirstChar = true;
-      while (!s.isEmpty()) {
-        const char = s.head();
-        if (!isFirstChar && tokenParserLookAHeads.includes(char))
-          break;
-        token.push(char);
-        s = s.tail();
-        isFirstChar = false;
-      }
-      return pair(tokenBuilder().type(TEXT_SYMBOL).text(token.join("")).build(), s);
-    }
-  };
-}
-var TOKEN_PARSER_FINAL = orToken(...TOKENS_PARSERS, tokenText());
-function tokenizer(charStream) {
-  const tokenArray = [];
-  let s = charStream;
-  while (!s.isEmpty()) {
-    const { left: token, right: next } = TOKEN_PARSER_FINAL(s);
-    tokenArray.push(token);
-    s = next;
-  }
-  return stream(tokenArray);
-}
-var ALL_SYMBOLS = [...TOKENS_PARSERS.map(({ symbol }) => symbol), TEXT_SYMBOL];
-
-// src/Parser.js
-var ERROR2 = new Error("Parse error");
-var TYPES = {
-  document: "document",
-  paragraph: "paragraph",
-  statement: "statement",
-  title: "title",
-  expression: "expression",
-  expressionTypes: "expressionTypes",
-  formula: "formula",
-  anyBut: "anyBut",
-  code: "code",
-  lineCode: "lineCode",
-  blockCode: "blockCode",
-  link: "link",
-  anonlink: "anonlink",
-  linkExpression: "linkExpression",
-  linkTypes: "linkTypes",
-  linkRef: "linkRef",
-  linkRefDef: "linkRefDef",
-  footnote: "footnote",
-  footnoteDef: "footnoteDef",
-  italic: "italic",
-  italicExpression: "italicExpression",
-  italicType: "italicType",
-  bold: "bold",
-  boldExpression: "boldExpression",
-  boldType: "boldType",
-  media: "media",
-  mediaRefDef: "mediaRefDef",
-  macroDef: "macroDef",
-  macroApp: "macroApp",
-  macroArgs: "macroArgs",
-  macroFunctionName: "macroFunctionName",
-  macroAppItem: "macroAppItem",
-  macroAppItemAux: "macroAppItemAux",
-  text: "text",
-  list: "list",
-  ulist: "ulist",
-  olist: "olist",
-  listItem: "listItem",
-  break: "break",
-  singleBut: "singleBut",
-  html: "html",
-  startTag: "startTag",
-  emptyTag: "emptyTag",
-  commentTag: "commentTag",
-  innerHtml: "innerHtml",
-  innerHtmlTypes: "innerHtmlTypes",
-  endTag: "endTag",
-  tagAttrName: "tagAttrName",
-  attr: "attr",
-  attrs: "attrs"
-};
-function parse(string) {
-  const charStream = stream(string);
-  const tokenStream = tokenizer(charStream);
-  const document2 = parseDocument(tokenStream);
-  return document2.left;
-}
-var parseDocument = memo((stream2) => {
-  return or(() => {
-    const { left: paragraph, right: nextStream1 } = parseParagraph(stream2);
-    const { left: document2, right: nextStream2 } = parseDocument(nextStream1);
-    return pair({
-      type: TYPES.document,
-      paragraphs: [paragraph, ...document2.paragraphs]
-    }, nextStream2);
-  }, () => pair({
-    type: TYPES.document,
-    paragraphs: []
-  }, stream2));
-});
-var parseParagraph = memo((stream2) => {
-  return or(() => {
-    const { left: List, right: nextStream2 } = parseList(0)(stream2);
-    return pair({ type: TYPES.paragraph, List }, nextStream2);
-  }, () => {
-    const { left: Statement, right: nextStream2 } = parseStatement(stream2);
-    if (nextStream2.head().type === `
-`) {
-      return pair({ type: TYPES.paragraph, Statement }, nextStream2.tail());
-    }
-    throw ERROR2;
-  });
-});
-var parseStatement = memo((stream2) => {
-  return or(() => {
-    const { left: Title, right: nextStream2 } = parseTitle(stream2);
-    return pair({ type: TYPES.statement, Title }, nextStream2);
-  }, () => {
-    const { left: FootnoteDef, right: nextStream2 } = parseFootnoteDef(stream2);
-    return pair({ type: TYPES.statement, FootnoteDef }, nextStream2);
-  }, () => {
-    const { left: LinkRefDef, right: nextStream2 } = parseLinkRefDef(stream2);
-    return pair({ type: TYPES.statement, LinkRefDef }, nextStream2);
-  }, () => {
-    const { left: Break, right: nextStream2 } = parseBreak(stream2);
-    return pair({ type: TYPES.statement, Break }, nextStream2);
-  }, () => {
-    const { left: Expression, right: nextStream2 } = parseExpression(stream2);
-    return pair({ type: TYPES.statement, Expression }, nextStream2);
-  });
-});
-var parseTitle = memo((stream2) => {
-  if (stream2.head().type === "#") {
-    const level = stream2.head().repeat;
-    const filterNextSpace = filterSpace(stream2.tail());
-    const { left: Expression, right: nextStream2 } = parseExpression(filterNextSpace);
-    return pair({ type: TYPES.title, Expression, level }, nextStream2);
-  }
-  throw ERROR2;
-});
-var parseExpression = memo((stream2) => {
-  return or(() => {
-    const { left: ExpressionTypes, right: nextStream2 } = parseExpressionTypes(stream2);
-    const { left: Expression, right: nextNextStream } = parseExpression(nextStream2);
-    return pair({
-      type: TYPES.expression,
-      expressions: simplifyText([ExpressionTypes, ...Expression.expressions])
-    }, nextNextStream);
-  }, () => pair({
-    type: TYPES.expression,
-    expressions: []
-  }, stream2));
-});
-var parseExpressionTypes = memo((stream2) => {
-  return or(() => {
-    const { left: Formula, right: nextStream2 } = parseFormula(stream2);
-    return pair({ type: TYPES.expressionTypes, Formula }, nextStream2);
-  }, () => {
-    const { left: Code, right: nextStream2 } = parseCode(stream2);
-    return pair({ type: TYPES.expressionTypes, Code }, nextStream2);
-  }, () => {
-    const { left: Footnote, right: nextStream2 } = parseFootnote(stream2);
-    return pair({ type: TYPES.expressionTypes, Footnote }, nextStream2);
-  }, () => {
-    const { left: Link, right: nextStream2 } = parseLink(stream2);
-    return pair({ type: TYPES.expressionTypes, Link }, nextStream2);
-  }, () => {
-    const { left: Media, right: nextStream2 } = parseMedia(stream2);
-    return pair({ type: TYPES.expressionTypes, Media }, nextStream2);
-  }, () => {
-    const { left: Italic, right: nextStream2 } = parseItalic(stream2);
-    return pair({ type: TYPES.expressionTypes, Italic }, nextStream2);
-  }, () => {
-    const { left: Bold, right: nextStream2 } = parseBold(stream2);
-    return pair({ type: TYPES.expressionTypes, Bold }, nextStream2);
-  }, () => {
-    const { left: MacroDef, right: nextStream2 } = parseMacroDef(stream2);
-    return pair({ type: TYPES.expressionTypes, MacroDef }, nextStream2);
-  }, () => {
-    const { left: MacroApp, right: nextStream2 } = parseMacroApp(stream2);
-    return pair({ type: TYPES.expressionTypes, MacroApp }, nextStream2);
-  }, () => {
-    const { left: Html, right: nextStream2 } = parseHtml(stream2);
-    return pair({ type: TYPES.expressionTypes, Html }, nextStream2);
-  }, () => {
-    const { left: Text, right: nextStream2 } = parseText(stream2);
-    return pair({ type: TYPES.expressionTypes, Text }, nextStream2);
-  });
-});
-var parseFormula = memo((stream2) => {
-  const token = stream2.head();
-  const repeat = token.repeat;
-  if (token.type === "$") {
-    const { left: AnyBut, right: nextStream2 } = parseAnyBut((token2) => token2.type === "$")(stream2.tail());
-    const nextToken = nextStream2.head();
-    if (nextToken.type === "$" && nextToken?.repeat === repeat) {
-      return pair({
-        type: TYPES.formula,
-        equation: AnyBut.text,
-        isInline: nextToken?.repeat === 1
-      }, nextStream2.tail());
-    }
-  }
-  throw ERROR2;
-});
-function parseAnyBut(tokenPredicate) {
-  return memo((stream2) => {
-    let nextStream2 = stream2;
-    const textArray = [];
-    while (!nextStream2.isEmpty() && !tokenPredicate(nextStream2.head())) {
-      textArray.push(nextStream2.head().text);
-      nextStream2 = nextStream2.tail();
-    }
-    return pair({ type: TYPES.anyBut, text: textArray.join("") }, nextStream2);
-  });
-}
-var parseCode = memo((stream2) => {
-  return or(() => {
-    const { left: LineCode, right: nextStream2 } = parseLineCode(stream2);
-    return pair({ type: TYPES.code, LineCode }, nextStream2);
-  }, () => {
-    const { left: BlockCode, right: nextStream2 } = parseBlockCode(stream2);
-    return pair({ type: TYPES.code, BlockCode }, nextStream2);
-  });
-});
-var parseLineCode = memo((stream2) => {
-  const lineCodeTokenPredicate = (t) => t.type === "`";
-  const token = stream2.head();
-  if (lineCodeTokenPredicate(token)) {
-    const { left: AnyBut, right: nextStream2 } = parseAnyBut((t) => lineCodeTokenPredicate(t))(stream2.tail());
-    if (lineCodeTokenPredicate(nextStream2.head())) {
-      return pair({ type: TYPES.lineCode, code: AnyBut.text }, nextStream2.tail());
-    }
-  }
-  throw ERROR2;
-});
-var parseBlockCode = memo((stream2) => {
-  const blockCodeTokenPredicate = (t) => t.type === CODE_SYMBOL;
-  const token = stream2.head();
-  if (blockCodeTokenPredicate(token)) {
-    const { left: languageAnyBut, right: nextStream2 } = parseAnyBut((t) => t.type === `
-`)(stream2.tail());
-    const { left: AnyBut, right: nextNextStream } = parseAnyBut(blockCodeTokenPredicate)(nextStream2.tail());
-    if (blockCodeTokenPredicate(nextNextStream.head())) {
-      return pair({
-        type: TYPES.blockCode,
-        code: AnyBut.text,
-        language: languageAnyBut.text.trim()
-      }, nextNextStream.tail());
-    }
-  }
-  throw ERROR2;
-});
-var parseLink = memo((stream2) => {
-  return or(() => {
-    const { left: AnonLink, right: nextStream2 } = parseAnonLink(stream2);
-    return pair({ type: TYPES.link, AnonLink }, nextStream2);
-  }, () => {
-    const { left: LinkRef, right: nextStream2 } = parseLinkRef(stream2);
-    return pair({ type: TYPES.link, LinkRef }, nextStream2);
-  });
-});
-function createStringParser(string) {
-  let tokenStream = tokenizer(stream(string));
-  return memo((stream2) => {
-    let s = stream2;
-    while (!tokenStream.isEmpty()) {
-      if (s.head().text !== tokenStream.head().text)
-        throw ERROR2;
-      s = s.tail();
-      tokenStream = tokenStream.tail();
-    }
-    return pair(string, s);
-  });
-}
-var parseAnonLink = memo((stream2) => {
-  return or(() => {
-    const cleanStream = eatSpaces(stream2);
-    const { left: httpStr, right: nextStream2 } = or(() => createStringParser("https://")(cleanStream), () => createStringParser("http://")(cleanStream));
-    const { left: AnyBut, right: nextStream22 } = parseAnyBut((s) => s.type === " " || s.type === `
-` || s.type === "\t")(nextStream2);
-    const url = httpStr + AnyBut.text;
-    return pair({
-      type: TYPES.anonlink,
-      LinkExpression: {
-        type: TYPES.linkExpression,
-        expressions: [{ type: TYPES.linkTypes, SingleBut: { type: TYPES.singleBut, text: url } }]
-      },
-      link: url
-    }, nextStream22);
-  }, () => {
-    return success(stream2).filter((nextStream2) => {
-      const token = nextStream2.head();
-      return token.type === "[";
-    }).map((nextStream2) => {
-      return parseLinkExpression(nextStream2.tail());
-    }).filter(({ right: nextStream2 }) => {
-      const token = nextStream2.head();
-      return token.type === "]";
-    }).filter(({ right: nextStream2 }) => {
-      const token = nextStream2.tail().head();
-      return token.type === "(";
-    }).map(({ left: LinkExpression, right: nextStream2 }) => {
-      const { left: AnyBut, right: nextStream22 } = parseAnyBut((token) => token.type === ")")(nextStream2.take(2));
-      return { LinkExpression, AnyBut, nextStream: nextStream22 };
-    }).filter(({ nextStream: nextStream2 }) => {
-      const token = nextStream2.head();
-      return token.type === ")";
-    }).map(({ LinkExpression, AnyBut, nextStream: nextStream2 }) => {
-      return pair({
-        type: TYPES.anonlink,
-        LinkExpression,
-        link: AnyBut.text
-      }, nextStream2.tail());
-    }).orCatch(() => {
-      throw ERROR2;
-    });
-  });
-});
-var parseLinkExpression = memo((stream2) => {
-  return or(() => {
-    const { left: LinkTypes, right: nextStream2 } = parseLinkTypes(stream2);
-    const { left: LinkExpression, right: nextNextStream } = parseLinkExpression(nextStream2);
-    return pair({
-      type: TYPES.linkExpression,
-      expressions: simplifySingleBut([LinkTypes, ...LinkExpression.expressions])
-    }, nextNextStream);
-  }, () => pair({ type: TYPES.linkExpression, expressions: [] }, stream2));
-});
-var parseLinkTypes = memo((stream2) => {
-  return or(() => {
-    const { left: Formula, right: nextStream2 } = parseFormula(stream2);
-    return pair({ type: TYPES.linkTypes, Formula }, nextStream2);
-  }, () => {
-    const { left: Html, right: nextStream2 } = parseHtml(stream2);
-    return pair({ type: TYPES.linkTypes, Html }, nextStream2);
-  }, () => {
-    const { left: Code, right: nextStream2 } = parseCode(stream2);
-    return pair({ type: TYPES.linkTypes, Code }, nextStream2);
-  }, () => {
-    const { left: Italic, right: nextStream2 } = parseItalic(stream2);
-    return pair({ type: TYPES.linkTypes, Italic }, nextStream2);
-  }, () => {
-    const { left: Bold, right: nextStream2 } = parseBold(stream2);
-    return pair({ type: TYPES.linkTypes, Bold }, nextStream2);
-  }, () => {
-    const { left: MacroApp, right: nextStream2 } = parseMacroApp(stream2);
-    return pair({ type: TYPES.linkTypes, MacroApp }, nextStream2);
-  }, () => {
-    const { left: Link, right: nextStream2 } = parseLink(stream2);
-    return pair({ type: TYPES.linkTypes, Link }, nextStream2);
-  }, () => {
-    const { left: Media, right: nextStream2 } = parseMedia(stream2);
-    return pair({ type: TYPES.linkTypes, Media }, nextStream2);
-  }, () => {
-    const { left: SingleBut, right: nextStream2 } = parseSingleBut((token) => [`
-`, "]"].includes(token.type))(stream2);
-    return pair({ type: TYPES.linkTypes, SingleBut }, nextStream2);
-  });
-});
-var parseLinkRef = memo((stream2) => {
-  return success(stream2).filter((nextStream2) => {
-    const token = nextStream2.head();
-    return token.type === "[";
-  }).map((nextStream2) => {
-    return parseLinkExpression(nextStream2.tail());
-  }).filter(({ right: nextStream2 }) => {
-    const token = nextStream2.head();
-    return token.type === "]";
-  }).filter(({ right: nextStream2 }) => {
-    const token = nextStream2.tail().head();
-    return token.type === "[";
-  }).map(({ left: LinkExpression, right: nextStream2 }) => {
-    const { left: AnyBut, right: nextStream22 } = parseAnyBut((token) => token.type === "]")(nextStream2.tail().tail());
-    return { LinkExpression, AnyBut, nextStream: nextStream22 };
-  }).filter(({ nextStream: nextStream2 }) => {
-    const token = nextStream2.head();
-    return token.type === "]";
-  }).map(({ LinkExpression, AnyBut, nextStream: nextStream2 }) => {
-    return pair({
-      type: TYPES.linkRef,
-      LinkExpression,
-      id: AnyBut.text
-    }, nextStream2.tail());
-  }).orCatch(() => {
-    throw ERROR2;
-  });
-});
-var parseLinkRefDef = memo((stream2) => {
-  return success(stream2).filter((nextStream2) => {
-    const token = nextStream2.head();
-    return token.type === "[";
-  }).map((nextStream2) => {
-    return parseAnyBut((token) => token.type === "]")(nextStream2.tail());
-  }).filter(({ right: nextStream2 }) => {
-    const token = nextStream2.tail().head();
-    return token.type === ":";
-  }).map(({ left: AnyButRef, right: nextStream2 }) => {
-    const nextStream22 = filterSpace(nextStream2.tail().tail());
-    const { left: AnyButDef, right: nextStream3 } = parseAnyBut((token) => token.type === `
-`)(nextStream22);
-    return pair({
-      type: TYPES.linkRefDef,
-      id: AnyButRef.text,
-      url: AnyButDef.text
-    }, nextStream3);
-  }).orCatch(() => {
-    throw ERROR2;
-  });
-});
-var parseFootnote = memo((stream2) => {
-  if (stream2.head().type === "[") {
-    const nextStream2 = stream2.tail();
-    if (nextStream2.head().type === "^") {
-      const { left: AnyBut, right: nextStream1 } = parseAnyBut((token) => token.type === "]")(nextStream2.tail());
-      return pair({ type: TYPES.footnote, id: AnyBut.text }, nextStream1.tail());
-    }
-  }
-  throw ERROR2;
-});
-var parseFootnoteDef = memo((stream2) => {
-  return success(stream2).filter((nextStream2) => {
-    const token = nextStream2.head();
-    return token.type === "[";
-  }).filter((nextStream2) => {
-    const token = nextStream2.tail().head();
-    return token.type === "^";
-  }).map((nextStream2) => {
-    return parseAnyBut((token) => token.type === "]")(nextStream2.tail().tail());
-  }).filter(({ right: nextStream2 }) => {
-    const token = nextStream2.tail().head();
-    return token.type === ":";
-  }).map(({ left: AnyBut, right: nextStream2 }) => {
-    const nextStream22 = filterSpace(nextStream2.tail());
-    const { left: Expression, right: nextStream3 } = parseExpression(nextStream22);
-    return pair({
-      type: TYPES.footnoteDef,
-      id: AnyBut.text,
-      Expression
-    }, nextStream3);
-  }).orCatch(() => {
-    throw ERROR2;
-  });
-});
-var parseItalic = memo((stream2) => {
-  return success(stream2).filter((nextStream2) => {
-    const token = nextStream2.head();
-    return token.type === "_";
-  }).map((nextStream2) => {
-    return parseItalicExpression(nextStream2.tail());
-  }).filter(({ right: nextStream2 }) => {
-    const token = nextStream2.head();
-    return token.type === "_";
-  }).map(({ left: ItalicExpression, right: nextStream2 }) => {
-    return pair({ type: TYPES.italic, ItalicExpression }, nextStream2.tail());
-  }).orCatch(() => {
-    throw ERROR2;
-  });
-});
-var parseItalicExpression = memo((stream2) => {
-  return or(() => {
-    const { left: ItalicType, right: nextStream2 } = parseItalicType(stream2);
-    const { left: ItalicExpression, right: nextNextStream } = parseItalicExpression(nextStream2);
-    return pair({
-      type: TYPES.italicExpression,
-      expressions: simplifySingleBut([ItalicType, ...ItalicExpression.expressions])
-    }, nextNextStream);
-  }, () => pair({ type: TYPES.italicExpression, expressions: [] }, stream2));
-});
-var parseItalicType = memo((stream2) => {
-  return or(() => {
-    const { left: Bold, right: nextStream2 } = parseBold(stream2);
-    return pair({ type: TYPES.italicType, Bold }, nextStream2);
-  }, () => {
-    const { left: Link, right: nextStream2 } = parseLink(stream2);
-    return pair({ type: TYPES.italicType, Link }, nextStream2);
-  }, () => {
-    const { left: MacroApp, right: nextStream2 } = parseMacroApp(stream2);
-    return pair({ type: TYPES.italicType, MacroApp }, nextStream2);
-  }, () => {
-    const { left: SingleBut, right: nextStream2 } = parseSingleBut((token) => [`
-`, "_"].includes(token.type))(stream2);
-    return pair({ type: TYPES.italicType, SingleBut }, nextStream2);
-  });
-});
-var parseBold = memo((stream2) => {
-  return success(stream2).filter((nextStream2) => {
-    const token = nextStream2.head();
-    return token.type === "*";
-  }).map((nextStream2) => {
-    return parseBoldExpression(nextStream2.tail());
-  }).filter(({ right: nextStream2 }) => {
-    const token = nextStream2.head();
-    return token.type === "*";
-  }).map(({ left: BoldExpression, right: nextStream2 }) => {
-    return pair({ type: TYPES.bold, BoldExpression }, nextStream2.tail());
-  }).orCatch(() => {
-    throw ERROR2;
-  });
-});
-var parseBoldExpression = memo((stream2) => {
-  return or(() => {
-    const { left: BoldType, right: nextStream2 } = parseBoldType(stream2);
-    const { left: BoldExpression, right: nextNextStream } = parseBoldExpression(nextStream2);
-    return pair({
-      type: TYPES.boldExpression,
-      expressions: simplifySingleBut([BoldType, ...BoldExpression.expressions])
-    }, nextNextStream);
-  }, () => pair({ type: TYPES.boldExpression, expressions: [] }, stream2));
-});
-var parseBoldType = memo((stream2) => {
-  return or(() => {
-    const { left: Italic, right: nextStream2 } = parseItalic(stream2);
-    return pair({ type: TYPES.boldType, Italic }, nextStream2);
-  }, () => {
-    const { left: Link, right: nextStream2 } = parseLink(stream2);
-    return pair({ type: TYPES.boldType, Link }, nextStream2);
-  }, () => {
-    const { left: MacroApp, right: nextStream2 } = parseMacroApp(stream2);
-    return pair({ type: TYPES.boldType, MacroApp }, nextStream2);
-  }, () => {
-    const { left: SingleBut, right: nextStream2 } = parseSingleBut((token) => [`
-`, "*"].includes(token.type))(stream2);
-    return pair({ type: TYPES.boldType, SingleBut }, nextStream2);
-  });
-});
-var parseMedia = memo((stream2) => {
-  const token = stream2.head();
-  if (token.type === "!") {
-    const { left: Link, right: nextStream2 } = parseLink(stream2.tail());
-    return pair({ type: TYPES.media, Link }, nextStream2);
-  }
-});
-var parseMacroFunctionName = memo((stream2) => {
-  const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => token.type === "(" || token.type === `
-`)(stream2);
-  if (AnyBut.text.length === 0)
-    throw ERROR2;
-  return pair({ type: TYPES.macroFunctionName, name: AnyBut.text }, nextStream2);
-});
-var parseMacroArgs = memo((stream2) => {
-  const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => token.type === ")" || token.type === `
-`)(stream2);
-  if (nextStream2.head().type === `
-`)
-    throw ERROR2;
-  return pair({ type: TYPES.macroArgs, args: AnyBut.text }, nextStream2);
-});
-var parseMacroApp = memo((stream2) => {
-  return success(stream2).filter((nextStream2) => {
-    const token = nextStream2.head();
-    return token.type === "@";
-  }).map((nextStream2) => {
-    return parseMacroFunctionName(nextStream2.tail());
-  }).map(({ left: MacroFunctionName, right: nextStream2 }) => {
-    const { left: MacroArgs, right: nextStream22 } = parseMacroArgs(nextStream2.tail());
-    return { MacroFunctionName, MacroArgs, nextStream: nextStream22.tail() };
-  }).map(({ MacroFunctionName, MacroArgs, nextStream: nextStream2 }) => {
-    const filterNextSpace = eatSpaces(nextStream2);
-    if (filterNextSpace.head().type === "{") {
-      const { left: MacroAppItem, right: nextStream22 } = parseMacroAppItem(filterNextSpace.tail());
-      if (nextStream22.head().type === "}") {
-        return pair({
-          type: TYPES.macroApp,
-          macroName: MacroFunctionName.name,
-          args: MacroArgs.args,
-          input: MacroAppItem.text
-        }, nextStream22.tail());
-      }
-    }
-    return pair({
-      type: TYPES.macroApp,
-      macroName: MacroFunctionName.name,
-      args: MacroArgs.args,
-      input: ""
-    }, nextStream2);
-  }).orCatch(() => {
-    throw ERROR2;
-  });
-});
-var parseMacroAppItemAux = memo((stream2) => {
-  return or(() => {
-    const { left: AnyButLeft, right: nextStream2 } = parseAnyBut((token) => token.type === "{")(stream2);
-    if (AnyButLeft.text.includes("}"))
-      throw ERROR2;
-    if (nextStream2.head().type === "{") {
-      const { left: innerMacroAppItem, right: nextStream1 } = parseMacroAppItem(nextStream2.tail());
-      if (nextStream1.head().type === "}") {
-        return pair({
-          type: TYPES.macroAppItemAux,
-          text: `${AnyButLeft.text}{${innerMacroAppItem.text}}`
-        }, nextStream1.tail());
-      }
-    }
-  }, () => {
-    const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => token.type === "}")(stream2);
-    return pair({
-      type: TYPES.macroAppItemAux,
-      text: `${AnyBut.text}`
-    }, nextStream2);
-  });
-});
-var parseMacroAppItem = memo((stream2) => {
-  return or(() => {
-    const { left: MacroAppItemAux, right: nextStream2 } = parseMacroAppItemAux(stream2);
-    const { left: MacroAppItem, right: nextNextStream } = parseMacroAppItem(nextStream2);
-    return pair({
-      type: TYPES.macroAppItem,
-      text: `${MacroAppItemAux.text}${MacroAppItem.text}`
-    }, nextNextStream);
-  }, () => pair({
-    type: TYPES.macroAppItem,
-    text: ""
-  }, stream2));
-});
-var parseMacroDef = memo((stream2) => {
-  if (stream2.head().type === MACRO_IMPORT_SYMBOL) {
-    const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => MACRO_IMPORT_SYMBOL === token.type)(stream2.tail());
-    const nextStream1 = nextStream2.tail();
-    return pair({
-      type: TYPES.macroDef,
-      macroDefCode: AnyBut.text
-    }, nextStream1);
-  }
-  throw ERROR2;
-});
-var parseText = memo((stream2) => {
-  return or(() => {
-    const { left: AnyBut, right: nextStream2 } = parseAnyBut((t) => !(t.type === TEXT_SYMBOL || t.type === " "))(stream2);
-    if (AnyBut.text.length > 0) {
-      return pair({ type: TYPES.text, text: AnyBut.text }, nextStream2);
-    }
-    throw ERROR2;
-  }, () => {
-    const token = stream2.head();
-    if (token.type !== `
-` && token.type !== "</") {
-      return pair({ type: TYPES.text, text: stream2.head().text }, stream2.tail());
-    }
-    throw ERROR2;
-  });
-});
-function parseList(n) {
-  return memo((stream2) => {
-    return or(() => {
-      const { left: UList, right: nextStream2 } = parseUList(n)(stream2);
-      return pair({ type: TYPES.list, UList }, nextStream2);
-    }, () => {
-      const { left: OList, right: nextStream2 } = parseOList(n)(stream2);
-      return pair({ type: TYPES.list, OList }, nextStream2);
-    });
-  });
-}
-function parseUList(n) {
-  return memo((stream2) => {
-    return or(() => {
-      const { left: ListItem, right: stream1 } = parseListItem(n, "-")(stream2);
-      const { left: UList, right: stream22 } = parseUList(n)(stream1);
-      return pair({
-        type: TYPES.ulist,
-        list: [ListItem, ...UList.list]
-      }, stream22);
-    }, () => {
-      const { left: ListItem, right: stream1 } = parseListItem(n, "-")(stream2);
-      return pair({ type: TYPES.ulist, list: [ListItem] }, stream1);
-    });
-  });
-}
-function parseOList(n) {
-  return memo((stream2) => {
-    return or(() => {
-      const { left: ListItem, right: stream1 } = or(() => parseListItem(n, "+")(stream2), () => parseListItem(n, ORDER_LIST_SYMBOL)(stream2));
-      const { left: OList, right: stream22 } = parseOList(n)(stream1);
-      return pair({
-        type: TYPES.olist,
-        list: [ListItem, ...OList.list]
-      }, stream22);
-    }, () => {
-      const { left: ListItem, right: stream1 } = or(() => parseListItem(n, "+")(stream2), () => parseListItem(n, ORDER_LIST_SYMBOL)(stream2));
-      return pair({ type: TYPES.olist, list: [ListItem] }, stream1);
-    });
-  });
-}
-function parseListItemExpression({ stream: stream2, n, λ }) {
-  return success(stream2).map((nextNextStream) => {
-    return indentation(n, nextNextStream);
-  }).filter((nextStream2) => {
-    return λ === nextStream2.head().type;
-  }).map((nextStream2) => {
-    const filterNextSpace = filterSpace(nextStream2.tail());
-    return parseExpression(filterNextSpace);
-  }).filter(({ right: nextStream2 }) => {
-    return nextStream2.head().type === `
-`;
-  }).map(({ left: Expression, right: nextStream2 }) => {
-    return pair(Expression, nextStream2.tail());
-  }).orCatch(() => {
-    throw ERROR2;
-  });
-}
-function parseListItem(n, λ) {
-  return memo((stream2) => {
-    return or(() => {
-      const { left: Expression, right: stream22 } = parseListItemExpression({ stream: stream2, n, λ });
-      const { left: List, right: stream3 } = parseList(n + 1)(stream22);
-      return pair({
-        type: TYPES.listItem,
-        Expression,
-        children: List
-      }, stream3);
-    }, () => {
-      const { left: Expression, right: stream22 } = parseListItemExpression({ stream: stream2, n, λ });
-      return pair({
-        type: TYPES.listItem,
-        Expression
-      }, stream22);
-    });
-  });
-}
-var parseBreak = memo((stream2) => {
-  const token = stream2.head();
-  if (token.type === LINE_SEPARATOR_SYMBOL) {
-    return pair({ type: TYPES.break }, stream2.tail());
-  }
-});
-function parseSingleBut(tokenPredicate) {
-  return memo((stream2) => {
-    const token = stream2.head();
-    if (!tokenPredicate(token)) {
-      const text = token.text || "";
-      return pair({ type: TYPES.singleBut, text }, stream2.tail());
-    }
-    throw ERROR2;
-  });
-}
-var parseHtml = memo((stream2) => {
-  return or(() => {
-    const { left: StartTag, right: nextStream1 } = parseStartTag(stream2);
-    const { left: InnerHtml, right: nextStream2 } = returnOne([
-      {
-        predicate: () => StartTag.tag === "style" || StartTag.tag === "script",
-        value: (ss) => parseSimpleInnerHtml(ss)
-      }
-    ], (ss) => parseInnerHtml(ss))(nextStream1);
-    const { left: EndTag, right: nextStream3 } = parseEndTag(nextStream2);
-    return pair({ type: TYPES.html, StartTag, InnerHtml, EndTag }, nextStream3);
-  }, () => {
-    const { left: EmptyTag, right: nextStream2 } = parseEmptyTag(stream2);
-    return pair({ type: TYPES.html, EmptyTag }, nextStream2);
-  }, () => {
-    const { left: CommentTag, right: nextStream2 } = parseCommentTag(stream2);
-    return pair({ type: TYPES.html, CommentTag }, nextStream2);
-  });
-});
-var parseStartTag = memo((stream2) => {
-  const token = stream2.head();
-  if (token.type === "<") {
-    const nextStream1 = eatSpaces(stream2.tail());
-    const { left: tagName, right: nextStream2 } = parseTagAttrName(nextStream1);
-    const nextStream3 = eatSpacesTabsAndNewLines(nextStream2);
-    const { left: Attrs, right: nextStream4 } = parseAttrs(nextStream3);
-    const nextStream5 = eatSpacesTabsAndNewLines(nextStream4);
-    if (nextStream5.head().type === ">") {
-      return pair({ type: TYPES.startTag, tag: tagName.text, Attrs }, nextStream5.tail());
-    }
-  }
-  throw ERROR2;
-});
-var parseEmptyTag = memo((stream2) => {
-  const token = stream2.head();
-  if (token.type === "<") {
-    const nextStream1 = eatSpaces(stream2.tail());
-    const { left: tagName, right: nextStream2 } = parseTagAttrName(nextStream1);
-    const nextStream3 = eatSpacesTabsAndNewLines(nextStream2);
-    const { left: Attrs, right: nextStream4 } = parseAttrs(nextStream3);
-    const nextStream5 = eatSpacesTabsAndNewLines(nextStream4);
-    if (nextStream5.head().type === "/>") {
-      return pair({ type: TYPES.emptyTag, tag: tagName.text, Attrs }, nextStream5.tail());
-    }
-  }
-  throw ERROR2;
-});
-var parseCommentTag = memo((stream2) => {
-  return success(stream2).filter((nextStream2) => {
-    return nextStream2.head().type === "<!--";
-  }).map((nextStream2) => {
-    const { left: AnyBut, right: nextStream1 } = parseAnyBut((token) => token.type === "-->")(nextStream2.tail());
-    if (AnyBut.text.length > 0)
-      return pair({ type: TYPES.commentTag }, nextStream1.tail());
-    throw ERROR2;
-  }).orCatch(() => {
-    throw ERROR2;
-  });
-});
-function parseTagAttrName(tokenStream) {
-  const strBuffer = [];
-  let s = tokenStream;
-  if (isNumeric(s.head().text))
-    throw ERROR2;
-  while (!s.isEmpty()) {
-    const { left: string, right: nextStream2 } = parseCharAlphaNumName(s);
-    if (string === "")
-      break;
-    strBuffer.push(string);
-    s = nextStream2;
-  }
-  if (strBuffer.length === 0)
-    throw ERROR2;
-  return pair({ type: TYPES.tagAttrName, text: strBuffer.join("") }, s);
-}
-function parseCharAlphaNumName(tokenStream) {
-  const strBuffer = [];
-  let s = tokenStream;
-  while (!s.isEmpty() && (s.head().type === "text" || s.head().type === "-" || s.head().type === ":")) {
-    if (s.head().type === "text") {
-      let charStream = stream(s.head().text);
-      while (!charStream.isEmpty() && isAlphaNumeric(charStream.head())) {
-        strBuffer.push(charStream.head());
-        charStream = charStream.tail();
-      }
-    }
-    if (s.head().type === "-") {
-      strBuffer.push("-");
-    }
-    if (s.head().type === ":") {
-      strBuffer.push(":");
-    }
-    s = s.tail();
-  }
-  return pair(strBuffer.join(""), s);
-}
-var parseAttrs = memo((stream2) => {
-  return or(() => {
-    const { left: Attr, right: nextStream2 } = parseAttr(stream2);
-    const nextStreamNoSpaces = eatSpacesTabsAndNewLines(nextStream2);
-    const { left: Attrs, right: nextStream1 } = parseAttrs(nextStreamNoSpaces);
-    return pair({
-      type: TYPES.attrs,
-      attributes: [Attr, ...Attrs.attributes]
-    }, nextStream1);
-  }, () => {
-    return pair({
-      type: TYPES.attrs,
-      attributes: []
-    }, stream2);
-  });
-});
-var parseAttr = memo((stream2) => {
-  return or(() => {
-    return success(stream2).map((nextStream2) => {
-      return parseTagAttrName(nextStream2);
-    }).filter(({ right: nextStream2 }) => {
-      return nextStream2.head().type === "=" && nextStream2.tail().head().type === '"';
-    }).map(({ left: attrName, right: nextStream2 }) => {
-      const { left: AnyBut, right: nextStream1 } = parseAnyBut((token) => token.type === '"')(nextStream2.tail().tail());
-      return pair({
-        type: TYPES.attr,
-        attributeName: attrName.text,
-        attributeValue: AnyBut.text
-      }, nextStream1.tail());
-    }).orCatch(() => {
-      throw ERROR2;
-    });
-  }, () => {
-    return success(stream2).map((nextStream2) => {
-      return parseTagAttrName(nextStream2);
-    }).filter(({ right: nextStream2 }) => {
-      return nextStream2.head().type === "=" && nextStream2.tail().head().type === "'";
-    }).map(({ left: attrName, right: nextStream2 }) => {
-      const { left: AnyBut, right: nextStream1 } = parseAnyBut((token) => token.type === "'")(nextStream2.tail().tail());
-      return pair({
-        type: TYPES.attr,
-        attributeName: attrName.text,
-        attributeValue: AnyBut.text
-      }, nextStream1.tail());
-    }).orCatch(() => {
-      throw ERROR2;
-    });
-  }, () => {
-    return success(stream2).map((nextStream2) => {
-      return parseTagAttrName(nextStream2);
-    }).map(({ left: attrName, right: nextStream2 }) => {
-      return pair({
-        type: TYPES.attr,
-        attributeName: attrName.text,
-        attributeValue: '"true"'
-      }, nextStream2);
-    }).orCatch(() => {
-      throw ERROR2;
-    });
-  });
-});
-var parseInnerHtml = memo((stream2) => {
-  return or(() => {
-    const { left: InnerHtmlTypes, right: nextStream2 } = parseInnerHtmlTypes(stream2);
-    const { left: InnerHtml, right: nextStream1 } = parseInnerHtml(nextStream2);
-    return pair({
-      type: TYPES.innerHtml,
-      innerHtmls: [InnerHtmlTypes, ...InnerHtml.innerHtmls]
-    }, nextStream1);
-  }, () => {
-    return pair({
-      type: TYPES.innerHtml,
-      innerHtmls: []
-    }, stream2);
-  });
-});
-var parseSimpleInnerHtml = memo((stream2) => {
-  const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => token.type === "</")(stream2);
-  const text = AnyBut.text;
-  return pair({
-    type: TYPES.innerHtml,
-    innerHtmls: [{
-      type: TYPES.innerHtmlTypes,
-      text
-    }]
-  }, nextStream2);
-});
-var parseInnerHtmlTypes = memo((stream2) => {
-  const filteredStream = eatSymbolsWhile(stream2, (token) => token.type === " " || token.type === "\t" || token.type === `
-`);
-  return or(() => {
-    const { left: Html, right: nextStream2 } = parseHtml(filteredStream);
-    return pair({
-      type: TYPES.innerHtmlTypes,
-      Html
-    }, nextStream2);
-  }, () => {
-    const { left: Paragraph, right: nextStream2 } = parseParagraph(filteredStream);
-    return pair({
-      type: TYPES.innerHtmlTypes,
-      Paragraph
-    }, nextStream2);
-  }, () => {
-    const { left: Expression, right: nextStream2 } = parseExpression(filteredStream);
-    if (Expression.expressions.length === 0)
-      throw ERROR2;
-    return pair({
-      type: TYPES.innerHtmlTypes,
-      Expression
-    }, nextStream2);
-  });
-});
-var parseEndTag = memo((stream2) => {
-  const filteredStream = eatSpacesTabsAndNewLines(stream2);
-  const token = filteredStream.head();
-  if (token.type === "</") {
-    const nextStream1 = eatSpaces(filteredStream.tail());
-    const { left: tagName, right: nextStream2 } = parseTagAttrName(nextStream1);
-    const nextStream3 = eatSpaces(nextStream2);
-    if (nextStream3.head().type === ">") {
-      return pair({ type: TYPES.endTag, tag: tagName.text }, nextStream3.tail());
-    }
-  }
-  throw ERROR2;
-});
-function filterSpace(stream2) {
-  return stream2.head().type !== " " ? stream2 : stream2.tail();
-}
-var indentation = (n, stream2) => {
-  return eatNSymbol(n, (s) => s.head().type === " " || s.head().type === "\t")(stream2);
-};
-function simplifySingleBut(expressions) {
-  let groupText = [];
-  const newExpressions = [];
-  const groupSingleBut = (singleList) => ({
-    type: TYPES.linkTypes,
-    SingleBut: {
-      type: TYPES.singleBut,
-      text: singleList.map(({ SingleBut }) => SingleBut.text).join("")
-    }
-  });
-  expressions.forEach((expression) => {
-    if (expression.SingleBut) {
-      groupText.push(expression);
-    } else {
-      if (groupText.length) {
-        newExpressions.push(groupSingleBut(groupText));
-        groupText = [];
-      }
-      newExpressions.push(expression);
-    }
-  });
-  if (groupText.length)
-    newExpressions.push(groupSingleBut(groupText));
-  return newExpressions;
-}
-function simplifyText(expressions) {
-  let groupedText = [];
-  const newExpressions = [];
-  const groupText = (textList) => ({
-    type: TYPES.expressionTypes,
-    Text: {
-      type: TYPES.text,
-      text: textList.map(({ Text }) => Text.text).join("")
-    }
-  });
-  expressions.forEach((expression) => {
-    if (expression.Text) {
-      groupedText.push(expression);
-    } else {
-      if (groupedText.length) {
-        newExpressions.push(groupText(groupedText));
-        groupedText = [];
-      }
-      newExpressions.push(expression);
-    }
-  });
-  if (groupedText.length)
-    newExpressions.push(groupText(groupedText));
-  return newExpressions;
-}
-function memo(fn) {
-  const cache = new Map;
-  return function(stream2) {
-    const key = hashTokens(stream2);
-    if (cache.has(key)) {
-      const result = cache.get(key);
-      if (result && result.throw) {
-        throw result.throw;
-      }
-      return result;
-    } else {
-      try {
-        const result = fn(stream2);
-        cache.set(key, result);
-        return result;
-      } catch (e) {
-        cache.set(key, { throw: e });
-        throw e;
-      }
-    }
-  };
-}
-function hashTokens(tokens) {
-  const str = tokens.map((t) => t.type !== "text" ? t.type : t.text).join("|");
-  let hash = 0;
-  for (let i = 0;i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash;
-  }
-  return hash;
-}
-
 // node_modules/katex/dist/katex.mjs
 class SourceLocation {
   constructor(lexer, start, end) {
@@ -48950,19 +47307,19 @@ class ParseError {
         error += " at position " + (start + 1) + ": ";
       }
       var underlined = input.slice(start, end).replace(/[^]/g, "$&̲");
-      var left2;
+      var left;
       if (start > 15) {
-        left2 = "…" + input.slice(start - 15, start);
+        left = "…" + input.slice(start - 15, start);
       } else {
-        left2 = input.slice(0, start);
+        left = input.slice(0, start);
       }
-      var right2;
+      var right;
       if (end + 15 < input.length) {
-        right2 = input.slice(end, end + 15) + "…";
+        right = input.slice(end, end + 15) + "…";
       } else {
-        right2 = input.slice(end);
+        right = input.slice(end);
       }
-      error += left2 + underlined + right2;
+      error += left + underlined + right;
     }
     var self = new Error(error);
     self.name = "ParseError";
@@ -48976,14 +47333,14 @@ class ParseError {
   }
 }
 ParseError.prototype.__proto__ = Error.prototype;
-var contains = function contains2(list, elem) {
+var contains = function contains(list, elem) {
   return list.indexOf(elem) !== -1;
 };
-var deflt = function deflt2(setting, defaultIfUndefined) {
+var deflt = function deflt(setting, defaultIfUndefined) {
   return setting === undefined ? defaultIfUndefined : setting;
 };
 var uppercase = /([A-Z])/g;
-var hyphenate = function hyphenate2(str) {
+var hyphenate = function hyphenate(str) {
   return str.replace(uppercase, "-$1").toLowerCase();
 };
 var ESCAPE_LOOKUP = {
@@ -48997,36 +47354,36 @@ var ESCAPE_REGEX = /[&><"']/g;
 function escape(text) {
   return String(text).replace(ESCAPE_REGEX, (match) => ESCAPE_LOOKUP[match]);
 }
-var getBaseElem = function getBaseElem2(group) {
+var getBaseElem = function getBaseElem(group) {
   if (group.type === "ordgroup") {
     if (group.body.length === 1) {
-      return getBaseElem2(group.body[0]);
+      return getBaseElem(group.body[0]);
     } else {
       return group;
     }
   } else if (group.type === "color") {
     if (group.body.length === 1) {
-      return getBaseElem2(group.body[0]);
+      return getBaseElem(group.body[0]);
     } else {
       return group;
     }
   } else if (group.type === "font") {
-    return getBaseElem2(group.body);
+    return getBaseElem(group.body);
   } else {
     return group;
   }
 };
-var isCharacterBox = function isCharacterBox2(group) {
+var isCharacterBox = function isCharacterBox(group) {
   var baseElem = getBaseElem(group);
   return baseElem.type === "mathord" || baseElem.type === "textord" || baseElem.type === "atom";
 };
-var assert = function assert2(value) {
+var assert = function assert(value) {
   if (!value) {
     throw new Error("Expected non-null, but got " + String(value));
   }
   return value;
 };
-var protocolFromUrl = function protocolFromUrl2(url) {
+var protocolFromUrl = function protocolFromUrl(url) {
   var protocol = /^\s*([^\\/#]*?)(?::|&#0*58|&#x0*3a)/i.exec(url);
   return protocol != null ? protocol[1] : "_relative";
 };
@@ -49323,8 +47680,8 @@ function supportedCodepoint(codepoint) {
   return false;
 }
 var hLinePad = 80;
-var sqrtMain = function sqrtMain2(extraVinculum, hLinePad2) {
-  return "M95," + (622 + extraVinculum + hLinePad2) + `
+var sqrtMain = function sqrtMain(extraVinculum, hLinePad) {
+  return "M95," + (622 + extraVinculum + hLinePad) + `
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
 c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
@@ -49335,10 +47692,10 @@ c5.3,-9.3,12,-14,20,-14
 H400000v` + (40 + extraVinculum) + `H845.2724
 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M` + (834 + extraVinculum) + " " + hLinePad2 + "h400000v" + (40 + extraVinculum) + "h-400000z";
+M` + (834 + extraVinculum) + " " + hLinePad + "h400000v" + (40 + extraVinculum) + "h-400000z";
 };
-var sqrtSize1 = function sqrtSize12(extraVinculum, hLinePad2) {
-  return "M263," + (601 + extraVinculum + hLinePad2) + `c0.7,0,18,39.7,52,119
+var sqrtSize1 = function sqrtSize1(extraVinculum, hLinePad) {
+  return "M263," + (601 + extraVinculum + hLinePad) + `c0.7,0,18,39.7,52,119
 c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
 c340,-704.7,510.7,-1060.3,512,-1067
 l` + extraVinculum / 2.084 + " -" + extraVinculum + `
@@ -49348,10 +47705,10 @@ s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,
 c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
 s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
 c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
-M` + (1001 + extraVinculum) + " " + hLinePad2 + "h400000v" + (40 + extraVinculum) + "h-400000z";
+M` + (1001 + extraVinculum) + " " + hLinePad + "h400000v" + (40 + extraVinculum) + "h-400000z";
 };
-var sqrtSize2 = function sqrtSize22(extraVinculum, hLinePad2) {
-  return "M983 " + (10 + extraVinculum + hLinePad2) + `
+var sqrtSize2 = function sqrtSize2(extraVinculum, hLinePad) {
+  return "M983 " + (10 + extraVinculum + hLinePad) + `
 l` + extraVinculum / 3.13 + " -" + extraVinculum + `
 c4,-6.7,10,-10,18,-10 H400000v` + (40 + extraVinculum) + `
 H1013.1s-83.4,268,-264.1,840c-180.7,572,-277,876.3,-289,913c-4.7,4.7,-12.7,7,-24,7
@@ -49360,10 +47717,10 @@ c-10,12,-21,25,-33,39s-32,39,-32,39c-6,-5.3,-15,-14,-27,-26s25,-30,25,-30
 c26.7,-32.7,52,-63,76,-91s52,-60,52,-60s208,722,208,722
 c56,-175.3,126.3,-397.3,211,-666c84.7,-268.7,153.8,-488.2,207.5,-658.5
 c53.7,-170.3,84.5,-266.8,92.5,-289.5z
-M` + (1001 + extraVinculum) + " " + hLinePad2 + "h400000v" + (40 + extraVinculum) + "h-400000z";
+M` + (1001 + extraVinculum) + " " + hLinePad + "h400000v" + (40 + extraVinculum) + "h-400000z";
 };
-var sqrtSize3 = function sqrtSize32(extraVinculum, hLinePad2) {
-  return "M424," + (2398 + extraVinculum + hLinePad2) + `
+var sqrtSize3 = function sqrtSize3(extraVinculum, hLinePad) {
+  return "M424," + (2398 + extraVinculum + hLinePad) + `
 c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
 c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
 s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
@@ -49372,32 +47729,32 @@ l` + extraVinculum / 4.223 + " -" + extraVinculum + `c4,-6.7,10,-10,18,-10 H4000
 v` + (40 + extraVinculum) + `H1014.6
 s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
 c-2,6,-10,9,-24,9
-c-8,0,-12,-0.7,-12,-2z M` + (1001 + extraVinculum) + " " + hLinePad2 + `
+c-8,0,-12,-0.7,-12,-2z M` + (1001 + extraVinculum) + " " + hLinePad + `
 h400000v` + (40 + extraVinculum) + "h-400000z";
 };
-var sqrtSize4 = function sqrtSize42(extraVinculum, hLinePad2) {
-  return "M473," + (2713 + extraVinculum + hLinePad2) + `
+var sqrtSize4 = function sqrtSize4(extraVinculum, hLinePad) {
+  return "M473," + (2713 + extraVinculum + hLinePad) + `
 c339.3,-1799.3,509.3,-2700,510,-2702 l` + extraVinculum / 5.298 + " -" + extraVinculum + `
 c3.3,-7.3,9.3,-11,18,-11 H400000v` + (40 + extraVinculum) + `H1017.7
 s-90.5,478,-276.2,1466c-185.7,988,-279.5,1483,-281.5,1485c-2,6,-10,9,-24,9
 c-8,0,-12,-0.7,-12,-2c0,-1.3,-5.3,-32,-16,-92c-50.7,-293.3,-119.7,-693.3,-207,-1200
 c0,-1.3,-5.3,8.7,-16,30c-10.7,21.3,-21.3,42.7,-32,64s-16,33,-16,33s-26,-26,-26,-26
 s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,104,
-606zM` + (1001 + extraVinculum) + " " + hLinePad2 + "h400000v" + (40 + extraVinculum) + "H1017.7z";
+606zM` + (1001 + extraVinculum) + " " + hLinePad + "h400000v" + (40 + extraVinculum) + "H1017.7z";
 };
-var phasePath = function phasePath2(y) {
+var phasePath = function phasePath(y) {
   var x = y / 2;
   return "M400000 " + y + " H0 L" + x + " 0 l65 45 L145 " + (y - 80) + " H400000z";
 };
-var sqrtTall = function sqrtTall2(extraVinculum, hLinePad2, viewBoxHeight) {
-  var vertSegment = viewBoxHeight - 54 - hLinePad2 - extraVinculum;
-  return "M702 " + (extraVinculum + hLinePad2) + "H400000" + (40 + extraVinculum) + `
+var sqrtTall = function sqrtTall(extraVinculum, hLinePad, viewBoxHeight) {
+  var vertSegment = viewBoxHeight - 54 - hLinePad - extraVinculum;
+  return "M702 " + (extraVinculum + hLinePad) + "H400000" + (40 + extraVinculum) + `
 H742v` + vertSegment + `l-4 4-4 4c-.667.7 -2 1.5-4 2.5s-4.167 1.833-6.5 2.5-5.5 1-9.5 1
 h-12l-28-84c-16.667-52-96.667 -294.333-240-727l-212 -643 -85 170
 c-4-3.333-8.333-7.667-13 -13l-13-13l77-155 77-156c66 199.333 139 419.667
-219 661 l218 661zM702 ` + hLinePad2 + "H400000v" + (40 + extraVinculum) + "H742z";
+219 661 l218 661zM702 ` + hLinePad + "H400000v" + (40 + extraVinculum) + "H742z";
 };
-var sqrtPath = function sqrtPath2(size, extraVinculum, viewBoxHeight) {
+var sqrtPath = function sqrtPath(size, extraVinculum, viewBoxHeight) {
   extraVinculum = 1000 * extraVinculum;
   var path = "";
   switch (size) {
@@ -49421,7 +47778,7 @@ var sqrtPath = function sqrtPath2(size, extraVinculum, viewBoxHeight) {
   }
   return path;
 };
-var innerPath = function innerPath2(name, height) {
+var innerPath = function innerPath(name, height) {
   switch (name) {
     case "⎜":
       return "M291 0 H417 V" + height + " H291z M291 0 H417 V" + height + " H291z";
@@ -49677,7 +48034,7 @@ c4.7,-4.7,7,-9.3,7,-14c0,-9.3,-3.7,-15.3,-11,-18c-92.7,-56.7,-159,-133.7,-199,
 c-2,2.7,-1,9.7,3,21c15.3,42,36.7,81.8,64,119.5c27.3,37.7,58,69.2,92,94.5z
 M500 241 v40 H399408 v-40z M500 435 v40 H400000 v-40z`
 };
-var tallDelim = function tallDelim2(label, midHeight) {
+var tallDelim = function tallDelim(label, midHeight) {
   switch (label) {
     case "lbrack":
       return "M403 1759 V84 H666 V0 H319 V1759 v" + midHeight + ` v1759 h347 v-84
@@ -52029,7 +50386,7 @@ var sizeMultipliers = [
   2.074,
   2.488
 ];
-var sizeAtStyle = function sizeAtStyle2(size, style) {
+var sizeAtStyle = function sizeAtStyle(size, style) {
   return style.size < 2 ? size : sizeStyleMap[size - 1][style.size - 1];
 };
 
@@ -52202,31 +50559,31 @@ class Options {
 }
 Options.BASESIZE = 6;
 var ptPerUnit = {
-  pt: 1,
-  mm: 7227 / 2540,
-  cm: 7227 / 254,
-  in: 72.27,
-  bp: 803 / 800,
-  pc: 12,
-  dd: 1238 / 1157,
-  cc: 14856 / 1157,
-  nd: 685 / 642,
-  nc: 1370 / 107,
-  sp: 1 / 65536,
-  px: 803 / 800
+  "pt": 1,
+  "mm": 7227 / 2540,
+  "cm": 7227 / 254,
+  "in": 72.27,
+  "bp": 803 / 800,
+  "pc": 12,
+  "dd": 1238 / 1157,
+  "cc": 14856 / 1157,
+  "nd": 685 / 642,
+  "nc": 1370 / 107,
+  "sp": 1 / 65536,
+  "px": 803 / 800
 };
 var relativeUnit = {
-  ex: true,
-  em: true,
-  mu: true
+  "ex": true,
+  "em": true,
+  "mu": true
 };
-var validUnit = function validUnit2(unit) {
+var validUnit = function validUnit(unit) {
   if (typeof unit !== "string") {
     unit = unit.unit;
   }
   return unit in ptPerUnit || unit in relativeUnit || unit === "ex";
 };
-var calculateSize = function calculateSize2(sizeValue, options) {
+var calculateSize = function calculateSize(sizeValue, options) {
   var scale;
   if (sizeValue.unit in ptPerUnit) {
     scale = ptPerUnit[sizeValue.unit] / options.fontMetrics().ptPerEm / options.sizeMultiplier;
@@ -52252,13 +50609,13 @@ var calculateSize = function calculateSize2(sizeValue, options) {
   }
   return Math.min(sizeValue.number * scale, options.maxSize);
 };
-var makeEm = function makeEm2(n) {
+var makeEm = function makeEm(n) {
   return +n.toFixed(4) + "em";
 };
-var createClass = function createClass2(classes) {
+var createClass = function createClass(classes) {
   return classes.filter((cls) => cls).join(" ");
 };
-var initNode = function initNode2(classes, options, style) {
+var initNode = function initNode(classes, options, style) {
   this.classes = classes || [];
   this.attributes = {};
   this.height = 0;
@@ -52275,7 +50632,7 @@ var initNode = function initNode2(classes, options, style) {
     }
   }
 };
-var toNode = function toNode2(tagName) {
+var toNode = function toNode(tagName) {
   var node = document.createElement(tagName);
   node.className = createClass(this.classes);
   for (var style in this.style) {
@@ -52293,19 +50650,19 @@ var toNode = function toNode2(tagName) {
   }
   return node;
 };
-var toMarkup = function toMarkup2(tagName) {
+var toMarkup = function toMarkup(tagName) {
   var markup = "<" + tagName;
   if (this.classes.length) {
     markup += ' class="' + utils.escape(createClass(this.classes)) + '"';
   }
-  var styles2 = "";
+  var styles = "";
   for (var style in this.style) {
     if (this.style.hasOwnProperty(style)) {
-      styles2 += utils.hyphenate(style) + ":" + this.style[style] + ";";
+      styles += utils.hyphenate(style) + ":" + this.style[style] + ";";
     }
   }
-  if (styles2) {
-    markup += ' style="' + utils.escape(styles2) + '"';
+  if (styles) {
+    markup += ' style="' + utils.escape(styles) + '"';
   }
   for (var attr in this.attributes) {
     if (this.attributes.hasOwnProperty(attr)) {
@@ -52405,14 +50762,14 @@ class Img {
   }
   toMarkup() {
     var markup = "<img  src='" + this.src + " 'alt='" + this.alt + "' ";
-    var styles2 = "";
+    var styles = "";
     for (var style in this.style) {
       if (this.style.hasOwnProperty(style)) {
-        styles2 += utils.hyphenate(style) + ":" + this.style[style] + ";";
+        styles += utils.hyphenate(style) + ":" + this.style[style] + ";";
       }
     }
-    if (styles2) {
-      markup += ' style="' + utils.escape(styles2) + '"';
+    if (styles) {
+      markup += ' style="' + utils.escape(styles) + '"';
     }
     markup += "'/>";
     return markup;
@@ -52489,18 +50846,18 @@ class SymbolNode {
       markup += utils.escape(createClass(this.classes));
       markup += '"';
     }
-    var styles2 = "";
+    var styles = "";
     if (this.italic > 0) {
-      styles2 += "margin-right:" + this.italic + "em;";
+      styles += "margin-right:" + this.italic + "em;";
     }
     for (var style in this.style) {
       if (this.style.hasOwnProperty(style)) {
-        styles2 += utils.hyphenate(style) + ":" + this.style[style] + ";";
+        styles += utils.hyphenate(style) + ":" + this.style[style] + ";";
       }
     }
-    if (styles2) {
+    if (styles) {
       needsSpan = true;
-      markup += ' style="' + utils.escape(styles2) + '"';
+      markup += ' style="' + utils.escape(styles) + '"';
     }
     var escaped = utils.escape(this.text);
     if (needsSpan) {
@@ -52617,23 +50974,23 @@ function assertSpan(group) {
   }
 }
 var ATOMS = {
-  bin: 1,
-  close: 1,
-  inner: 1,
-  open: 1,
-  punct: 1,
-  rel: 1
+  "bin": 1,
+  "close": 1,
+  "inner": 1,
+  "open": 1,
+  "punct": 1,
+  "rel": 1
 };
 var NON_ATOMS = {
   "accent-token": 1,
-  mathord: 1,
+  "mathord": 1,
   "op-token": 1,
-  spacing: 1,
-  textord: 1
+  "spacing": 1,
+  "textord": 1
 };
 var symbols = {
-  math: {},
-  text: {}
+  "math": {},
+  "text": {}
 };
 function defineSymbol(mode, font, group, replace, name, acceptUnicodeChar) {
   symbols[mode][name] = {
@@ -53396,26 +51753,26 @@ var wideNumeralData = [
   ["mathboldsf", "textboldsf", "SansSerif-Bold"],
   ["mathtt", "texttt", "Typewriter-Regular"]
 ];
-var wideCharacterFont = function wideCharacterFont2(wideChar2, mode) {
-  var H = wideChar2.charCodeAt(0);
-  var L = wideChar2.charCodeAt(1);
+var wideCharacterFont = function wideCharacterFont(wideChar, mode) {
+  var H = wideChar.charCodeAt(0);
+  var L = wideChar.charCodeAt(1);
   var codePoint = (H - 55296) * 1024 + (L - 56320) + 65536;
   var j = mode === "math" ? 0 : 1;
   if (119808 <= codePoint && codePoint < 120484) {
-    var i2 = Math.floor((codePoint - 119808) / 26);
-    return [wideLatinLetterData[i2][2], wideLatinLetterData[i2][j]];
+    var i = Math.floor((codePoint - 119808) / 26);
+    return [wideLatinLetterData[i][2], wideLatinLetterData[i][j]];
   } else if (120782 <= codePoint && codePoint <= 120831) {
-    var _i6 = Math.floor((codePoint - 120782) / 10);
-    return [wideNumeralData[_i6][2], wideNumeralData[_i6][j]];
+    var _i = Math.floor((codePoint - 120782) / 10);
+    return [wideNumeralData[_i][2], wideNumeralData[_i][j]];
   } else if (codePoint === 120485 || codePoint === 120486) {
     return [wideLatinLetterData[0][2], wideLatinLetterData[0][j]];
   } else if (120486 < codePoint && codePoint < 120782) {
     return ["", ""];
   } else {
-    throw new ParseError("Unsupported character: " + wideChar2);
+    throw new ParseError("Unsupported character: " + wideChar);
   }
 };
-var lookupSymbol = function lookupSymbol2(value, fontName, mode) {
+var lookupSymbol = function lookupSymbol(value, fontName, mode) {
   if (symbols[mode][value] && symbols[mode][value].replace) {
     value = symbols[mode][value].replace;
   }
@@ -53424,7 +51781,7 @@ var lookupSymbol = function lookupSymbol2(value, fontName, mode) {
     metrics: getCharacterMetrics(value, fontName, mode)
   };
 };
-var makeSymbol = function makeSymbol2(value, fontName, mode, options, classes) {
+var makeSymbol = function makeSymbol(value, fontName, mode, options, classes) {
   var lookup = lookupSymbol(value, fontName, mode);
   var metrics = lookup.metrics;
   value = lookup.value;
@@ -53451,7 +51808,7 @@ var makeSymbol = function makeSymbol2(value, fontName, mode, options, classes) {
   }
   return symbolNode;
 };
-var mathsym = function mathsym2(value, mode, options, classes) {
+var mathsym = function mathsym(value, mode, options, classes) {
   if (classes === undefined) {
     classes = [];
   }
@@ -53463,7 +51820,7 @@ var mathsym = function mathsym2(value, mode, options, classes) {
     return makeSymbol(value, "AMS-Regular", mode, options, classes.concat(["amsrm"]));
   }
 };
-var boldsymbol = function boldsymbol2(value, mode, options, classes, type) {
+var boldsymbol = function boldsymbol(value, mode, options, classes, type) {
   if (type !== "textord" && lookupSymbol(value, "Math-BoldItalic", mode).metrics) {
     return {
       fontName: "Math-BoldItalic",
@@ -53476,20 +51833,20 @@ var boldsymbol = function boldsymbol2(value, mode, options, classes, type) {
     };
   }
 };
-var makeOrd = function makeOrd2(group, options, type) {
+var makeOrd = function makeOrd(group, options, type) {
   var mode = group.mode;
-  var text2 = group.text;
+  var text = group.text;
   var classes = ["mord"];
   var isFont = mode === "math" || mode === "text" && options.font;
   var fontOrFamily = isFont ? options.font : options.fontFamily;
-  if (text2.charCodeAt(0) === 55349) {
-    var [wideFontName, wideFontClass] = wideCharacterFont(text2, mode);
-    return makeSymbol(text2, wideFontName, mode, options, classes.concat(wideFontClass));
+  if (text.charCodeAt(0) === 55349) {
+    var [wideFontName, wideFontClass] = wideCharacterFont(text, mode);
+    return makeSymbol(text, wideFontName, mode, options, classes.concat(wideFontClass));
   } else if (fontOrFamily) {
     var fontName;
     var fontClasses;
     if (fontOrFamily === "boldsymbol") {
-      var fontData = boldsymbol(text2, mode, options, classes, type);
+      var fontData = boldsymbol(text, mode, options, classes, type);
       fontName = fontData.fontName;
       fontClasses = [fontData.fontClass];
     } else if (isFont) {
@@ -53499,29 +51856,29 @@ var makeOrd = function makeOrd2(group, options, type) {
       fontName = retrieveTextFontName(fontOrFamily, options.fontWeight, options.fontShape);
       fontClasses = [fontOrFamily, options.fontWeight, options.fontShape];
     }
-    if (lookupSymbol(text2, fontName, mode).metrics) {
-      return makeSymbol(text2, fontName, mode, options, classes.concat(fontClasses));
-    } else if (ligatures.hasOwnProperty(text2) && fontName.slice(0, 10) === "Typewriter") {
+    if (lookupSymbol(text, fontName, mode).metrics) {
+      return makeSymbol(text, fontName, mode, options, classes.concat(fontClasses));
+    } else if (ligatures.hasOwnProperty(text) && fontName.slice(0, 10) === "Typewriter") {
       var parts = [];
-      for (var i2 = 0;i2 < text2.length; i2++) {
-        parts.push(makeSymbol(text2[i2], fontName, mode, options, classes.concat(fontClasses)));
+      for (var i = 0;i < text.length; i++) {
+        parts.push(makeSymbol(text[i], fontName, mode, options, classes.concat(fontClasses)));
       }
       return makeFragment(parts);
     }
   }
   if (type === "mathord") {
-    return makeSymbol(text2, "Math-Italic", mode, options, classes.concat(["mathnormal"]));
+    return makeSymbol(text, "Math-Italic", mode, options, classes.concat(["mathnormal"]));
   } else if (type === "textord") {
-    var font = symbols[mode][text2] && symbols[mode][text2].font;
+    var font = symbols[mode][text] && symbols[mode][text].font;
     if (font === "ams") {
       var _fontName = retrieveTextFontName("amsrm", options.fontWeight, options.fontShape);
-      return makeSymbol(text2, _fontName, mode, options, classes.concat("amsrm", options.fontWeight, options.fontShape));
+      return makeSymbol(text, _fontName, mode, options, classes.concat("amsrm", options.fontWeight, options.fontShape));
     } else if (font === "main" || !font) {
       var _fontName2 = retrieveTextFontName("textrm", options.fontWeight, options.fontShape);
-      return makeSymbol(text2, _fontName2, mode, options, classes.concat(options.fontWeight, options.fontShape));
+      return makeSymbol(text, _fontName2, mode, options, classes.concat(options.fontWeight, options.fontShape));
     } else {
       var _fontName3 = retrieveTextFontName(font, options.fontWeight, options.fontShape);
-      return makeSymbol(text2, _fontName3, mode, options, classes.concat(_fontName3, options.fontWeight, options.fontShape));
+      return makeSymbol(text, _fontName3, mode, options, classes.concat(_fontName3, options.fontWeight, options.fontShape));
     }
   } else {
     throw new Error("unexpected type: " + type + " in makeOrd");
@@ -53550,26 +51907,26 @@ var canCombine = (prev, next) => {
   return true;
 };
 var tryCombineChars = (chars) => {
-  for (var i2 = 0;i2 < chars.length - 1; i2++) {
-    var prev = chars[i2];
-    var next = chars[i2 + 1];
+  for (var i = 0;i < chars.length - 1; i++) {
+    var prev = chars[i];
+    var next = chars[i + 1];
     if (prev instanceof SymbolNode && next instanceof SymbolNode && canCombine(prev, next)) {
       prev.text += next.text;
       prev.height = Math.max(prev.height, next.height);
       prev.depth = Math.max(prev.depth, next.depth);
       prev.italic = next.italic;
-      chars.splice(i2 + 1, 1);
-      i2--;
+      chars.splice(i + 1, 1);
+      i--;
     }
   }
   return chars;
 };
-var sizeElementFromChildren = function sizeElementFromChildren2(elem) {
+var sizeElementFromChildren = function sizeElementFromChildren(elem) {
   var height = 0;
   var depth = 0;
   var maxFontSize = 0;
-  for (var i2 = 0;i2 < elem.children.length; i2++) {
-    var child = elem.children[i2];
+  for (var i = 0;i < elem.children.length; i++) {
+    var child = elem.children[i];
     if (child.height > height) {
       height = child.height;
     }
@@ -53590,44 +51947,44 @@ var makeSpan$2 = function makeSpan(classes, children, options, style) {
   return span;
 };
 var makeSvgSpan = (classes, children, options, style) => new Span(classes, children, options, style);
-var makeLineSpan = function makeLineSpan2(className, options, thickness) {
+var makeLineSpan = function makeLineSpan(className, options, thickness) {
   var line = makeSpan$2([className], [], options);
   line.height = Math.max(thickness || options.fontMetrics().defaultRuleThickness, options.minRuleThickness);
   line.style.borderBottomWidth = makeEm(line.height);
   line.maxFontSize = 1;
   return line;
 };
-var makeAnchor = function makeAnchor2(href, classes, children, options) {
+var makeAnchor = function makeAnchor(href, classes, children, options) {
   var anchor = new Anchor(href, classes, children, options);
   sizeElementFromChildren(anchor);
   return anchor;
 };
-var makeFragment = function makeFragment2(children) {
+var makeFragment = function makeFragment(children) {
   var fragment = new DocumentFragment(children);
   sizeElementFromChildren(fragment);
   return fragment;
 };
-var wrapFragment = function wrapFragment2(group, options) {
+var wrapFragment = function wrapFragment(group, options) {
   if (group instanceof DocumentFragment) {
     return makeSpan$2([], [group], options);
   }
   return group;
 };
-var getVListChildrenAndDepth = function getVListChildrenAndDepth2(params) {
+var getVListChildrenAndDepth = function getVListChildrenAndDepth(params) {
   if (params.positionType === "individualShift") {
     var oldChildren = params.children;
     var children = [oldChildren[0]];
     var _depth = -oldChildren[0].shift - oldChildren[0].elem.depth;
     var currPos = _depth;
-    for (var i2 = 1;i2 < oldChildren.length; i2++) {
-      var diff = -oldChildren[i2].shift - currPos - oldChildren[i2].elem.depth;
-      var size = diff - (oldChildren[i2 - 1].elem.height + oldChildren[i2 - 1].elem.depth);
+    for (var i = 1;i < oldChildren.length; i++) {
+      var diff = -oldChildren[i].shift - currPos - oldChildren[i].elem.depth;
+      var size = diff - (oldChildren[i - 1].elem.height + oldChildren[i - 1].elem.depth);
       currPos = currPos + diff;
       children.push({
         type: "kern",
         size
       });
-      children.push(oldChildren[i2]);
+      children.push(oldChildren[i]);
     }
     return {
       children,
@@ -53637,8 +51994,8 @@ var getVListChildrenAndDepth = function getVListChildrenAndDepth2(params) {
   var depth;
   if (params.positionType === "top") {
     var bottom = params.positionData;
-    for (var _i6 = 0;_i6 < params.children.length; _i6++) {
-      var child = params.children[_i6];
+    for (var _i = 0;_i < params.children.length; _i++) {
+      var child = params.children[_i];
       bottom -= child.type === "kern" ? child.size : child.elem.height + child.elem.depth;
     }
     depth = bottom;
@@ -53662,14 +52019,14 @@ var getVListChildrenAndDepth = function getVListChildrenAndDepth2(params) {
     depth
   };
 };
-var makeVList = function makeVList2(params, options) {
+var makeVList = function makeVList(params, options) {
   var {
     children,
     depth
   } = getVListChildrenAndDepth(params);
   var pstrutSize = 0;
-  for (var i2 = 0;i2 < children.length; i2++) {
-    var child = children[i2];
+  for (var i = 0;i < children.length; i++) {
+    var child = children[i];
     if (child.type === "elem") {
       var elem = child.elem;
       pstrutSize = Math.max(pstrutSize, elem.maxFontSize, elem.height);
@@ -53682,8 +52039,8 @@ var makeVList = function makeVList2(params, options) {
   var minPos = depth;
   var maxPos = depth;
   var currPos = depth;
-  for (var _i22 = 0;_i22 < children.length; _i22++) {
-    var _child = children[_i22];
+  for (var _i2 = 0;_i2 < children.length; _i2++) {
+    var _child = children[_i2];
     if (_child.type === "kern") {
       currPos += _child.size;
     } else {
@@ -53730,7 +52087,7 @@ var makeGlue = (measurement, options) => {
   rule.style.marginRight = makeEm(size);
   return rule;
 };
-var retrieveTextFontName = function retrieveTextFontName2(fontFamily, fontWeight, fontShape) {
+var retrieveTextFontName = function retrieveTextFontName(fontFamily, fontWeight, fontShape) {
   var baseFontName = "";
   switch (fontFamily) {
     case "amsrm":
@@ -53761,47 +52118,47 @@ var retrieveTextFontName = function retrieveTextFontName2(fontFamily, fontWeight
   return baseFontName + "-" + fontStylesName;
 };
 var fontMap = {
-  mathbf: {
+  "mathbf": {
     variant: "bold",
     fontName: "Main-Bold"
   },
-  mathrm: {
+  "mathrm": {
     variant: "normal",
     fontName: "Main-Regular"
   },
-  textit: {
+  "textit": {
     variant: "italic",
     fontName: "Main-Italic"
   },
-  mathit: {
+  "mathit": {
     variant: "italic",
     fontName: "Main-Italic"
   },
-  mathnormal: {
+  "mathnormal": {
     variant: "italic",
     fontName: "Math-Italic"
   },
-  mathbb: {
+  "mathbb": {
     variant: "double-struck",
     fontName: "AMS-Regular"
   },
-  mathcal: {
+  "mathcal": {
     variant: "script",
     fontName: "Caligraphic-Regular"
   },
-  mathfrak: {
+  "mathfrak": {
     variant: "fraktur",
     fontName: "Fraktur-Regular"
   },
-  mathscr: {
+  "mathscr": {
     variant: "script",
     fontName: "Script-Regular"
   },
-  mathsf: {
+  "mathsf": {
     variant: "sans-serif",
     fontName: "SansSerif-Regular"
   },
-  mathtt: {
+  "mathtt": {
     variant: "monospace",
     fontName: "Typewriter-Regular"
   }
@@ -53813,15 +52170,15 @@ var svgData = {
   oiiintSize1: ["oiiintSize1", 1.304, 0.499],
   oiiintSize2: ["oiiintSize2", 1.98, 0.659]
 };
-var staticSvg = function staticSvg2(value, options) {
+var staticSvg = function staticSvg(value, options) {
   var [pathName, width, height] = svgData[value];
-  var path2 = new PathNode(pathName);
-  var svgNode = new SvgNode([path2], {
-    width: makeEm(width),
-    height: makeEm(height),
-    style: "width:" + makeEm(width),
-    viewBox: "0 0 " + 1000 * width + " " + 1000 * height,
-    preserveAspectRatio: "xMinYMin"
+  var path = new PathNode(pathName);
+  var svgNode = new SvgNode([path], {
+    "width": makeEm(width),
+    "height": makeEm(height),
+    "style": "width:" + makeEm(width),
+    "viewBox": "0 0 " + 1000 * width + " " + 1000 * height,
+    "preserveAspectRatio": "xMinYMin"
   });
   var span = makeSvgSpan(["overlay"], [svgNode], options);
   span.height = height;
@@ -53952,8 +52309,8 @@ function defineFunction(_ref) {
     primitive: !!props.primitive,
     handler
   };
-  for (var i2 = 0;i2 < names.length; ++i2) {
-    _functions[names[i2]] = data;
+  for (var i = 0;i < names.length; ++i) {
+    _functions[names[i]] = data;
   }
   if (type) {
     if (htmlBuilder) {
@@ -53983,20 +52340,20 @@ function defineFunctionBuilders(_ref2) {
     mathmlBuilder
   });
 }
-var normalizeArgument = function normalizeArgument2(arg) {
+var normalizeArgument = function normalizeArgument(arg) {
   return arg.type === "ordgroup" && arg.body.length === 1 ? arg.body[0] : arg;
 };
-var ordargument = function ordargument2(arg) {
+var ordargument = function ordargument(arg) {
   return arg.type === "ordgroup" ? arg.body : [arg];
 };
 var makeSpan$1 = buildCommon.makeSpan;
 var binLeftCanceller = ["leftmost", "mbin", "mopen", "mrel", "mop", "mpunct"];
 var binRightCanceller = ["rightmost", "mrel", "mclose", "mpunct"];
 var styleMap$1 = {
-  display: Style$1.DISPLAY,
-  text: Style$1.TEXT,
-  script: Style$1.SCRIPT,
-  scriptscript: Style$1.SCRIPTSCRIPT
+  "display": Style$1.DISPLAY,
+  "text": Style$1.TEXT,
+  "script": Style$1.SCRIPT,
+  "scriptscript": Style$1.SCRIPTSCRIPT
 };
 var DomEnum = {
   mord: "mord",
@@ -54013,8 +52370,8 @@ var buildExpression$1 = function buildExpression(expression, options, isRealGrou
     surrounding = [null, null];
   }
   var groups = [];
-  for (var i2 = 0;i2 < expression.length; i2++) {
-    var output = buildGroup$1(expression[i2], options);
+  for (var i = 0;i < expression.length; i++) {
+    var output = buildGroup$1(expression[i], options);
     if (output instanceof DocumentFragment) {
       var children = output.children;
       groups.push(...children);
@@ -54038,21 +52395,21 @@ var buildExpression$1 = function buildExpression(expression, options, isRealGrou
   var dummyPrev = makeSpan$1([surrounding[0] || "leftmost"], [], options);
   var dummyNext = makeSpan$1([surrounding[1] || "rightmost"], [], options);
   var isRoot = isRealGroup === "root";
-  traverseNonSpaceNodes(groups, (node2, prev) => {
+  traverseNonSpaceNodes(groups, (node, prev) => {
     var prevType = prev.classes[0];
-    var type = node2.classes[0];
+    var type = node.classes[0];
     if (prevType === "mbin" && utils.contains(binRightCanceller, type)) {
       prev.classes[0] = "mord";
     } else if (type === "mbin" && utils.contains(binLeftCanceller, prevType)) {
-      node2.classes[0] = "mord";
+      node.classes[0] = "mord";
     }
   }, {
     node: dummyPrev
   }, dummyNext, isRoot);
-  traverseNonSpaceNodes(groups, (node2, prev) => {
+  traverseNonSpaceNodes(groups, (node, prev) => {
     var prevType = getTypeOfDomTree(prev);
-    var type = getTypeOfDomTree(node2);
-    var space = prevType && type ? node2.hasClass("mtight") ? tightSpacings[prevType][type] : spacings[prevType][type] : null;
+    var type = getTypeOfDomTree(node);
+    var space = prevType && type ? node.hasClass("mtight") ? tightSpacings[prevType][type] : spacings[prevType][type] : null;
     if (space) {
       return buildCommon.makeGlue(space, glueOptions);
     }
@@ -54061,16 +52418,16 @@ var buildExpression$1 = function buildExpression(expression, options, isRealGrou
   }, dummyNext, isRoot);
   return groups;
 };
-var traverseNonSpaceNodes = function traverseNonSpaceNodes2(nodes, callback, prev, next, isRoot) {
+var traverseNonSpaceNodes = function traverseNonSpaceNodes(nodes, callback, prev, next, isRoot) {
   if (next) {
     nodes.push(next);
   }
-  var i2 = 0;
-  for (;i2 < nodes.length; i2++) {
-    var node = nodes[i2];
+  var i = 0;
+  for (;i < nodes.length; i++) {
+    var node = nodes[i];
     var partialGroup = checkPartialGroup(node);
     if (partialGroup) {
-      traverseNonSpaceNodes2(partialGroup.children, callback, prev, null, isRoot);
+      traverseNonSpaceNodes(partialGroup.children, callback, prev, null, isRoot);
       continue;
     }
     var nonspace = !node.hasClass("mspace");
@@ -54081,7 +52438,7 @@ var traverseNonSpaceNodes = function traverseNonSpaceNodes2(nodes, callback, pre
           prev.insertAfter(result);
         } else {
           nodes.unshift(result);
-          i2++;
+          i++;
         }
       }
     }
@@ -54092,34 +52449,34 @@ var traverseNonSpaceNodes = function traverseNonSpaceNodes2(nodes, callback, pre
     }
     prev.insertAfter = ((index) => (n) => {
       nodes.splice(index + 1, 0, n);
-      i2++;
-    })(i2);
+      i++;
+    })(i);
   }
   if (next) {
     nodes.pop();
   }
 };
-var checkPartialGroup = function checkPartialGroup2(node) {
+var checkPartialGroup = function checkPartialGroup(node) {
   if (node instanceof DocumentFragment || node instanceof Anchor || node instanceof Span && node.hasClass("enclosing")) {
     return node;
   }
   return null;
 };
-var getOutermostNode = function getOutermostNode2(node, side) {
+var getOutermostNode = function getOutermostNode(node, side) {
   var partialGroup = checkPartialGroup(node);
   if (partialGroup) {
     var children = partialGroup.children;
     if (children.length) {
       if (side === "right") {
-        return getOutermostNode2(children[children.length - 1], "right");
+        return getOutermostNode(children[children.length - 1], "right");
       } else if (side === "left") {
-        return getOutermostNode2(children[0], "left");
+        return getOutermostNode(children[0], "left");
       }
     }
   }
   return node;
 };
-var getTypeOfDomTree = function getTypeOfDomTree2(node, side) {
+var getTypeOfDomTree = function getTypeOfDomTree(node, side) {
   if (!node) {
     return null;
   }
@@ -54128,7 +52485,7 @@ var getTypeOfDomTree = function getTypeOfDomTree2(node, side) {
   }
   return DomEnum[node.classes[0]] || null;
 };
-var makeNullDelimiter = function makeNullDelimiter2(options, classes) {
+var makeNullDelimiter = function makeNullDelimiter(options, classes) {
   var moreClasses = ["nulldelimiter"].concat(options.baseSizingClasses());
   return makeSpan$1(classes.concat(moreClasses));
 };
@@ -54172,14 +52529,14 @@ function buildHTML(tree, options) {
   }
   var children = [];
   var parts = [];
-  for (var i2 = 0;i2 < expression.length; i2++) {
-    parts.push(expression[i2]);
-    if (expression[i2].hasClass("mbin") || expression[i2].hasClass("mrel") || expression[i2].hasClass("allowbreak")) {
+  for (var i = 0;i < expression.length; i++) {
+    parts.push(expression[i]);
+    if (expression[i].hasClass("mbin") || expression[i].hasClass("mrel") || expression[i].hasClass("allowbreak")) {
       var nobreak = false;
-      while (i2 < expression.length - 1 && expression[i2 + 1].hasClass("mspace") && !expression[i2 + 1].hasClass("newline")) {
-        i2++;
-        parts.push(expression[i2]);
-        if (expression[i2].hasClass("nobreak")) {
+      while (i < expression.length - 1 && expression[i + 1].hasClass("mspace") && !expression[i + 1].hasClass("newline")) {
+        i++;
+        parts.push(expression[i]);
+        if (expression[i].hasClass("nobreak")) {
           nobreak = true;
         }
       }
@@ -54187,13 +52544,13 @@ function buildHTML(tree, options) {
         children.push(buildHTMLUnbreakable(parts, options));
         parts = [];
       }
-    } else if (expression[i2].hasClass("newline")) {
+    } else if (expression[i].hasClass("newline")) {
       parts.pop();
       if (parts.length > 0) {
         children.push(buildHTMLUnbreakable(parts, options));
         parts = [];
       }
-      children.push(expression[i2]);
+      children.push(expression[i]);
     }
   }
   if (parts.length > 0) {
@@ -54249,8 +52606,8 @@ class MathNode {
     if (this.classes.length > 0) {
       node.className = createClass(this.classes);
     }
-    for (var i2 = 0;i2 < this.children.length; i2++) {
-      node.appendChild(this.children[i2].toNode());
+    for (var i = 0;i < this.children.length; i++) {
+      node.appendChild(this.children[i].toNode());
     }
     return node;
   }
@@ -54267,8 +52624,8 @@ class MathNode {
       markup += ' class ="' + utils.escape(createClass(this.classes)) + '"';
     }
     markup += ">";
-    for (var i2 = 0;i2 < this.children.length; i2++) {
-      markup += this.children[i2].toMarkup();
+    for (var i = 0;i < this.children.length; i++) {
+      markup += this.children[i].toMarkup();
     }
     markup += "</" + this.type + ">";
     return markup;
@@ -54279,9 +52636,9 @@ class MathNode {
 }
 
 class TextNode {
-  constructor(text2) {
+  constructor(text) {
     this.text = undefined;
-    this.text = text2;
+    this.text = text;
   }
   toNode() {
     return document.createTextNode(this.text);
@@ -54349,20 +52706,20 @@ var mathMLTree = {
   SpaceNode,
   newDocumentFragment
 };
-var makeText = function makeText2(text2, mode, options) {
-  if (symbols[mode][text2] && symbols[mode][text2].replace && text2.charCodeAt(0) !== 55349 && !(ligatures.hasOwnProperty(text2) && options && (options.fontFamily && options.fontFamily.slice(4, 6) === "tt" || options.font && options.font.slice(4, 6) === "tt"))) {
-    text2 = symbols[mode][text2].replace;
+var makeText = function makeText(text, mode, options) {
+  if (symbols[mode][text] && symbols[mode][text].replace && text.charCodeAt(0) !== 55349 && !(ligatures.hasOwnProperty(text) && options && (options.fontFamily && options.fontFamily.slice(4, 6) === "tt" || options.font && options.font.slice(4, 6) === "tt"))) {
+    text = symbols[mode][text].replace;
   }
-  return new mathMLTree.TextNode(text2);
+  return new mathMLTree.TextNode(text);
 };
-var makeRow = function makeRow2(body) {
+var makeRow = function makeRow(body) {
   if (body.length === 1) {
     return body[0];
   } else {
     return new mathMLTree.MathNode("mrow", body);
   }
 };
-var getVariant = function getVariant2(group, options) {
+var getVariant = function getVariant(group, options) {
   if (options.fontFamily === "texttt") {
     return "monospace";
   } else if (options.fontFamily === "textsf") {
@@ -54404,22 +52761,22 @@ var getVariant = function getVariant2(group, options) {
   } else if (font === "mathtt") {
     return "monospace";
   }
-  var text2 = group.text;
-  if (utils.contains(["\\imath", "\\jmath"], text2)) {
+  var text = group.text;
+  if (utils.contains(["\\imath", "\\jmath"], text)) {
     return null;
   }
-  if (symbols[mode][text2] && symbols[mode][text2].replace) {
-    text2 = symbols[mode][text2].replace;
+  if (symbols[mode][text] && symbols[mode][text].replace) {
+    text = symbols[mode][text].replace;
   }
   var fontName = buildCommon.fontMap[font].fontName;
-  if (getCharacterMetrics(text2, fontName, mode)) {
+  if (getCharacterMetrics(text, fontName, mode)) {
     return buildCommon.fontMap[font].variant;
   }
   return null;
 };
-var buildExpression2 = function buildExpression3(expression, options, isOrdgroup) {
+var buildExpression = function buildExpression(expression, options, isOrdgroup) {
   if (expression.length === 1) {
-    var group = buildGroup2(expression[0], options);
+    var group = buildGroup(expression[0], options);
     if (isOrdgroup && group instanceof MathNode && group.type === "mo") {
       group.setAttribute("lspace", "0em");
       group.setAttribute("rspace", "0em");
@@ -54428,8 +52785,8 @@ var buildExpression2 = function buildExpression3(expression, options, isOrdgroup
   }
   var groups = [];
   var lastGroup;
-  for (var i2 = 0;i2 < expression.length; i2++) {
-    var _group = buildGroup2(expression[i2], options);
+  for (var i = 0;i < expression.length; i++) {
+    var _group = buildGroup(expression[i], options);
     if (_group instanceof MathNode && lastGroup instanceof MathNode) {
       if (_group.type === "mtext" && lastGroup.type === "mtext" && _group.getAttribute("mathvariant") === lastGroup.getAttribute("mathvariant")) {
         lastGroup.children.push(..._group.children);
@@ -54459,10 +52816,10 @@ var buildExpression2 = function buildExpression3(expression, options, isOrdgroup
   }
   return groups;
 };
-var buildExpressionRow = function buildExpressionRow2(expression, options, isOrdgroup) {
-  return makeRow(buildExpression2(expression, options, isOrdgroup));
+var buildExpressionRow = function buildExpressionRow(expression, options, isOrdgroup) {
+  return makeRow(buildExpression(expression, options, isOrdgroup));
 };
-var buildGroup2 = function buildGroup3(group, options) {
+var buildGroup = function buildGroup(group, options) {
   if (!group) {
     return new mathMLTree.MathNode("mrow");
   }
@@ -54474,7 +52831,7 @@ var buildGroup2 = function buildGroup3(group, options) {
   }
 };
 function buildMathML(tree, texExpression, options, isDisplayMode, forMathmlOnly) {
-  var expression = buildExpression2(tree, options);
+  var expression = buildExpression(tree, options);
   var wrapper;
   if (expression.length === 1 && expression[0] instanceof MathNode && utils.contains(["mrow", "mtable"], expression[0].type)) {
     wrapper = expression[0];
@@ -54484,22 +52841,22 @@ function buildMathML(tree, texExpression, options, isDisplayMode, forMathmlOnly)
   var annotation = new mathMLTree.MathNode("annotation", [new mathMLTree.TextNode(texExpression)]);
   annotation.setAttribute("encoding", "application/x-tex");
   var semantics = new mathMLTree.MathNode("semantics", [wrapper, annotation]);
-  var math2 = new mathMLTree.MathNode("math", [semantics]);
-  math2.setAttribute("xmlns", "http://www.w3.org/1998/Math/MathML");
+  var math = new mathMLTree.MathNode("math", [semantics]);
+  math.setAttribute("xmlns", "http://www.w3.org/1998/Math/MathML");
   if (isDisplayMode) {
-    math2.setAttribute("display", "block");
+    math.setAttribute("display", "block");
   }
   var wrapperClass = forMathmlOnly ? "katex" : "katex-mathml";
-  return buildCommon.makeSpan([wrapperClass], [math2]);
+  return buildCommon.makeSpan([wrapperClass], [math]);
 }
-var optionsFromSettings = function optionsFromSettings2(settings) {
+var optionsFromSettings = function optionsFromSettings(settings) {
   return new Options({
     style: settings.displayMode ? Style$1.DISPLAY : Style$1.TEXT,
     maxSize: settings.maxSize,
     minRuleThickness: settings.minRuleThickness
   });
 };
-var displayWrap = function displayWrap2(node, settings) {
+var displayWrap = function displayWrap(node, settings) {
   if (settings.displayMode) {
     var classes = ["katex-display"];
     if (settings.leqno) {
@@ -54512,7 +52869,7 @@ var displayWrap = function displayWrap2(node, settings) {
   }
   return node;
 };
-var buildTree = function buildTree2(tree, expression, settings) {
+var buildTree = function buildTree(tree, expression, settings) {
   var options = optionsFromSettings(settings);
   var katexNode;
   if (settings.output === "mathml") {
@@ -54527,7 +52884,7 @@ var buildTree = function buildTree2(tree, expression, settings) {
   }
   return displayWrap(katexNode, settings);
 };
-var buildHTMLTree = function buildHTMLTree2(tree, expression, settings) {
+var buildHTMLTree = function buildHTMLTree(tree, expression, settings) {
   var options = optionsFromSettings(settings);
   var htmlNode = buildHTML(tree, options);
   var katexNode = buildCommon.makeSpan(["katex"], [htmlNode]);
@@ -54577,7 +52934,7 @@ var stretchyCodePoint = {
   "\\cdleftarrow": "←",
   "\\cdlongequal": "="
 };
-var mathMLnode = function mathMLnode2(label) {
+var mathMLnode = function mathMLnode(label) {
   var node = new mathMLTree.MathNode("mo", [new mathMLTree.TextNode(stretchyCodePoint[label.replace(/^\\/, "")])]);
   node.setAttribute("stretchy", "true");
   return node;
@@ -54624,14 +52981,14 @@ var katexImagesData = {
   xrightequilibrium: [["baraboveshortleftharpoon", "rightharpoonaboveshortbar"], 1.75, 716],
   xleftequilibrium: [["shortbaraboveleftharpoon", "shortrightharpoonabovebar"], 1.75, 716]
 };
-var groupLength = function groupLength2(arg) {
+var groupLength = function groupLength(arg) {
   if (arg.type === "ordgroup") {
     return arg.body.length;
   } else {
     return 1;
   }
 };
-var svgSpan = function svgSpan2(group, options) {
+var svgSpan = function svgSpan(group, options) {
   function buildSvgSpan_() {
     var viewBoxWidth = 400000;
     var label = group.label.slice(1);
@@ -54667,12 +53024,12 @@ var svgSpan = function svgSpan2(group, options) {
           pathName = "tilde" + imgIndex;
         }
       }
-      var path2 = new PathNode(pathName);
-      var svgNode = new SvgNode([path2], {
-        width: "100%",
-        height: makeEm(_height),
-        viewBox: "0 0 " + viewBoxWidth + " " + viewBoxHeight,
-        preserveAspectRatio: "none"
+      var path = new PathNode(pathName);
+      var svgNode = new SvgNode([path], {
+        "width": "100%",
+        "height": makeEm(_height),
+        "viewBox": "0 0 " + viewBoxWidth + " " + viewBoxHeight,
+        "preserveAspectRatio": "none"
       });
       return {
         span: buildCommon.makeSvgSpan([], [svgNode], options),
@@ -54701,15 +53058,15 @@ var svgSpan = function svgSpan2(group, options) {
         throw new Error(`Correct katexImagesData or update code here to support
                     ` + numSvgChildren + " children.");
       }
-      for (var i2 = 0;i2 < numSvgChildren; i2++) {
-        var _path = new PathNode(paths[i2]);
+      for (var i = 0;i < numSvgChildren; i++) {
+        var _path = new PathNode(paths[i]);
         var _svgNode = new SvgNode([_path], {
-          width: "400em",
-          height: makeEm(_height2),
-          viewBox: "0 0 " + viewBoxWidth + " " + _viewBoxHeight,
-          preserveAspectRatio: aligns[i2] + " slice"
+          "width": "400em",
+          "height": makeEm(_height2),
+          "viewBox": "0 0 " + viewBoxWidth + " " + _viewBoxHeight,
+          "preserveAspectRatio": aligns[i] + " slice"
         });
-        var _span = buildCommon.makeSvgSpan([widthClasses[i2]], [_svgNode], options);
+        var _span = buildCommon.makeSvgSpan([widthClasses[i]], [_svgNode], options);
         if (numSvgChildren === 1) {
           return {
             span: _span,
@@ -54740,9 +53097,9 @@ var svgSpan = function svgSpan2(group, options) {
   }
   return span;
 };
-var encloseSpan = function encloseSpan2(inner2, label, topPad, bottomPad, options) {
+var encloseSpan = function encloseSpan(inner, label, topPad, bottomPad, options) {
   var img;
-  var totalHeight = inner2.height + inner2.depth + topPad + bottomPad;
+  var totalHeight = inner.height + inner.depth + topPad + bottomPad;
   if (/fbox|color|angl/.test(label)) {
     img = buildCommon.makeSpan(["stretchy", label], [], options);
     if (label === "fbox") {
@@ -54755,25 +53112,25 @@ var encloseSpan = function encloseSpan2(inner2, label, topPad, bottomPad, option
     var lines = [];
     if (/^[bx]cancel$/.test(label)) {
       lines.push(new LineNode({
-        x1: "0",
-        y1: "0",
-        x2: "100%",
-        y2: "100%",
+        "x1": "0",
+        "y1": "0",
+        "x2": "100%",
+        "y2": "100%",
         "stroke-width": "0.046em"
       }));
     }
     if (/^x?cancel$/.test(label)) {
       lines.push(new LineNode({
-        x1: "0",
-        y1: "100%",
-        x2: "100%",
-        y2: "0",
+        "x1": "0",
+        "y1": "100%",
+        "x2": "100%",
+        "y2": "0",
         "stroke-width": "0.046em"
       }));
     }
     var svgNode = new SvgNode(lines, {
-      width: "100%",
-      height: makeEm(totalHeight)
+      "width": "100%",
+      "height": makeEm(totalHeight)
     });
     img = buildCommon.makeSvgSpan([], [svgNode], options);
   }
@@ -54831,34 +53188,34 @@ var htmlBuilder$a = (grp, options) => {
   var clearance = accentBelow ? body.height + body.depth : Math.min(body.height, options.fontMetrics().xHeight);
   var accentBody;
   if (!group.isStretchy) {
-    var accent2;
+    var accent;
     var width;
     if (group.label === "\\vec") {
-      accent2 = buildCommon.staticSvg("vec", options);
+      accent = buildCommon.staticSvg("vec", options);
       width = buildCommon.svgData.vec[1];
     } else {
-      accent2 = buildCommon.makeOrd({
+      accent = buildCommon.makeOrd({
         mode: group.mode,
         text: group.label
       }, options, "textord");
-      accent2 = assertSymbolDomNode(accent2);
-      accent2.italic = 0;
-      width = accent2.width;
+      accent = assertSymbolDomNode(accent);
+      accent.italic = 0;
+      width = accent.width;
       if (accentBelow) {
-        clearance += accent2.depth;
+        clearance += accent.depth;
       }
     }
-    accentBody = buildCommon.makeSpan(["accent-body"], [accent2]);
+    accentBody = buildCommon.makeSpan(["accent-body"], [accent]);
     var accentFull = group.label === "\\textcircled";
     if (accentFull) {
       accentBody.classes.push("accent-full");
       clearance = body.height;
     }
-    var left2 = skew;
+    var left = skew;
     if (!accentFull) {
-      left2 -= width / 2;
+      left -= width / 2;
     }
-    accentBody.style.left = makeEm(left2);
+    accentBody.style.left = makeEm(left);
     if (group.label === "\\textcircled") {
       accentBody.style.top = ".2em";
     }
@@ -54905,11 +53262,11 @@ var htmlBuilder$a = (grp, options) => {
 };
 var mathmlBuilder$9 = (group, options) => {
   var accentNode = group.isStretchy ? stretchy.mathMLnode(group.label) : new mathMLTree.MathNode("mo", [makeText(group.label, group.mode)]);
-  var node = new mathMLTree.MathNode("mover", [buildGroup2(group.base, options), accentNode]);
+  var node = new mathMLTree.MathNode("mover", [buildGroup(group.base, options), accentNode]);
   node.setAttribute("accent", "true");
   return node;
 };
-var NON_STRETCHY_ACCENT_REGEX = new RegExp(["\\acute", "\\grave", "\\ddot", "\\tilde", "\\bar", "\\breve", "\\check", "\\hat", "\\vec", "\\dot", "\\mathring"].map((accent2) => "\\" + accent2).join("|"));
+var NON_STRETCHY_ACCENT_REGEX = new RegExp(["\\acute", "\\grave", "\\ddot", "\\tilde", "\\bar", "\\breve", "\\check", "\\hat", "\\vec", "\\dot", "\\mathring"].map((accent) => "\\" + accent).join("|"));
 defineFunction({
   type: "accent",
   names: ["\\acute", "\\grave", "\\ddot", "\\tilde", "\\bar", "\\breve", "\\check", "\\hat", "\\vec", "\\dot", "\\mathring", "\\widecheck", "\\widehat", "\\widetilde", "\\overrightarrow", "\\overleftarrow", "\\Overrightarrow", "\\overleftrightarrow", "\\overgroup", "\\overlinesegment", "\\overleftharpoon", "\\overrightharpoon"],
@@ -55002,7 +53359,7 @@ defineFunction({
   },
   mathmlBuilder: (group, options) => {
     var accentNode = stretchy.mathMLnode(group.label);
-    var node = new mathMLTree.MathNode("munder", [buildGroup2(group.base, options), accentNode]);
+    var node = new mathMLTree.MathNode("munder", [buildGroup(group.base, options), accentNode]);
     node.setAttribute("accentunder", "true");
     return node;
   }
@@ -55118,15 +53475,15 @@ defineFunction({
     arrowNode.setAttribute("minsize", group.label.charAt(0) === "x" ? "1.75em" : "3.0em");
     var node;
     if (group.body) {
-      var upperNode = paddedNode(buildGroup2(group.body, options));
+      var upperNode = paddedNode(buildGroup(group.body, options));
       if (group.below) {
-        var lowerNode = paddedNode(buildGroup2(group.below, options));
+        var lowerNode = paddedNode(buildGroup(group.below, options));
         node = new mathMLTree.MathNode("munderover", [arrowNode, lowerNode, upperNode]);
       } else {
         node = new mathMLTree.MathNode("mover", [arrowNode, upperNode]);
       }
     } else if (group.below) {
-      var _lowerNode = paddedNode(buildGroup2(group.below, options));
+      var _lowerNode = paddedNode(buildGroup(group.below, options));
       node = new mathMLTree.MathNode("munder", [arrowNode, _lowerNode]);
     } else {
       node = paddedNode();
@@ -55135,29 +53492,29 @@ defineFunction({
     return node;
   }
 });
-var makeSpan2 = buildCommon.makeSpan;
+var makeSpan = buildCommon.makeSpan;
 function htmlBuilder$9(group, options) {
   var elements = buildExpression$1(group.body, options, true);
-  return makeSpan2([group.mclass], elements, options);
+  return makeSpan([group.mclass], elements, options);
 }
 function mathmlBuilder$8(group, options) {
   var node;
-  var inner2 = buildExpression2(group.body, options);
+  var inner = buildExpression(group.body, options);
   if (group.mclass === "minner") {
-    node = new mathMLTree.MathNode("mpadded", inner2);
+    node = new mathMLTree.MathNode("mpadded", inner);
   } else if (group.mclass === "mord") {
     if (group.isCharacterBox) {
-      node = inner2[0];
+      node = inner[0];
       node.type = "mi";
     } else {
-      node = new mathMLTree.MathNode("mi", inner2);
+      node = new mathMLTree.MathNode("mi", inner);
     }
   } else {
     if (group.isCharacterBox) {
-      node = inner2[0];
+      node = inner[0];
       node.type = "mo";
     } else {
-      node = new mathMLTree.MathNode("mo", inner2);
+      node = new mathMLTree.MathNode("mo", inner);
     }
     if (group.mclass === "mbin") {
       node.attributes.lspace = "0.22em";
@@ -55298,8 +53655,8 @@ defineFunction({
     return node;
   },
   mathmlBuilder(group, style) {
-    var inner2 = buildExpression2(group.body, style);
-    var node = new mathMLTree.MathNode("mstyle", inner2);
+    var inner = buildExpression(group.body, style);
+    var node = new mathMLTree.MathNode("mstyle", inner);
     node.setAttribute("style", "text-shadow: 0.02em 0.01em 0.04px");
     return node;
   }
@@ -55308,8 +53665,8 @@ var cdArrowFunctionName = {
   ">": "\\\\cdrightarrow",
   "<": "\\\\cdleftarrow",
   "=": "\\\\cdlongequal",
-  A: "\\uparrow",
-  V: "\\downarrow",
+  "A": "\\uparrow",
+  "V": "\\downarrow",
   "|": "\\Vert",
   ".": "no arrow"
 };
@@ -55392,8 +53749,8 @@ function parseCD(parser) {
   }
   var row = [];
   var body = [row];
-  for (var i2 = 0;i2 < parsedRows.length; i2++) {
-    var rowNodes = parsedRows[i2];
+  for (var i = 0;i < parsedRows.length; i++) {
+    var rowNodes = parsedRows[i];
     var cell = newCell();
     for (var j = 0;j < rowNodes.length; j++) {
       if (!isStartOfArrow(rowNodes[j])) {
@@ -55447,7 +53804,7 @@ function parseCD(parser) {
         cell = newCell();
       }
     }
-    if (i2 % 2 === 0) {
+    if (i % 2 === 0) {
       row.push(cell);
     } else {
       row.shift();
@@ -55503,7 +53860,7 @@ defineFunction({
     return label;
   },
   mathmlBuilder(group, options) {
-    var label = new mathMLTree.MathNode("mrow", [buildGroup2(group.label, options)]);
+    var label = new mathMLTree.MathNode("mrow", [buildGroup(group.label, options)]);
     label = new mathMLTree.MathNode("mpadded", [label]);
     label.setAttribute("width", "0");
     if (group.side === "left") {
@@ -55538,7 +53895,7 @@ defineFunction({
     return parent;
   },
   mathmlBuilder(group, options) {
-    return new mathMLTree.MathNode("mrow", [buildGroup2(group.fragment, options)]);
+    return new mathMLTree.MathNode("mrow", [buildGroup(group.fragment, options)]);
   }
 });
 defineFunction({
@@ -55555,26 +53912,26 @@ defineFunction({
     var arg = assertNodeType(args[0], "ordgroup");
     var group = arg.body;
     var number = "";
-    for (var i2 = 0;i2 < group.length; i2++) {
-      var node = assertNodeType(group[i2], "textord");
+    for (var i = 0;i < group.length; i++) {
+      var node = assertNodeType(group[i], "textord");
       number += node.text;
     }
     var code = parseInt(number);
-    var text2;
+    var text;
     if (isNaN(code)) {
       throw new ParseError("\\@char has non-numeric argument " + number);
     } else if (code < 0 || code >= 1114111) {
       throw new ParseError("\\@char with invalid code point " + number);
     } else if (code <= 65535) {
-      text2 = String.fromCharCode(code);
+      text = String.fromCharCode(code);
     } else {
       code -= 65536;
-      text2 = String.fromCharCode((code >> 10) + 55296, (code & 1023) + 56320);
+      text = String.fromCharCode((code >> 10) + 55296, (code & 1023) + 56320);
     }
     return {
       type: "textord",
       mode: parser.mode,
-      text: text2
+      text
     };
   }
 });
@@ -55583,8 +53940,8 @@ var htmlBuilder$8 = (group, options) => {
   return buildCommon.makeFragment(elements);
 };
 var mathmlBuilder$7 = (group, options) => {
-  var inner2 = buildExpression2(group.body, options.withColor(group.color));
-  var node = new mathMLTree.MathNode("mstyle", inner2);
+  var inner = buildExpression(group.body, options.withColor(group.color));
+  var node = new mathMLTree.MathNode("mstyle", inner);
   node.setAttribute("mathcolor", group.color);
   return node;
 };
@@ -55866,7 +54223,7 @@ defineFunction({
     };
   }
 });
-var getMetrics = function getMetrics2(symbol, font, mode) {
+var getMetrics = function getMetrics(symbol, font, mode) {
   var replace = symbols.math[symbol] && symbols.math[symbol].replace;
   var metrics = getCharacterMetrics(replace || symbol, font, mode);
   if (!metrics) {
@@ -55874,7 +54231,7 @@ var getMetrics = function getMetrics2(symbol, font, mode) {
   }
   return metrics;
 };
-var styleWrap = function styleWrap2(delim, toStyle, options, classes) {
+var styleWrap = function styleWrap(delim, toStyle, options, classes) {
   var newOptions = options.havingBaseStyle(toStyle);
   var span = buildCommon.makeSpan(classes.concat(newOptions.sizingClasses(options)), [delim], options);
   var delimSizeMultiplier = newOptions.sizeMultiplier / options.sizeMultiplier;
@@ -55883,7 +54240,7 @@ var styleWrap = function styleWrap2(delim, toStyle, options, classes) {
   span.maxFontSize = newOptions.sizeMultiplier;
   return span;
 };
-var centerSpan = function centerSpan2(span, options, style) {
+var centerSpan = function centerSpan(span, options, style) {
   var newOptions = options.havingBaseStyle(style);
   var shift = (1 - options.sizeMultiplier / newOptions.sizeMultiplier) * options.fontMetrics().axisHeight;
   span.classes.push("delimcenter");
@@ -55891,26 +54248,26 @@ var centerSpan = function centerSpan2(span, options, style) {
   span.height -= shift;
   span.depth += shift;
 };
-var makeSmallDelim = function makeSmallDelim2(delim, style, center, options, mode, classes) {
-  var text2 = buildCommon.makeSymbol(delim, "Main-Regular", mode, options);
-  var span = styleWrap(text2, style, options, classes);
+var makeSmallDelim = function makeSmallDelim(delim, style, center, options, mode, classes) {
+  var text = buildCommon.makeSymbol(delim, "Main-Regular", mode, options);
+  var span = styleWrap(text, style, options, classes);
   if (center) {
     centerSpan(span, options, style);
   }
   return span;
 };
-var mathrmSize = function mathrmSize2(value, size, mode, options) {
+var mathrmSize = function mathrmSize(value, size, mode, options) {
   return buildCommon.makeSymbol(value, "Size" + size + "-Regular", mode, options);
 };
-var makeLargeDelim = function makeLargeDelim2(delim, size, center, options, mode, classes) {
-  var inner2 = mathrmSize(delim, size, mode, options);
-  var span = styleWrap(buildCommon.makeSpan(["delimsizing", "size" + size], [inner2], options), Style$1.TEXT, options, classes);
+var makeLargeDelim = function makeLargeDelim(delim, size, center, options, mode, classes) {
+  var inner = mathrmSize(delim, size, mode, options);
+  var span = styleWrap(buildCommon.makeSpan(["delimsizing", "size" + size], [inner], options), Style$1.TEXT, options, classes);
   if (center) {
     centerSpan(span, options, Style$1.TEXT);
   }
   return span;
 };
-var makeGlyphSpan = function makeGlyphSpan2(symbol, font, mode) {
+var makeGlyphSpan = function makeGlyphSpan(symbol, font, mode) {
   var sizeClass;
   if (font === "Size1-Regular") {
     sizeClass = "delim-size1";
@@ -55923,15 +54280,15 @@ var makeGlyphSpan = function makeGlyphSpan2(symbol, font, mode) {
     elem: corner
   };
 };
-var makeInner = function makeInner2(ch2, height, options) {
-  var width = fontMetricsData["Size4-Regular"][ch2.charCodeAt(0)] ? fontMetricsData["Size4-Regular"][ch2.charCodeAt(0)][4] : fontMetricsData["Size1-Regular"][ch2.charCodeAt(0)][4];
-  var path2 = new PathNode("inner", innerPath(ch2, Math.round(1000 * height)));
-  var svgNode = new SvgNode([path2], {
-    width: makeEm(width),
-    height: makeEm(height),
-    style: "width:" + makeEm(width),
-    viewBox: "0 0 " + 1000 * width + " " + Math.round(1000 * height),
-    preserveAspectRatio: "xMinYMin"
+var makeInner = function makeInner(ch, height, options) {
+  var width = fontMetricsData["Size4-Regular"][ch.charCodeAt(0)] ? fontMetricsData["Size4-Regular"][ch.charCodeAt(0)][4] : fontMetricsData["Size1-Regular"][ch.charCodeAt(0)][4];
+  var path = new PathNode("inner", innerPath(ch, Math.round(1000 * height)));
+  var svgNode = new SvgNode([path], {
+    "width": makeEm(width),
+    "height": makeEm(height),
+    "style": "width:" + makeEm(width),
+    "viewBox": "0 0 " + 1000 * width + " " + Math.round(1000 * height),
+    "preserveAspectRatio": "xMinYMin"
   });
   var span = buildCommon.makeSvgSpan([], [svgNode], options);
   span.height = height;
@@ -55949,7 +54306,7 @@ var lap = {
 };
 var verts = ["|", "\\lvert", "\\rvert", "\\vert"];
 var doubleVerts = ["\\|", "\\lVert", "\\rVert", "\\Vert"];
-var makeStackedDelim = function makeStackedDelim2(delim, heightTotal, center, options, mode, classes) {
+var makeStackedDelim = function makeStackedDelim(delim, heightTotal, center, options, mode, classes) {
   var top;
   var middle;
   var repeat;
@@ -56094,13 +54451,13 @@ var makeStackedDelim = function makeStackedDelim2(delim, heightTotal, center, op
     var midHeight = realHeightTotal - topHeightTotal - bottomHeightTotal;
     var viewBoxHeight = Math.round(realHeightTotal * 1000);
     var pathStr = tallDelim(svgLabel, Math.round(midHeight * 1000));
-    var path2 = new PathNode(svgLabel, pathStr);
+    var path = new PathNode(svgLabel, pathStr);
     var width = (viewBoxWidth / 1000).toFixed(3) + "em";
     var height = (viewBoxHeight / 1000).toFixed(3) + "em";
-    var svg = new SvgNode([path2], {
-      width,
-      height,
-      viewBox: "0 0 " + viewBoxWidth + " " + viewBoxHeight
+    var svg = new SvgNode([path], {
+      "width": width,
+      "height": height,
+      "viewBox": "0 0 " + viewBoxWidth + " " + viewBoxHeight
     });
     var wrapper = buildCommon.makeSvgSpan([], [svg], options);
     wrapper.height = viewBoxHeight / 1000;
@@ -56128,27 +54485,27 @@ var makeStackedDelim = function makeStackedDelim2(delim, heightTotal, center, op
     stack.push(makeGlyphSpan(top, font, mode));
   }
   var newOptions = options.havingBaseStyle(Style$1.TEXT);
-  var inner2 = buildCommon.makeVList({
+  var inner = buildCommon.makeVList({
     positionType: "bottom",
     positionData: depth,
     children: stack
   }, newOptions);
-  return styleWrap(buildCommon.makeSpan(["delimsizing", "mult"], [inner2], newOptions), Style$1.TEXT, options, classes);
+  return styleWrap(buildCommon.makeSpan(["delimsizing", "mult"], [inner], newOptions), Style$1.TEXT, options, classes);
 };
 var vbPad = 80;
 var emPad = 0.08;
-var sqrtSvg = function sqrtSvg2(sqrtName, height, viewBoxHeight, extraVinculum, options) {
-  var path2 = sqrtPath(sqrtName, extraVinculum, viewBoxHeight);
-  var pathNode = new PathNode(sqrtName, path2);
+var sqrtSvg = function sqrtSvg(sqrtName, height, viewBoxHeight, extraVinculum, options) {
+  var path = sqrtPath(sqrtName, extraVinculum, viewBoxHeight);
+  var pathNode = new PathNode(sqrtName, path);
   var svg = new SvgNode([pathNode], {
-    width: "400em",
-    height: makeEm(height),
-    viewBox: "0 0 400000 " + viewBoxHeight,
-    preserveAspectRatio: "xMinYMin slice"
+    "width": "400em",
+    "height": makeEm(height),
+    "viewBox": "0 0 400000 " + viewBoxHeight,
+    "preserveAspectRatio": "xMinYMin slice"
   });
   return buildCommon.makeSvgSpan(["hide-tail"], [svg], options);
 };
-var makeSqrtImage = function makeSqrtImage2(height, options) {
+var makeSqrtImage = function makeSqrtImage(height, options) {
   var newOptions = options.havingBaseSizing();
   var delim = traverseSequence("\\surd", height * newOptions.sizeMultiplier, stackLargeDelimiterSequence, newOptions);
   var sizeMultiplier = newOptions.sizeMultiplier;
@@ -56197,7 +54554,7 @@ var stackLargeDelimiters = ["(", "\\lparen", ")", "\\rparen", "[", "\\lbrack", "
 var stackAlwaysDelimiters = ["\\uparrow", "\\downarrow", "\\updownarrow", "\\Uparrow", "\\Downarrow", "\\Updownarrow", "|", "\\|", "\\vert", "\\Vert", "\\lvert", "\\rvert", "\\lVert", "\\rVert", "\\lgroup", "\\rgroup", "⟮", "⟯", "\\lmoustache", "\\rmoustache", "⎰", "⎱"];
 var stackNeverDelimiters = ["<", ">", "\\langle", "\\rangle", "/", "\\backslash", "\\lt", "\\gt"];
 var sizeToMaxHeight = [0, 1.2, 1.8, 2.4, 3];
-var makeSizedDelim = function makeSizedDelim2(delim, size, options, mode, classes) {
+var makeSizedDelim = function makeSizedDelim(delim, size, options, mode, classes) {
   if (delim === "<" || delim === "\\lt" || delim === "⟨") {
     delim = "\\langle";
   } else if (delim === ">" || delim === "\\gt" || delim === "⟩") {
@@ -56269,7 +54626,7 @@ var stackLargeDelimiterSequence = [{
 }, {
   type: "stack"
 }];
-var delimTypeToFont = function delimTypeToFont2(type) {
+var delimTypeToFont = function delimTypeToFont(type) {
   if (type.type === "small") {
     return "Main-Regular";
   } else if (type.type === "large") {
@@ -56280,25 +54637,25 @@ var delimTypeToFont = function delimTypeToFont2(type) {
     throw new Error("Add support for delim type '" + type.type + "' here.");
   }
 };
-var traverseSequence = function traverseSequence2(delim, height, sequence, options) {
+var traverseSequence = function traverseSequence(delim, height, sequence, options) {
   var start = Math.min(2, 3 - options.style.size);
-  for (var i2 = start;i2 < sequence.length; i2++) {
-    if (sequence[i2].type === "stack") {
+  for (var i = start;i < sequence.length; i++) {
+    if (sequence[i].type === "stack") {
       break;
     }
-    var metrics = getMetrics(delim, delimTypeToFont(sequence[i2]), "math");
+    var metrics = getMetrics(delim, delimTypeToFont(sequence[i]), "math");
     var heightDepth = metrics.height + metrics.depth;
-    if (sequence[i2].type === "small") {
-      var newOptions = options.havingBaseStyle(sequence[i2].style);
+    if (sequence[i].type === "small") {
+      var newOptions = options.havingBaseStyle(sequence[i].style);
       heightDepth *= newOptions.sizeMultiplier;
     }
     if (heightDepth > height) {
-      return sequence[i2];
+      return sequence[i];
     }
   }
   return sequence[sequence.length - 1];
 };
-var makeCustomSizedDelim = function makeCustomSizedDelim2(delim, height, center, options, mode, classes) {
+var makeCustomSizedDelim = function makeCustomSizedDelim(delim, height, center, options, mode, classes) {
   if (delim === "<" || delim === "\\lt" || delim === "⟨") {
     delim = "\\langle";
   } else if (delim === ">" || delim === "\\gt" || delim === "⟩") {
@@ -56321,7 +54678,7 @@ var makeCustomSizedDelim = function makeCustomSizedDelim2(delim, height, center,
     return makeStackedDelim(delim, height, center, options, mode, classes);
   }
 };
-var makeLeftRightDelim = function makeLeftRightDelim2(delim, height, depth, options, mode, classes) {
+var makeLeftRightDelim = function makeLeftRightDelim(delim, height, depth, options, mode, classes) {
   var axisHeight = options.fontMetrics().axisHeight * options.sizeMultiplier;
   var delimiterFactor = 901;
   var delimiterExtend = 5 / options.fontMetrics().ptPerEm;
@@ -56493,28 +54850,28 @@ defineFunction({
     var body = parser.parseExpression(false);
     --parser.leftrightDepth;
     parser.expect("\\right", false);
-    var right2 = assertNodeType(parser.parseFunction(), "leftright-right");
+    var right = assertNodeType(parser.parseFunction(), "leftright-right");
     return {
       type: "leftright",
       mode: parser.mode,
       body,
       left: delim.text,
-      right: right2.delim,
-      rightColor: right2.color
+      right: right.delim,
+      rightColor: right.color
     };
   },
   htmlBuilder: (group, options) => {
     assertParsed(group);
-    var inner2 = buildExpression$1(group.body, options, true, ["mopen", "mclose"]);
+    var inner = buildExpression$1(group.body, options, true, ["mopen", "mclose"]);
     var innerHeight = 0;
     var innerDepth = 0;
     var hadMiddle = false;
-    for (var i2 = 0;i2 < inner2.length; i2++) {
-      if (inner2[i2].isMiddle) {
+    for (var i = 0;i < inner.length; i++) {
+      if (inner[i].isMiddle) {
         hadMiddle = true;
       } else {
-        innerHeight = Math.max(inner2[i2].height, innerHeight);
-        innerDepth = Math.max(inner2[i2].depth, innerDepth);
+        innerHeight = Math.max(inner[i].height, innerHeight);
+        innerDepth = Math.max(inner[i].depth, innerDepth);
       }
     }
     innerHeight *= options.sizeMultiplier;
@@ -56525,13 +54882,13 @@ defineFunction({
     } else {
       leftDelim = delimiter.leftRightDelim(group.left, innerHeight, innerDepth, options, group.mode, ["mopen"]);
     }
-    inner2.unshift(leftDelim);
+    inner.unshift(leftDelim);
     if (hadMiddle) {
-      for (var _i6 = 1;_i6 < inner2.length; _i6++) {
-        var middleDelim = inner2[_i6];
+      for (var _i = 1;_i < inner.length; _i++) {
+        var middleDelim = inner[_i];
         var isMiddle = middleDelim.isMiddle;
         if (isMiddle) {
-          inner2[_i6] = delimiter.leftRightDelim(isMiddle.delim, innerHeight, innerDepth, isMiddle.options, group.mode, []);
+          inner[_i] = delimiter.leftRightDelim(isMiddle.delim, innerHeight, innerDepth, isMiddle.options, group.mode, []);
         }
       }
     }
@@ -56542,16 +54899,16 @@ defineFunction({
       var colorOptions = group.rightColor ? options.withColor(group.rightColor) : options;
       rightDelim = delimiter.leftRightDelim(group.right, innerHeight, innerDepth, colorOptions, group.mode, ["mclose"]);
     }
-    inner2.push(rightDelim);
-    return buildCommon.makeSpan(["minner"], inner2, options);
+    inner.push(rightDelim);
+    return buildCommon.makeSpan(["minner"], inner, options);
   },
   mathmlBuilder: (group, options) => {
     assertParsed(group);
-    var inner2 = buildExpression2(group.body, options);
+    var inner = buildExpression(group.body, options);
     if (group.left !== ".") {
       var leftNode = new mathMLTree.MathNode("mo", [makeText(group.left, group.mode)]);
       leftNode.setAttribute("fence", "true");
-      inner2.unshift(leftNode);
+      inner.unshift(leftNode);
     }
     if (group.right !== ".") {
       var rightNode = new mathMLTree.MathNode("mo", [makeText(group.right, group.mode)]);
@@ -56559,9 +54916,9 @@ defineFunction({
       if (group.rightColor) {
         rightNode.setAttribute("mathcolor", group.rightColor);
       }
-      inner2.push(rightNode);
+      inner.push(rightNode);
     }
-    return makeRow(inner2);
+    return makeRow(inner);
   }
 });
 defineFunction({
@@ -56606,7 +54963,7 @@ defineFunction({
   }
 });
 var htmlBuilder$7 = (group, options) => {
-  var inner2 = buildCommon.wrapFragment(buildGroup$1(group.body, options), options);
+  var inner = buildCommon.wrapFragment(buildGroup$1(group.body, options), options);
   var label = group.label.slice(1);
   var scale = options.sizeMultiplier;
   var img;
@@ -56627,28 +54984,28 @@ var htmlBuilder$7 = (group, options) => {
     }, options);
     var newOptions = options.havingBaseSizing();
     scale = scale / newOptions.sizeMultiplier;
-    var angleHeight = inner2.height + inner2.depth + lineWeight + clearance;
-    inner2.style.paddingLeft = makeEm(angleHeight / 2 + lineWeight);
+    var angleHeight = inner.height + inner.depth + lineWeight + clearance;
+    inner.style.paddingLeft = makeEm(angleHeight / 2 + lineWeight);
     var viewBoxHeight = Math.floor(1000 * angleHeight * scale);
-    var path2 = phasePath(viewBoxHeight);
-    var svgNode = new SvgNode([new PathNode("phase", path2)], {
-      width: "400em",
-      height: makeEm(viewBoxHeight / 1000),
-      viewBox: "0 0 400000 " + viewBoxHeight,
-      preserveAspectRatio: "xMinYMin slice"
+    var path = phasePath(viewBoxHeight);
+    var svgNode = new SvgNode([new PathNode("phase", path)], {
+      "width": "400em",
+      "height": makeEm(viewBoxHeight / 1000),
+      "viewBox": "0 0 400000 " + viewBoxHeight,
+      "preserveAspectRatio": "xMinYMin slice"
     });
     img = buildCommon.makeSvgSpan(["hide-tail"], [svgNode], options);
     img.style.height = makeEm(angleHeight);
-    imgShift = inner2.depth + lineWeight + clearance;
+    imgShift = inner.depth + lineWeight + clearance;
   } else {
     if (/cancel/.test(label)) {
       if (!isSingleChar) {
-        inner2.classes.push("cancel-pad");
+        inner.classes.push("cancel-pad");
       }
     } else if (label === "angl") {
-      inner2.classes.push("anglpad");
+      inner.classes.push("anglpad");
     } else {
-      inner2.classes.push("boxpad");
+      inner.classes.push("boxpad");
     }
     var topPad = 0;
     var bottomPad = 0;
@@ -56660,12 +55017,12 @@ var htmlBuilder$7 = (group, options) => {
     } else if (label === "angl") {
       ruleThickness = Math.max(options.fontMetrics().defaultRuleThickness, options.minRuleThickness);
       topPad = 4 * ruleThickness;
-      bottomPad = Math.max(0, 0.25 - inner2.depth);
+      bottomPad = Math.max(0, 0.25 - inner.depth);
     } else {
       topPad = isSingleChar ? 0.2 : 0;
       bottomPad = topPad;
     }
-    img = stretchy.encloseSpan(inner2, label, topPad, bottomPad, options);
+    img = stretchy.encloseSpan(inner, label, topPad, bottomPad, options);
     if (/fbox|boxed|fcolorbox/.test(label)) {
       img.style.borderStyle = "solid";
       img.style.borderWidth = makeEm(ruleThickness);
@@ -56673,7 +55030,7 @@ var htmlBuilder$7 = (group, options) => {
       img.style.borderTopWidth = makeEm(ruleThickness);
       img.style.borderRightWidth = makeEm(ruleThickness);
     }
-    imgShift = inner2.depth + bottomPad;
+    imgShift = inner.depth + bottomPad;
     if (group.backgroundColor) {
       img.style.backgroundColor = group.backgroundColor;
       if (group.borderColor) {
@@ -56693,7 +55050,7 @@ var htmlBuilder$7 = (group, options) => {
         },
         {
           type: "elem",
-          elem: inner2,
+          elem: inner,
           shift: 0
         }
       ]
@@ -56705,7 +55062,7 @@ var htmlBuilder$7 = (group, options) => {
       children: [
         {
           type: "elem",
-          elem: inner2,
+          elem: inner,
           shift: 0
         },
         {
@@ -56718,8 +55075,8 @@ var htmlBuilder$7 = (group, options) => {
     }, options);
   }
   if (/cancel/.test(label)) {
-    vlist.height = inner2.height;
-    vlist.depth = inner2.depth;
+    vlist.height = inner.height;
+    vlist.depth = inner.depth;
   }
   if (/cancel/.test(label) && !isSingleChar) {
     return buildCommon.makeSpan(["mord", "cancel-lap"], [vlist], options);
@@ -56729,7 +55086,7 @@ var htmlBuilder$7 = (group, options) => {
 };
 var mathmlBuilder$6 = (group, options) => {
   var fboxsep = 0;
-  var node = new mathMLTree.MathNode(group.label.indexOf("colorbox") > -1 ? "mpadded" : "menclose", [buildGroup2(group.body, options)]);
+  var node = new mathMLTree.MathNode(group.label.indexOf("colorbox") > -1 ? "mpadded" : "menclose", [buildGroup(group.body, options)]);
   switch (group.label) {
     case "\\cancel":
       node.setAttribute("notation", "updiagonalstrike");
@@ -56903,8 +55260,8 @@ function defineEnvironment(_ref) {
     numOptionalArgs: 0,
     handler
   };
-  for (var i2 = 0;i2 < names.length; ++i2) {
-    _environments[names[i2]] = data;
+  for (var i = 0;i < names.length; ++i) {
+    _environments[names[i]] = data;
   }
   if (htmlBuilder) {
     _htmlGroupBuilders[type] = htmlBuilder;
@@ -57098,13 +55455,13 @@ var htmlBuilder$6 = function htmlBuilder(group, options) {
   var arstrutDepth = 0.3 * arrayskip;
   var totalHeight = 0;
   function setHLinePos(hlinesInGap) {
-    for (var i2 = 0;i2 < hlinesInGap.length; ++i2) {
-      if (i2 > 0) {
+    for (var i = 0;i < hlinesInGap.length; ++i) {
+      if (i > 0) {
         totalHeight += 0.25;
       }
       hlines.push({
         pos: totalHeight,
-        isDashed: hlinesInGap[i2]
+        isDashed: hlinesInGap[i]
       });
     }
   }
@@ -57156,7 +55513,7 @@ var htmlBuilder$6 = function htmlBuilder(group, options) {
   var colSep;
   var colDescrNum;
   var tagSpans = [];
-  if (group.tags && group.tags.some((tag2) => tag2)) {
+  if (group.tags && group.tags.some((tag) => tag)) {
     for (r = 0;r < nr; ++r) {
       var rw = body[r];
       var shift = rw.pos - offset;
@@ -57300,13 +55657,13 @@ var mathmlBuilder$5 = function mathmlBuilder(group, options) {
   var tbl = [];
   var glue = new mathMLTree.MathNode("mtd", [], ["mtr-glue"]);
   var tag = new mathMLTree.MathNode("mtd", [], ["mml-eqn-num"]);
-  for (var i2 = 0;i2 < group.body.length; i2++) {
-    var rw = group.body[i2];
+  for (var i = 0;i < group.body.length; i++) {
+    var rw = group.body[i];
     var row = [];
     for (var j = 0;j < rw.length; j++) {
-      row.push(new mathMLTree.MathNode("mtd", [buildGroup2(rw[j], options)]));
+      row.push(new mathMLTree.MathNode("mtd", [buildGroup(rw[j], options)]));
     }
-    if (group.tags && group.tags[i2]) {
+    if (group.tags && group.tags[i]) {
       row.unshift(glue);
       row.push(glue);
       if (group.leqno) {
@@ -57336,16 +55693,16 @@ var mathmlBuilder$5 = function mathmlBuilder(group, options) {
       menclose += "bottom ";
       iEnd -= 1;
     }
-    for (var _i6 = iStart;_i6 < iEnd; _i6++) {
-      if (cols[_i6].type === "align") {
-        align += alignMap[cols[_i6].align];
+    for (var _i = iStart;_i < iEnd; _i++) {
+      if (cols[_i].type === "align") {
+        align += alignMap[cols[_i].align];
         if (prevTypeWasAlign) {
           columnLines += "none ";
         }
         prevTypeWasAlign = true;
-      } else if (cols[_i6].type === "separator") {
+      } else if (cols[_i].type === "separator") {
         if (prevTypeWasAlign) {
-          columnLines += cols[_i6].separator === "|" ? "solid " : "dashed ";
+          columnLines += cols[_i].separator === "|" ? "solid " : "dashed ";
           prevTypeWasAlign = false;
         }
       }
@@ -57357,11 +55714,11 @@ var mathmlBuilder$5 = function mathmlBuilder(group, options) {
   }
   if (group.colSeparationType === "align") {
     var _cols = group.cols || [];
-    var spacing2 = "";
-    for (var _i22 = 1;_i22 < _cols.length; _i22++) {
-      spacing2 += _i22 % 2 ? "0em " : "1em ";
+    var spacing = "";
+    for (var _i2 = 1;_i2 < _cols.length; _i2++) {
+      spacing += _i2 % 2 ? "0em " : "1em ";
     }
-    table.setAttribute("columnspacing", spacing2.trim());
+    table.setAttribute("columnspacing", spacing.trim());
   } else if (group.colSeparationType === "alignat" || group.colSeparationType === "gather") {
     table.setAttribute("columnspacing", "0em");
   } else if (group.colSeparationType === "small") {
@@ -57375,8 +55732,8 @@ var mathmlBuilder$5 = function mathmlBuilder(group, options) {
   var hlines = group.hLinesBeforeRow;
   menclose += hlines[0].length > 0 ? "left " : "";
   menclose += hlines[hlines.length - 1].length > 0 ? "right " : "";
-  for (var _i32 = 1;_i32 < hlines.length - 1; _i32++) {
-    rowLines += hlines[_i32].length === 0 ? "none " : hlines[_i32][0] ? "dashed " : "solid ";
+  for (var _i3 = 1;_i3 < hlines.length - 1; _i3++) {
+    rowLines += hlines[_i3].length === 0 ? "none " : hlines[_i3][0] ? "dashed " : "solid ";
   }
   if (/[sd]/.test(rowLines)) {
     table.setAttribute("rowlines", rowLines.trim());
@@ -57391,7 +55748,7 @@ var mathmlBuilder$5 = function mathmlBuilder(group, options) {
   }
   return table;
 };
-var alignedHandler = function alignedHandler2(context, args) {
+var alignedHandler = function alignedHandler(context, args) {
   if (context.envName.indexOf("ed") === -1) {
     validateAmsEnvironmentContext(context);
   }
@@ -57416,17 +55773,17 @@ var alignedHandler = function alignedHandler2(context, args) {
   };
   if (args[0] && args[0].type === "ordgroup") {
     var arg0 = "";
-    for (var i2 = 0;i2 < args[0].body.length; i2++) {
-      var textord2 = assertNodeType(args[0].body[i2], "textord");
-      arg0 += textord2.text;
+    for (var i = 0;i < args[0].body.length; i++) {
+      var textord = assertNodeType(args[0].body[i], "textord");
+      arg0 += textord.text;
     }
     numMaths = Number(arg0);
     numCols = numMaths * 2;
   }
   var isAligned = !numCols;
   res.body.forEach(function(row) {
-    for (var _i42 = 1;_i42 < row.length; _i42 += 2) {
-      var styling = assertNodeType(row[_i42], "styling");
+    for (var _i4 = 1;_i4 < row.length; _i4 += 2) {
+      var styling = assertNodeType(row[_i4], "styling");
       var ordgroup = assertNodeType(styling.body[0], "ordgroup");
       ordgroup.body.unshift(emptyGroup);
     }
@@ -57439,15 +55796,15 @@ var alignedHandler = function alignedHandler2(context, args) {
       numCols = row.length;
     }
   });
-  for (var _i52 = 0;_i52 < numCols; ++_i52) {
+  for (var _i5 = 0;_i5 < numCols; ++_i5) {
     var align = "r";
     var pregap = 0;
-    if (_i52 % 2 === 1) {
+    if (_i5 % 2 === 1) {
       align = "l";
-    } else if (_i52 > 0 && isAligned) {
+    } else if (_i5 > 0 && isAligned) {
       pregap = 1;
     }
-    cols[_i52] = {
+    cols[_i5] = {
       type: "align",
       align,
       pregap,
@@ -57504,13 +55861,13 @@ defineEnvironment({
     numArgs: 0
   },
   handler(context) {
-    var delimiters2 = {
-      matrix: null,
-      pmatrix: ["(", ")"],
-      bmatrix: ["[", "]"],
-      Bmatrix: ["\\{", "\\}"],
-      vmatrix: ["|", "|"],
-      Vmatrix: ["\\Vert", "\\Vert"]
+    var delimiters = {
+      "matrix": null,
+      "pmatrix": ["(", ")"],
+      "bmatrix": ["[", "]"],
+      "Bmatrix": ["\\{", "\\}"],
+      "vmatrix": ["|", "|"],
+      "Vmatrix": ["\\Vert", "\\Vert"]
     }[context.envName.replace("*", "")];
     var colAlign = "c";
     var payload = {
@@ -57546,12 +55903,12 @@ defineEnvironment({
       type: "align",
       align: colAlign
     });
-    return delimiters2 ? {
+    return delimiters ? {
       type: "leftright",
       mode: context.mode,
       body: [res],
-      left: delimiters2[0],
-      right: delimiters2[1],
+      left: delimiters[0],
+      right: delimiters[1],
       rightColor: undefined
     } : res;
   },
@@ -57757,8 +56114,8 @@ defineFunction({
       throw new ParseError("Invalid environment name", nameGroup);
     }
     var envName = "";
-    for (var i2 = 0;i2 < nameGroup.body.length; ++i2) {
-      envName += assertNodeType(nameGroup.body[i2], "textord").text;
+    for (var i = 0;i < nameGroup.body.length; ++i) {
+      envName += assertNodeType(nameGroup.body[i], "textord").text;
     }
     if (funcName === "\\begin") {
       if (!environments.hasOwnProperty(envName)) {
@@ -57799,7 +56156,7 @@ var htmlBuilder$5 = (group, options) => {
 var mathmlBuilder$4 = (group, options) => {
   var font = group.font;
   var newOptions = options.withFont(font);
-  return buildGroup2(group.body, newOptions);
+  return buildGroup(group.body, newOptions);
 };
 var fontAliases = {
   "\\Bbb": "\\mathbb",
@@ -57859,7 +56216,7 @@ defineFunction({
       parser
     } = _ref2;
     var body = args[0];
-    var isCharacterBox3 = utils.isCharacterBox(body);
+    var isCharacterBox = utils.isCharacterBox(body);
     return {
       type: "mclass",
       mode: parser.mode,
@@ -57870,7 +56227,7 @@ defineFunction({
         font: "boldsymbol",
         body
       }],
-      isCharacterBox: isCharacterBox3
+      isCharacterBox
     };
   }
 });
@@ -58045,7 +56402,7 @@ var htmlBuilder$4 = (group, options) => {
   return buildCommon.makeSpan(["mord"].concat(newOptions.sizingClasses(options)), [leftDelim, buildCommon.makeSpan(["mfrac"], [frac]), rightDelim], options);
 };
 var mathmlBuilder$3 = (group, options) => {
-  var node = new mathMLTree.MathNode("mfrac", [buildGroup2(group.numer, options), buildGroup2(group.denom, options)]);
+  var node = new mathMLTree.MathNode("mfrac", [buildGroup(group.numer, options), buildGroup(group.denom, options)]);
   if (!group.hasBarLine) {
     node.setAttribute("linethickness", "0px");
   } else if (group.barSize) {
@@ -58228,7 +56585,7 @@ defineFunction({
   }
 });
 var stylArray = ["display", "text", "script", "scriptscript"];
-var delimFromValue = function delimFromValue2(delimString) {
+var delimFromValue = function delimFromValue(delimString) {
   var delim = null;
   if (delimString.length > 0) {
     delim = delimString;
@@ -58427,7 +56784,7 @@ var htmlBuilder$3 = (grp, options) => {
 };
 var mathmlBuilder$2 = (group, options) => {
   var accentNode = stretchy.mathMLnode(group.label);
-  return new mathMLTree.MathNode(group.isOver ? "mover" : "munder", [buildGroup2(group.base, options), accentNode]);
+  return new mathMLTree.MathNode(group.isOver ? "mover" : "munder", [buildGroup(group.base, options), accentNode]);
 };
 defineFunction({
   type: "horizBrace",
@@ -58483,12 +56840,12 @@ defineFunction({
     return buildCommon.makeAnchor(group.href, [], elements, options);
   },
   mathmlBuilder: (group, options) => {
-    var math2 = buildExpressionRow(group.body, options);
-    if (!(math2 instanceof MathNode)) {
-      math2 = new MathNode("mrow", [math2]);
+    var math = buildExpressionRow(group.body, options);
+    if (!(math instanceof MathNode)) {
+      math = new MathNode("mrow", [math]);
     }
-    math2.setAttribute("href", group.href);
-    return math2;
+    math.setAttribute("href", group.href);
+    return math;
   }
 });
 defineFunction({
@@ -58511,8 +56868,8 @@ defineFunction({
       return parser.formatUnsupportedCmd("\\url");
     }
     var chars = [];
-    for (var i2 = 0;i2 < href.length; i2++) {
-      var c = href[i2];
+    for (var i = 0;i < href.length; i++) {
+      var c = href[i];
       if (c === "~") {
         c = "\\textasciitilde";
       }
@@ -58560,7 +56917,7 @@ defineFunction({
     return buildCommon.makeFragment(elements);
   },
   mathmlBuilder(group, options) {
-    return new mathMLTree.MathNode("mrow", buildExpression2(group.body, options));
+    return new mathMLTree.MathNode("mrow", buildExpression(group.body, options));
   }
 });
 defineFunction({
@@ -58608,8 +56965,8 @@ defineFunction({
         break;
       case "\\htmlData": {
         var data = value.split(",");
-        for (var i2 = 0;i2 < data.length; i2++) {
-          var keyVal = data[i2].split("=");
+        for (var i = 0;i < data.length; i++) {
+          var keyVal = data[i].split("=");
           if (keyVal.length !== 2) {
             throw new ParseError("Error parsing key-value for \\htmlData");
           }
@@ -58678,7 +57035,7 @@ defineFunction({
     return buildExpressionRow(group.mathml, options);
   }
 });
-var sizeData = function sizeData2(str) {
+var sizeData = function sizeData(str) {
   if (/^[-+]? *(\d+(\.\d*)?|\.\d+)$/.test(str)) {
     return {
       number: +str,
@@ -58728,8 +57085,8 @@ defineFunction({
     if (optArgs[0]) {
       var attributeStr = assertNodeType(optArgs[0], "raw").string;
       var attributes = attributeStr.split(",");
-      for (var i2 = 0;i2 < attributes.length; i2++) {
-        var keyVal = attributes[i2].split("=");
+      for (var i = 0;i < attributes.length; i++) {
+        var keyVal = attributes[i].split("=");
         if (keyVal.length === 2) {
           var str = keyVal[1].trim();
           switch (keyVal[0].trim()) {
@@ -58881,15 +57238,15 @@ defineFunction({
     };
   },
   htmlBuilder: (group, options) => {
-    var inner2;
+    var inner;
     if (group.alignment === "clap") {
-      inner2 = buildCommon.makeSpan([], [buildGroup$1(group.body, options)]);
-      inner2 = buildCommon.makeSpan(["inner"], [inner2], options);
+      inner = buildCommon.makeSpan([], [buildGroup$1(group.body, options)]);
+      inner = buildCommon.makeSpan(["inner"], [inner], options);
     } else {
-      inner2 = buildCommon.makeSpan(["inner"], [buildGroup$1(group.body, options)]);
+      inner = buildCommon.makeSpan(["inner"], [buildGroup$1(group.body, options)]);
     }
     var fix = buildCommon.makeSpan(["fix"], []);
-    var node = buildCommon.makeSpan([group.alignment], [inner2, fix], options);
+    var node = buildCommon.makeSpan([group.alignment], [inner, fix], options);
     var strut = buildCommon.makeSpan(["strut"]);
     strut.style.height = makeEm(node.height + node.depth);
     if (node.depth) {
@@ -58900,7 +57257,7 @@ defineFunction({
     return buildCommon.makeSpan(["mord", "vbox"], [node], options);
   },
   mathmlBuilder: (group, options) => {
-    var node = new mathMLTree.MathNode("mpadded", [buildGroup2(group.body, options)]);
+    var node = new mathMLTree.MathNode("mpadded", [buildGroup(group.body, options)]);
     if (group.alignment !== "rlap") {
       var offset = group.alignment === "llap" ? "-1" : "-0.5";
       node.setAttribute("lspace", offset + "width");
@@ -58924,9 +57281,9 @@ defineFunction({
     } = _ref;
     var outerMode = parser.mode;
     parser.switchMode("math");
-    var close2 = funcName === "\\(" ? "\\)" : "$";
-    var body = parser.parseExpression(false, close2);
-    parser.expect(close2);
+    var close = funcName === "\\(" ? "\\)" : "$";
+    var body = parser.parseExpression(false, close);
+    parser.expect(close);
     parser.switchMode(outerMode);
     return {
       type: "styling",
@@ -58995,25 +57352,25 @@ defineFunction({
 var assembleSupSub = (base, supGroup, subGroup, options, style, slant, baseShift) => {
   base = buildCommon.makeSpan([], [base]);
   var subIsSingleCharacter = subGroup && utils.isCharacterBox(subGroup);
-  var sub2;
-  var sup2;
+  var sub;
+  var sup;
   if (supGroup) {
     var elem = buildGroup$1(supGroup, options.havingStyle(style.sup()), options);
-    sup2 = {
+    sup = {
       elem,
       kern: Math.max(options.fontMetrics().bigOpSpacing1, options.fontMetrics().bigOpSpacing3 - elem.depth)
     };
   }
   if (subGroup) {
     var _elem = buildGroup$1(subGroup, options.havingStyle(style.sub()), options);
-    sub2 = {
+    sub = {
       elem: _elem,
       kern: Math.max(options.fontMetrics().bigOpSpacing2, options.fontMetrics().bigOpSpacing4 - _elem.height)
     };
   }
   var finalGroup;
-  if (sup2 && sub2) {
-    var bottom = options.fontMetrics().bigOpSpacing5 + sub2.elem.height + sub2.elem.depth + sub2.kern + base.depth + baseShift;
+  if (sup && sub) {
+    var bottom = options.fontMetrics().bigOpSpacing5 + sub.elem.height + sub.elem.depth + sub.kern + base.depth + baseShift;
     finalGroup = buildCommon.makeVList({
       positionType: "bottom",
       positionData: bottom,
@@ -59022,27 +57379,27 @@ var assembleSupSub = (base, supGroup, subGroup, options, style, slant, baseShift
         size: options.fontMetrics().bigOpSpacing5
       }, {
         type: "elem",
-        elem: sub2.elem,
+        elem: sub.elem,
         marginLeft: makeEm(-slant)
       }, {
         type: "kern",
-        size: sub2.kern
+        size: sub.kern
       }, {
         type: "elem",
         elem: base
       }, {
         type: "kern",
-        size: sup2.kern
+        size: sup.kern
       }, {
         type: "elem",
-        elem: sup2.elem,
+        elem: sup.elem,
         marginLeft: makeEm(slant)
       }, {
         type: "kern",
         size: options.fontMetrics().bigOpSpacing5
       }]
     }, options);
-  } else if (sub2) {
+  } else if (sub) {
     var top = base.height - baseShift;
     finalGroup = buildCommon.makeVList({
       positionType: "top",
@@ -59052,17 +57409,17 @@ var assembleSupSub = (base, supGroup, subGroup, options, style, slant, baseShift
         size: options.fontMetrics().bigOpSpacing5
       }, {
         type: "elem",
-        elem: sub2.elem,
+        elem: sub.elem,
         marginLeft: makeEm(-slant)
       }, {
         type: "kern",
-        size: sub2.kern
+        size: sub.kern
       }, {
         type: "elem",
         elem: base
       }]
     }, options);
-  } else if (sup2) {
+  } else if (sup) {
     var _bottom = base.depth + baseShift;
     finalGroup = buildCommon.makeVList({
       positionType: "bottom",
@@ -59072,10 +57429,10 @@ var assembleSupSub = (base, supGroup, subGroup, options, style, slant, baseShift
         elem: base
       }, {
         type: "kern",
-        size: sup2.kern
+        size: sup.kern
       }, {
         type: "elem",
-        elem: sup2.elem,
+        elem: sup.elem,
         marginLeft: makeEm(slant)
       }, {
         type: "kern",
@@ -59086,7 +57443,7 @@ var assembleSupSub = (base, supGroup, subGroup, options, style, slant, baseShift
     return base;
   }
   var parts = [finalGroup];
-  if (sub2 && slant !== 0 && !subIsSingleCharacter) {
+  if (sub && slant !== 0 && !subIsSingleCharacter) {
     var spacer = buildCommon.makeSpan(["mspace"], [], options);
     spacer.style.marginRight = makeEm(slant);
     parts.unshift(spacer);
@@ -59141,17 +57498,17 @@ var htmlBuilder$2 = (grp, options) => {
       base.italic = italic;
     }
   } else if (group.body) {
-    var inner2 = buildExpression$1(group.body, options, true);
-    if (inner2.length === 1 && inner2[0] instanceof SymbolNode) {
-      base = inner2[0];
+    var inner = buildExpression$1(group.body, options, true);
+    if (inner.length === 1 && inner[0] instanceof SymbolNode) {
+      base = inner[0];
       base.classes[0] = "mop";
     } else {
-      base = buildCommon.makeSpan(["mop"], inner2, options);
+      base = buildCommon.makeSpan(["mop"], inner, options);
     }
   } else {
     var output = [];
-    for (var i2 = 1;i2 < group.name.length; i2++) {
-      output.push(buildCommon.mathsym(group.name[i2], group.mode, options));
+    for (var i = 1;i < group.name.length; i++) {
+      output.push(buildCommon.mathsym(group.name[i], group.mode, options));
     }
     base = buildCommon.makeSpan(["mop"], output, options);
   }
@@ -59179,7 +57536,7 @@ var mathmlBuilder$1 = (group, options) => {
       node.setAttribute("largeop", "false");
     }
   } else if (group.body) {
-    node = new MathNode("mo", buildExpression2(group.body, options));
+    node = new MathNode("mo", buildExpression(group.body, options));
   } else {
     node = new MathNode("mi", [new TextNode(group.name.slice(1))]);
     var operator = new MathNode("mo", [makeText("⁡", "text")]);
@@ -59352,21 +57709,21 @@ var htmlBuilder$1 = (grp, options) => {
   }
   var base;
   if (group.body.length > 0) {
-    var body = group.body.map((child2) => {
-      var childText = child2.text;
+    var body = group.body.map((child) => {
+      var childText = child.text;
       if (typeof childText === "string") {
         return {
           type: "textord",
-          mode: child2.mode,
+          mode: child.mode,
           text: childText
         };
       } else {
-        return child2;
+        return child;
       }
     });
     var expression = buildExpression$1(body, options.withFont("mathrm"), true);
-    for (var i2 = 0;i2 < expression.length; i2++) {
-      var child = expression[i2];
+    for (var i = 0;i < expression.length; i++) {
+      var child = expression[i];
       if (child instanceof SymbolNode) {
         child.text = child.text.replace(/\u2212/, "-").replace(/\u2217/, "*");
       }
@@ -59381,11 +57738,11 @@ var htmlBuilder$1 = (grp, options) => {
     return base;
   }
 };
-var mathmlBuilder2 = (group, options) => {
-  var expression = buildExpression2(group.body, options.withFont("mathrm"));
+var mathmlBuilder = (group, options) => {
+  var expression = buildExpression(group.body, options.withFont("mathrm"));
   var isAllString = true;
-  for (var i2 = 0;i2 < expression.length; i2++) {
-    var node = expression[i2];
+  for (var i = 0;i < expression.length; i++) {
+    var node = expression[i];
     if (node instanceof mathMLTree.SpaceNode)
       ;
     else if (node instanceof mathMLTree.MathNode) {
@@ -59413,7 +57770,7 @@ var mathmlBuilder2 = (group, options) => {
     }
   }
   if (isAllString) {
-    var word = expression.map((node2) => node2.toText()).join("");
+    var word = expression.map((node) => node.toText()).join("");
     expression = [new mathMLTree.TextNode(word)];
   }
   var identifier = new mathMLTree.MathNode("mi", expression);
@@ -59447,7 +57804,7 @@ defineFunction({
     };
   },
   htmlBuilder: htmlBuilder$1,
-  mathmlBuilder: mathmlBuilder2
+  mathmlBuilder
 });
 defineMacro("\\operatorname", "\\@ifstar\\operatornamewithlimits\\operatorname@");
 defineFunctionBuilders({
@@ -59504,7 +57861,7 @@ defineFunction({
   mathmlBuilder(group, options) {
     var operator = new mathMLTree.MathNode("mo", [new mathMLTree.TextNode("‾")]);
     operator.setAttribute("stretchy", "true");
-    var node = new mathMLTree.MathNode("mover", [buildGroup2(group.body, options), operator]);
+    var node = new mathMLTree.MathNode("mover", [buildGroup(group.body, options), operator]);
     node.setAttribute("accent", "true");
     return node;
   }
@@ -59532,8 +57889,8 @@ defineFunction({
     return buildCommon.makeFragment(elements);
   },
   mathmlBuilder: (group, options) => {
-    var inner2 = buildExpression2(group.body, options);
-    return new mathMLTree.MathNode("mphantom", inner2);
+    var inner = buildExpression(group.body, options);
+    return new mathMLTree.MathNode("mphantom", inner);
   }
 });
 defineFunction({
@@ -59559,9 +57916,9 @@ defineFunction({
     node.height = 0;
     node.depth = 0;
     if (node.children) {
-      for (var i2 = 0;i2 < node.children.length; i2++) {
-        node.children[i2].height = 0;
-        node.children[i2].depth = 0;
+      for (var i = 0;i < node.children.length; i++) {
+        node.children[i].height = 0;
+        node.children[i].depth = 0;
       }
     }
     node = buildCommon.makeVList({
@@ -59574,8 +57931,8 @@ defineFunction({
     return buildCommon.makeSpan(["mord"], [node], options);
   },
   mathmlBuilder: (group, options) => {
-    var inner2 = buildExpression2(ordargument(group.body), options);
-    var phantom = new mathMLTree.MathNode("mphantom", inner2);
+    var inner = buildExpression(ordargument(group.body), options);
+    var phantom = new mathMLTree.MathNode("mphantom", inner);
     var node = new mathMLTree.MathNode("mpadded", [phantom]);
     node.setAttribute("height", "0px");
     node.setAttribute("depth", "0px");
@@ -59601,13 +57958,13 @@ defineFunction({
     };
   },
   htmlBuilder: (group, options) => {
-    var inner2 = buildCommon.makeSpan(["inner"], [buildGroup$1(group.body, options.withPhantom())]);
+    var inner = buildCommon.makeSpan(["inner"], [buildGroup$1(group.body, options.withPhantom())]);
     var fix = buildCommon.makeSpan(["fix"], []);
-    return buildCommon.makeSpan(["mord", "rlap"], [inner2, fix], options);
+    return buildCommon.makeSpan(["mord", "rlap"], [inner, fix], options);
   },
   mathmlBuilder: (group, options) => {
-    var inner2 = buildExpression2(ordargument(group.body), options);
-    var phantom = new mathMLTree.MathNode("mphantom", inner2);
+    var inner = buildExpression(ordargument(group.body), options);
+    var phantom = new mathMLTree.MathNode("mphantom", inner);
     var node = new mathMLTree.MathNode("mpadded", [phantom]);
     node.setAttribute("width", "0px");
     return node;
@@ -59647,7 +58004,7 @@ defineFunction({
     }, options);
   },
   mathmlBuilder(group, options) {
-    var node = new mathMLTree.MathNode("mpadded", [buildGroup2(group.body, options)]);
+    var node = new mathMLTree.MathNode("mpadded", [buildGroup(group.body, options)]);
     var dy = group.dy.number + group.dy.unit;
     node.setAttribute("voffset", dy);
     return node;
@@ -59728,22 +58085,22 @@ defineFunction({
   }
 });
 function sizingGroup(value, options, baseOptions) {
-  var inner2 = buildExpression$1(value, options, false);
+  var inner = buildExpression$1(value, options, false);
   var multiplier = options.sizeMultiplier / baseOptions.sizeMultiplier;
-  for (var i2 = 0;i2 < inner2.length; i2++) {
-    var pos = inner2[i2].classes.indexOf("sizing");
+  for (var i = 0;i < inner.length; i++) {
+    var pos = inner[i].classes.indexOf("sizing");
     if (pos < 0) {
-      Array.prototype.push.apply(inner2[i2].classes, options.sizingClasses(baseOptions));
-    } else if (inner2[i2].classes[pos + 1] === "reset-size" + options.size) {
-      inner2[i2].classes[pos + 1] = "reset-size" + baseOptions.size;
+      Array.prototype.push.apply(inner[i].classes, options.sizingClasses(baseOptions));
+    } else if (inner[i].classes[pos + 1] === "reset-size" + options.size) {
+      inner[i].classes[pos + 1] = "reset-size" + baseOptions.size;
     }
-    inner2[i2].height *= multiplier;
-    inner2[i2].depth *= multiplier;
+    inner[i].height *= multiplier;
+    inner[i].depth *= multiplier;
   }
-  return buildCommon.makeFragment(inner2);
+  return buildCommon.makeFragment(inner);
 }
 var sizeFuncs = ["\\tiny", "\\sixptsize", "\\scriptsize", "\\footnotesize", "\\small", "\\normalsize", "\\large", "\\Large", "\\LARGE", "\\huge", "\\Huge"];
-var htmlBuilder2 = (group, options) => {
+var htmlBuilder = (group, options) => {
   var newOptions = options.havingSize(group.size);
   return sizingGroup(group.body, newOptions, options);
 };
@@ -59768,11 +58125,11 @@ defineFunction({
       body
     };
   },
-  htmlBuilder: htmlBuilder2,
+  htmlBuilder,
   mathmlBuilder: (group, options) => {
     var newOptions = options.havingSize(group.size);
-    var inner2 = buildExpression2(group.body, newOptions);
-    var node = new mathMLTree.MathNode("mstyle", inner2);
+    var inner = buildExpression(group.body, newOptions);
+    var node = new mathMLTree.MathNode("mstyle", inner);
     node.setAttribute("mathsize", makeEm(newOptions.sizeMultiplier));
     return node;
   }
@@ -59794,8 +58151,8 @@ defineFunction({
     var tbArg = optArgs[0] && assertNodeType(optArgs[0], "ordgroup");
     if (tbArg) {
       var letter = "";
-      for (var i2 = 0;i2 < tbArg.body.length; ++i2) {
-        var node = tbArg.body[i2];
+      for (var i = 0;i < tbArg.body.length; ++i) {
+        var node = tbArg.body[i];
         letter = node.text;
         if (letter === "t") {
           smashHeight = true;
@@ -59828,16 +58185,16 @@ defineFunction({
     if (group.smashHeight) {
       node.height = 0;
       if (node.children) {
-        for (var i2 = 0;i2 < node.children.length; i2++) {
-          node.children[i2].height = 0;
+        for (var i = 0;i < node.children.length; i++) {
+          node.children[i].height = 0;
         }
       }
     }
     if (group.smashDepth) {
       node.depth = 0;
       if (node.children) {
-        for (var _i6 = 0;_i6 < node.children.length; _i6++) {
-          node.children[_i6].depth = 0;
+        for (var _i = 0;_i < node.children.length; _i++) {
+          node.children[_i].depth = 0;
         }
       }
     }
@@ -59851,7 +58208,7 @@ defineFunction({
     return buildCommon.makeSpan(["mord"], [smashedNode], options);
   },
   mathmlBuilder: (group, options) => {
-    var node = new mathMLTree.MathNode("mpadded", [buildGroup2(group.body, options)]);
+    var node = new mathMLTree.MathNode("mpadded", [buildGroup(group.body, options)]);
     if (group.smashHeight) {
       node.setAttribute("height", "0px");
     }
@@ -59882,11 +58239,11 @@ defineFunction({
     };
   },
   htmlBuilder(group, options) {
-    var inner2 = buildGroup$1(group.body, options.havingCrampedStyle());
-    if (inner2.height === 0) {
-      inner2.height = options.fontMetrics().xHeight;
+    var inner = buildGroup$1(group.body, options.havingCrampedStyle());
+    if (inner.height === 0) {
+      inner.height = options.fontMetrics().xHeight;
     }
-    inner2 = buildCommon.wrapFragment(inner2, options);
+    inner = buildCommon.wrapFragment(inner, options);
     var metrics = options.fontMetrics();
     var theta = metrics.defaultRuleThickness;
     var phi = theta;
@@ -59894,27 +58251,27 @@ defineFunction({
       phi = options.fontMetrics().xHeight;
     }
     var lineClearance = theta + phi / 4;
-    var minDelimiterHeight = inner2.height + inner2.depth + lineClearance + theta;
+    var minDelimiterHeight = inner.height + inner.depth + lineClearance + theta;
     var {
       span: img,
       ruleWidth,
       advanceWidth
     } = delimiter.sqrtImage(minDelimiterHeight, options);
     var delimDepth = img.height - ruleWidth;
-    if (delimDepth > inner2.height + inner2.depth + lineClearance) {
-      lineClearance = (lineClearance + delimDepth - inner2.height - inner2.depth) / 2;
+    if (delimDepth > inner.height + inner.depth + lineClearance) {
+      lineClearance = (lineClearance + delimDepth - inner.height - inner.depth) / 2;
     }
-    var imgShift = img.height - inner2.height - lineClearance - ruleWidth;
-    inner2.style.paddingLeft = makeEm(advanceWidth);
+    var imgShift = img.height - inner.height - lineClearance - ruleWidth;
+    inner.style.paddingLeft = makeEm(advanceWidth);
     var body = buildCommon.makeVList({
       positionType: "firstBaseline",
       children: [{
         type: "elem",
-        elem: inner2,
+        elem: inner,
         wrapperClasses: ["svg-align"]
       }, {
         type: "kern",
-        size: -(inner2.height + imgShift)
+        size: -(inner.height + imgShift)
       }, {
         type: "elem",
         elem: img
@@ -59946,14 +58303,14 @@ defineFunction({
       body,
       index
     } = group;
-    return index ? new mathMLTree.MathNode("mroot", [buildGroup2(body, options), buildGroup2(index, options)]) : new mathMLTree.MathNode("msqrt", [buildGroup2(body, options)]);
+    return index ? new mathMLTree.MathNode("mroot", [buildGroup(body, options), buildGroup(index, options)]) : new mathMLTree.MathNode("msqrt", [buildGroup(body, options)]);
   }
 });
 var styleMap = {
-  display: Style$1.DISPLAY,
-  text: Style$1.TEXT,
-  script: Style$1.SCRIPT,
-  scriptscript: Style$1.SCRIPTSCRIPT
+  "display": Style$1.DISPLAY,
+  "text": Style$1.TEXT,
+  "script": Style$1.SCRIPT,
+  "scriptscript": Style$1.SCRIPTSCRIPT
 };
 defineFunction({
   type: "styling",
@@ -59986,13 +58343,13 @@ defineFunction({
   mathmlBuilder(group, options) {
     var newStyle = styleMap[group.style];
     var newOptions = options.havingStyle(newStyle);
-    var inner2 = buildExpression2(group.body, newOptions);
-    var node = new mathMLTree.MathNode("mstyle", inner2);
+    var inner = buildExpression(group.body, newOptions);
+    var node = new mathMLTree.MathNode("mstyle", inner);
     var styleAttributes = {
-      display: ["0", "true"],
-      text: ["0", "false"],
-      script: ["1", "false"],
-      scriptscript: ["2", "false"]
+      "display": ["0", "true"],
+      "text": ["0", "false"],
+      "script": ["1", "false"],
+      "scriptscript": ["2", "false"]
     };
     var attr = styleAttributes[group.style];
     node.setAttribute("scriptlevel", attr[0]);
@@ -60000,7 +58357,7 @@ defineFunction({
     return node;
   }
 });
-var htmlBuilderDelegate = function htmlBuilderDelegate2(group, options) {
+var htmlBuilderDelegate = function htmlBuilderDelegate(group, options) {
   var base = group.base;
   if (!base) {
     return null;
@@ -60037,18 +58394,18 @@ defineFunctionBuilders({
     var metrics = options.fontMetrics();
     var supShift = 0;
     var subShift = 0;
-    var isCharacterBox3 = valueBase && utils.isCharacterBox(valueBase);
+    var isCharacterBox = valueBase && utils.isCharacterBox(valueBase);
     if (valueSup) {
       var newOptions = options.havingStyle(options.style.sup());
       supm = buildGroup$1(valueSup, newOptions, options);
-      if (!isCharacterBox3) {
+      if (!isCharacterBox) {
         supShift = base.height - newOptions.fontMetrics().supDrop * newOptions.sizeMultiplier / options.sizeMultiplier;
       }
     }
     if (valueSub) {
       var _newOptions = options.havingStyle(options.style.sub());
       subm = buildGroup$1(valueSub, _newOptions, options);
-      if (!isCharacterBox3) {
+      if (!isCharacterBox) {
         subShift = base.depth + _newOptions.fontMetrics().subDrop * _newOptions.sizeMultiplier / options.sizeMultiplier;
       }
     }
@@ -60143,12 +58500,12 @@ defineFunctionBuilders({
     if (group.base && (group.base.type === "op" || group.base.type === "operatorname")) {
       group.base.parentIsSupSub = true;
     }
-    var children = [buildGroup2(group.base, options)];
+    var children = [buildGroup(group.base, options)];
     if (group.sub) {
-      children.push(buildGroup2(group.sub, options));
+      children.push(buildGroup(group.sub, options));
     }
     if (group.sup) {
-      children.push(buildGroup2(group.sup, options));
+      children.push(buildGroup(group.sup, options));
     }
     var nodeType;
     if (isBrace) {
@@ -60205,9 +58562,9 @@ defineFunctionBuilders({
   }
 });
 var defaultVariant = {
-  mi: "italic",
-  mn: "normal",
-  mtext: "normal"
+  "mi": "italic",
+  "mn": "normal",
+  "mtext": "normal"
 };
 defineFunctionBuilders({
   type: "mathord",
@@ -60229,17 +58586,17 @@ defineFunctionBuilders({
     return buildCommon.makeOrd(group, options, "textord");
   },
   mathmlBuilder(group, options) {
-    var text2 = makeText(group.text, group.mode, options);
+    var text = makeText(group.text, group.mode, options);
     var variant = getVariant(group, options) || "normal";
     var node;
     if (group.mode === "text") {
-      node = new mathMLTree.MathNode("mtext", [text2]);
+      node = new mathMLTree.MathNode("mtext", [text]);
     } else if (/[0-9]/.test(group.text)) {
-      node = new mathMLTree.MathNode("mn", [text2]);
+      node = new mathMLTree.MathNode("mn", [text]);
     } else if (group.text === "\\prime") {
-      node = new mathMLTree.MathNode("mo", [text2]);
+      node = new mathMLTree.MathNode("mo", [text]);
     } else {
-      node = new mathMLTree.MathNode("mi", [text2]);
+      node = new mathMLTree.MathNode("mi", [text]);
     }
     if (variant !== defaultVariant[node.type]) {
       node.setAttribute("mathvariant", variant);
@@ -60366,8 +58723,8 @@ defineFunction({
   },
   htmlBuilder(group, options) {
     var newOptions = optionsWithFont(group, options);
-    var inner2 = buildExpression$1(group.body, newOptions, true);
-    return buildCommon.makeSpan(["mord", "text"], inner2, newOptions);
+    var inner = buildExpression$1(group.body, newOptions, true);
+    return buildCommon.makeSpan(["mord", "text"], inner, newOptions);
   },
   mathmlBuilder(group, options) {
     var newOptions = optionsWithFont(group, options);
@@ -60417,7 +58774,7 @@ defineFunction({
   mathmlBuilder(group, options) {
     var operator = new mathMLTree.MathNode("mo", [new mathMLTree.TextNode("‾")]);
     operator.setAttribute("stretchy", "true");
-    var node = new mathMLTree.MathNode("munder", [buildGroup2(group.body, options), operator]);
+    var node = new mathMLTree.MathNode("munder", [buildGroup(group.body, options), operator]);
     node.setAttribute("accentunder", "true");
     return node;
   }
@@ -60454,7 +58811,7 @@ defineFunction({
     }, options);
   },
   mathmlBuilder(group, options) {
-    return new mathMLTree.MathNode("mpadded", [buildGroup2(group.body, options)], ["vcenter"]);
+    return new mathMLTree.MathNode("mpadded", [buildGroup(group.body, options)], ["vcenter"]);
   }
 });
 defineFunction({
@@ -60468,11 +58825,11 @@ defineFunction({
     throw new ParseError("\\verb ended by end of line instead of matching delimiter");
   },
   htmlBuilder(group, options) {
-    var text2 = makeVerb(group);
+    var text = makeVerb(group);
     var body = [];
     var newOptions = options.havingStyle(options.style.text());
-    for (var i2 = 0;i2 < text2.length; i2++) {
-      var c = text2[i2];
+    for (var i = 0;i < text.length; i++) {
+      var c = text[i];
       if (c === "~") {
         c = "\\textasciitilde";
       }
@@ -60481,8 +58838,8 @@ defineFunction({
     return buildCommon.makeSpan(["mord", "text"].concat(newOptions.sizingClasses(options)), buildCommon.tryCombineChars(body), newOptions);
   },
   mathmlBuilder(group, options) {
-    var text2 = new mathMLTree.TextNode(makeVerb(group));
-    var node = new mathMLTree.MathNode("mtext", [text2]);
+    var text = new mathMLTree.TextNode(makeVerb(group));
+    var node = new mathMLTree.MathNode("mtext", [text]);
     node.setAttribute("mathvariant", "monospace");
     return node;
   }
@@ -60528,8 +58885,8 @@ class Lexer {
     if (match === null || match.index !== pos) {
       throw new ParseError("Unexpected character: '" + input[pos] + "'", new Token(input[pos], new SourceLocation(this, pos, pos + 1)));
     }
-    var text2 = match[6] || match[3] || (match[2] ? "\\ " : " ");
-    if (this.catcodes[text2] === 14) {
+    var text = match[6] || match[3] || (match[2] ? "\\ " : " ");
+    if (this.catcodes[text] === 14) {
       var nlIndex = input.indexOf(`
 `, this.tokenRegex.lastIndex);
       if (nlIndex === -1) {
@@ -60540,7 +58897,7 @@ class Lexer {
       }
       return this.lex();
     }
-    return new Token(text2, new SourceLocation(this, pos, this.tokenRegex.lastIndex));
+    return new Token(text, new SourceLocation(this, pos, this.tokenRegex.lastIndex));
   }
 }
 
@@ -60597,8 +58954,8 @@ class Namespace {
       global = false;
     }
     if (global) {
-      for (var i2 = 0;i2 < this.undefStack.length; i2++) {
-        delete this.undefStack[i2][name];
+      for (var i = 0;i < this.undefStack.length; i++) {
+        delete this.undefStack[i][name];
       }
       if (this.undefStack.length > 0) {
         this.undefStack[this.undefStack.length - 1][name] = value;
@@ -60692,18 +59049,18 @@ var digitToNumber = {
   "7": 7,
   "8": 8,
   "9": 9,
-  a: 10,
-  A: 10,
-  b: 11,
-  B: 11,
-  c: 12,
-  C: 12,
-  d: 13,
-  D: 13,
-  e: 14,
-  E: 14,
-  f: 15,
-  F: 15
+  "a": 10,
+  "A": 10,
+  "b": 11,
+  "B": 11,
+  "c": 12,
+  "C": 12,
+  "d": 13,
+  "D": 13,
+  "e": 14,
+  "E": 14,
+  "f": 15,
+  "F": 15
 };
 defineMacro("\\char", function(context) {
   var token = context.popToken();
@@ -60947,7 +59304,7 @@ var spaceAfterDots = {
   "\\biggr": true,
   "\\Bigr": true,
   "\\Biggr": true,
-  $: true,
+  "$": true,
   ";": true,
   ".": true,
   ",": true
@@ -61162,25 +59519,25 @@ defineMacro("\\braket", "\\mathinner{\\langle{#1}\\rangle}");
 defineMacro("\\Bra", "\\left\\langle#1\\right|");
 defineMacro("\\Ket", "\\left|#1\\right\\rangle");
 var braketHelper = (one) => (context) => {
-  var left2 = context.consumeArg().tokens;
+  var left = context.consumeArg().tokens;
   var middle = context.consumeArg().tokens;
   var middleDouble = context.consumeArg().tokens;
-  var right2 = context.consumeArg().tokens;
+  var right = context.consumeArg().tokens;
   var oldMiddle = context.macros.get("|");
   var oldMiddleDouble = context.macros.get("\\|");
   context.macros.beginGroup();
-  var midMacro = (double) => (context2) => {
+  var midMacro = (double) => (context) => {
     if (one) {
-      context2.macros.set("|", oldMiddle);
+      context.macros.set("|", oldMiddle);
       if (middleDouble.length) {
-        context2.macros.set("\\|", oldMiddleDouble);
+        context.macros.set("\\|", oldMiddleDouble);
       }
     }
     var doubled = double;
     if (!double && middleDouble.length) {
-      var nextToken = context2.future();
+      var nextToken = context.future();
       if (nextToken.text === "|") {
-        context2.popToken();
+        context.popToken();
         doubled = true;
       }
     }
@@ -61195,9 +59552,9 @@ var braketHelper = (one) => (context) => {
   }
   var arg = context.consumeArg().tokens;
   var expanded = context.expandTokens([
-    ...right2,
+    ...right,
     ...arg,
-    ...left2
+    ...left
   ]);
   context.macros.endGroup();
   return {
@@ -61269,7 +59626,7 @@ defineMacro("\\kaBlue", "\\textcolor{##314453}{#1}");
 defineMacro("\\kaGreen", "\\textcolor{##71B307}{#1}");
 var implicitCommands = {
   "^": true,
-  _: true,
+  "_": true,
   "\\limits": true,
   "\\nolimits": true
 };
@@ -61401,22 +59758,22 @@ class MacroExpander {
       end: tok
     };
   }
-  consumeArgs(numArgs, delimiters2) {
-    if (delimiters2) {
-      if (delimiters2.length !== numArgs + 1) {
+  consumeArgs(numArgs, delimiters) {
+    if (delimiters) {
+      if (delimiters.length !== numArgs + 1) {
         throw new ParseError("The length of delimiters doesn't match the number of args!");
       }
-      var delims = delimiters2[0];
-      for (var i2 = 0;i2 < delims.length; i2++) {
+      var delims = delimiters[0];
+      for (var i = 0;i < delims.length; i++) {
         var tok = this.popToken();
-        if (delims[i2] !== tok.text) {
+        if (delims[i] !== tok.text) {
           throw new ParseError("Use of the macro doesn't match its definition", tok);
         }
       }
     }
     var args = [];
-    for (var _i6 = 0;_i6 < numArgs; _i6++) {
-      args.push(this.consumeArg(delimiters2 && delimiters2[_i6 + 1]).tokens);
+    for (var _i = 0;_i < numArgs; _i++) {
+      args.push(this.consumeArg(delimiters && delimiters[_i + 1]).tokens);
     }
     return args;
   }
@@ -61439,17 +59796,17 @@ class MacroExpander {
     var args = this.consumeArgs(expansion.numArgs, expansion.delimiters);
     if (expansion.numArgs) {
       tokens = tokens.slice();
-      for (var i2 = tokens.length - 1;i2 >= 0; --i2) {
-        var tok = tokens[i2];
+      for (var i = tokens.length - 1;i >= 0; --i) {
+        var tok = tokens[i];
         if (tok.text === "#") {
-          if (i2 === 0) {
+          if (i === 0) {
             throw new ParseError("Incomplete placeholder at end of macro body", tok);
           }
-          tok = tokens[--i2];
+          tok = tokens[--i];
           if (tok.text === "#") {
-            tokens.splice(i2 + 1, 1);
+            tokens.splice(i + 1, 1);
           } else if (/^[1-9]$/.test(tok.text)) {
-            tokens.splice(i2, 2, ...args[+tok.text - 1]);
+            tokens.splice(i, 2, ...args[+tok.text - 1]);
           } else {
             throw new ParseError("Not a valid argument number", tok);
           }
@@ -61653,50 +60010,50 @@ var uSubsAndSups = Object.freeze({
 });
 var unicodeAccents = {
   "́": {
-    text: "\\'",
-    math: "\\acute"
+    "text": "\\'",
+    "math": "\\acute"
   },
   "̀": {
-    text: "\\`",
-    math: "\\grave"
+    "text": "\\`",
+    "math": "\\grave"
   },
   "̈": {
-    text: "\\\"",
-    math: "\\ddot"
+    "text": "\\\"",
+    "math": "\\ddot"
   },
   "̃": {
-    text: "\\~",
-    math: "\\tilde"
+    "text": "\\~",
+    "math": "\\tilde"
   },
   "̄": {
-    text: "\\=",
-    math: "\\bar"
+    "text": "\\=",
+    "math": "\\bar"
   },
   "̆": {
-    text: "\\u",
-    math: "\\breve"
+    "text": "\\u",
+    "math": "\\breve"
   },
   "̌": {
-    text: "\\v",
-    math: "\\check"
+    "text": "\\v",
+    "math": "\\check"
   },
   "̂": {
-    text: "\\^",
-    math: "\\hat"
+    "text": "\\^",
+    "math": "\\hat"
   },
   "̇": {
-    text: "\\.",
-    math: "\\dot"
+    "text": "\\.",
+    "math": "\\dot"
   },
   "̊": {
-    text: "\\r",
-    math: "\\mathring"
+    "text": "\\r",
+    "math": "\\mathring"
   },
   "̋": {
-    text: "\\H"
+    "text": "\\H"
   },
   "̧": {
-    text: "\\c"
+    "text": "\\c"
   }
 };
 var unicodeSymbols = {
@@ -62058,12 +60415,12 @@ class Parser {
     this.settings = settings;
     this.leftrightDepth = 0;
   }
-  expect(text2, consume) {
+  expect(text, consume) {
     if (consume === undefined) {
       consume = true;
     }
-    if (this.fetch().text !== text2) {
-      throw new ParseError("Expected '" + text2 + "', got '" + this.fetch().text + "'", this.fetch());
+    if (this.fetch().text !== text) {
+      throw new ParseError("Expected '" + text + "', got '" + this.fetch().text + "'", this.fetch());
     }
     if (consume) {
       this.consume();
@@ -62090,12 +60447,12 @@ class Parser {
       this.gullet.macros.set("\\color", "\\textcolor");
     }
     try {
-      var parse2 = this.parseExpression(false);
+      var parse = this.parseExpression(false);
       this.expect("EOF");
       if (!this.settings.globalGroup) {
         this.gullet.endGroup();
       }
-      return parse2;
+      return parse;
     } finally {
       this.gullet.endGroups();
     }
@@ -62105,10 +60462,10 @@ class Parser {
     this.consume();
     this.gullet.pushToken(new Token("}"));
     this.gullet.pushTokens(tokens);
-    var parse2 = this.parseExpression(false);
+    var parse = this.parseExpression(false);
     this.expect("}");
     this.nextToken = oldToken;
-    return parse2;
+    return parse;
   }
   parseExpression(breakOnInfix, breakOnTokenText) {
     var body = [];
@@ -62142,13 +60499,13 @@ class Parser {
   handleInfixNodes(body) {
     var overIndex = -1;
     var funcName;
-    for (var i2 = 0;i2 < body.length; i2++) {
-      if (body[i2].type === "infix") {
+    for (var i = 0;i < body.length; i++) {
+      if (body[i].type === "infix") {
         if (overIndex !== -1) {
-          throw new ParseError("only one infix operator per group", body[i2].token);
+          throw new ParseError("only one infix operator per group", body[i].token);
         }
-        overIndex = i2;
-        funcName = body[i2].replaceWith;
+        overIndex = i;
+        funcName = body[i].replaceWith;
       }
     }
     if (overIndex !== -1 && funcName) {
@@ -62196,13 +60553,13 @@ class Parser {
     }
     return group;
   }
-  formatUnsupportedCmd(text2) {
+  formatUnsupportedCmd(text) {
     var textordArray = [];
-    for (var i2 = 0;i2 < text2.length; i2++) {
+    for (var i = 0;i < text.length; i++) {
       textordArray.push({
         type: "textord",
         mode: "text",
-        text: text2[i2]
+        text: text[i]
       });
     }
     var textNode = {
@@ -62364,10 +60721,10 @@ class Parser {
     }
     var args = [];
     var optArgs = [];
-    for (var i2 = 0;i2 < totalArgs; i2++) {
-      var argType = funcData.argTypes && funcData.argTypes[i2];
-      var isOptional = i2 < funcData.numOptionalArgs;
-      if (funcData.primitive && argType == null || funcData.type === "sqrt" && i2 === 1 && optArgs[0] == null) {
+    for (var i = 0;i < totalArgs; i++) {
+      var argType = funcData.argTypes && funcData.argTypes[i];
+      var isOptional = i < funcData.numOptionalArgs;
+      if (funcData.primitive && argType == null || funcData.type === "sqrt" && i === 1 && optArgs[0] == null) {
         argType = "primitive";
       }
       var arg = this.parseGroupOfType("argument to '" + func + "'", argType, isOptional);
@@ -62560,11 +60917,11 @@ class Parser {
   }
   parseGroup(name, breakOnTokenText) {
     var firstToken = this.fetch();
-    var text2 = firstToken.text;
+    var text = firstToken.text;
     var result;
-    if (text2 === "{" || text2 === "\\begingroup") {
+    if (text === "{" || text === "\\begingroup") {
       this.consume();
-      var groupEnd = text2 === "{" ? "}" : "\\endgroup";
+      var groupEnd = text === "{" ? "}" : "\\endgroup";
       this.gullet.beginGroup();
       var expression = this.parseExpression(false, groupEnd);
       var lastToken = this.fetch();
@@ -62575,15 +60932,15 @@ class Parser {
         mode: this.mode,
         loc: SourceLocation.range(firstToken, lastToken),
         body: expression,
-        semisimple: text2 === "\\begingroup" || undefined
+        semisimple: text === "\\begingroup" || undefined
       };
     } else {
       result = this.parseFunction(breakOnTokenText, name) || this.parseSymbol();
-      if (result == null && text2[0] === "\\" && !implicitCommands.hasOwnProperty(text2)) {
+      if (result == null && text[0] === "\\" && !implicitCommands.hasOwnProperty(text)) {
         if (this.settings.throwOnError) {
-          throw new ParseError("Undefined control sequence: " + text2, firstToken);
+          throw new ParseError("Undefined control sequence: " + text, firstToken);
         }
-        result = this.formatUnsupportedCmd(text2);
+        result = this.formatUnsupportedCmd(text);
         this.consume();
       }
     }
@@ -62591,33 +60948,33 @@ class Parser {
   }
   formLigatures(group) {
     var n = group.length - 1;
-    for (var i2 = 0;i2 < n; ++i2) {
-      var a = group[i2];
+    for (var i = 0;i < n; ++i) {
+      var a = group[i];
       var v = a.text;
-      if (v === "-" && group[i2 + 1].text === "-") {
-        if (i2 + 1 < n && group[i2 + 2].text === "-") {
-          group.splice(i2, 3, {
+      if (v === "-" && group[i + 1].text === "-") {
+        if (i + 1 < n && group[i + 2].text === "-") {
+          group.splice(i, 3, {
             type: "textord",
             mode: "text",
-            loc: SourceLocation.range(a, group[i2 + 2]),
+            loc: SourceLocation.range(a, group[i + 2]),
             text: "---"
           });
           n -= 2;
         } else {
-          group.splice(i2, 2, {
+          group.splice(i, 2, {
             type: "textord",
             mode: "text",
-            loc: SourceLocation.range(a, group[i2 + 1]),
+            loc: SourceLocation.range(a, group[i + 1]),
             text: "--"
           });
           n -= 1;
         }
       }
-      if ((v === "'" || v === "`") && group[i2 + 1].text === v) {
-        group.splice(i2, 2, {
+      if ((v === "'" || v === "`") && group[i + 1].text === v) {
+        group.splice(i, 2, {
           type: "textord",
           mode: "text",
-          loc: SourceLocation.range(a, group[i2 + 1]),
+          loc: SourceLocation.range(a, group[i + 1]),
           text: v + v
         });
         n -= 1;
@@ -62626,10 +60983,10 @@ class Parser {
   }
   parseSymbol() {
     var nucleus = this.fetch();
-    var text2 = nucleus.text;
-    if (/^\\verb[^a-zA-Z]/.test(text2)) {
+    var text = nucleus.text;
+    if (/^\\verb[^a-zA-Z]/.test(text)) {
       this.consume();
-      var arg = text2.slice(5);
+      var arg = text.slice(5);
       var star = arg.charAt(0) === "*";
       if (star) {
         arg = arg.slice(1);
@@ -62646,27 +61003,27 @@ class Parser {
         star
       };
     }
-    if (unicodeSymbols.hasOwnProperty(text2[0]) && !symbols[this.mode][text2[0]]) {
+    if (unicodeSymbols.hasOwnProperty(text[0]) && !symbols[this.mode][text[0]]) {
       if (this.settings.strict && this.mode === "math") {
-        this.settings.reportNonstrict("unicodeTextInMathMode", 'Accented Unicode text character "' + text2[0] + '" used in ' + "math mode", nucleus);
+        this.settings.reportNonstrict("unicodeTextInMathMode", 'Accented Unicode text character "' + text[0] + '" used in ' + "math mode", nucleus);
       }
-      text2 = unicodeSymbols[text2[0]] + text2.slice(1);
+      text = unicodeSymbols[text[0]] + text.slice(1);
     }
-    var match = combiningDiacriticalMarksEndRegex.exec(text2);
+    var match = combiningDiacriticalMarksEndRegex.exec(text);
     if (match) {
-      text2 = text2.substring(0, match.index);
-      if (text2 === "i") {
-        text2 = "ı";
-      } else if (text2 === "j") {
-        text2 = "ȷ";
+      text = text.substring(0, match.index);
+      if (text === "i") {
+        text = "ı";
+      } else if (text === "j") {
+        text = "ȷ";
       }
     }
     var symbol;
-    if (symbols[this.mode][text2]) {
-      if (this.settings.strict && this.mode === "math" && extraLatin.indexOf(text2) >= 0) {
-        this.settings.reportNonstrict("unicodeTextInMathMode", 'Latin-1/Unicode text character "' + text2[0] + '" used in ' + "math mode", nucleus);
+    if (symbols[this.mode][text]) {
+      if (this.settings.strict && this.mode === "math" && extraLatin.indexOf(text) >= 0) {
+        this.settings.reportNonstrict("unicodeTextInMathMode", 'Latin-1/Unicode text character "' + text[0] + '" used in ' + "math mode", nucleus);
       }
-      var group = symbols[this.mode][text2].group;
+      var group = symbols[this.mode][text].group;
       var loc = SourceLocation.range(nucleus);
       var s;
       if (ATOMS.hasOwnProperty(group)) {
@@ -62676,44 +61033,44 @@ class Parser {
           mode: this.mode,
           family,
           loc,
-          text: text2
+          text
         };
       } else {
         s = {
           type: group,
           mode: this.mode,
           loc,
-          text: text2
+          text
         };
       }
       symbol = s;
-    } else if (text2.charCodeAt(0) >= 128) {
+    } else if (text.charCodeAt(0) >= 128) {
       if (this.settings.strict) {
-        if (!supportedCodepoint(text2.charCodeAt(0))) {
-          this.settings.reportNonstrict("unknownSymbol", 'Unrecognized Unicode character "' + text2[0] + '"' + (" (" + text2.charCodeAt(0) + ")"), nucleus);
+        if (!supportedCodepoint(text.charCodeAt(0))) {
+          this.settings.reportNonstrict("unknownSymbol", 'Unrecognized Unicode character "' + text[0] + '"' + (" (" + text.charCodeAt(0) + ")"), nucleus);
         } else if (this.mode === "math") {
-          this.settings.reportNonstrict("unicodeTextInMathMode", 'Unicode text character "' + text2[0] + '" used in math mode', nucleus);
+          this.settings.reportNonstrict("unicodeTextInMathMode", 'Unicode text character "' + text[0] + '" used in math mode', nucleus);
         }
       }
       symbol = {
         type: "textord",
         mode: "text",
         loc: SourceLocation.range(nucleus),
-        text: text2
+        text
       };
     } else {
       return null;
     }
     this.consume();
     if (match) {
-      for (var i2 = 0;i2 < match[0].length; i2++) {
-        var accent2 = match[0][i2];
-        if (!unicodeAccents[accent2]) {
-          throw new ParseError("Unknown accent ' " + accent2 + "'", nucleus);
+      for (var i = 0;i < match[0].length; i++) {
+        var accent = match[0][i];
+        if (!unicodeAccents[accent]) {
+          throw new ParseError("Unknown accent ' " + accent + "'", nucleus);
         }
-        var command = unicodeAccents[accent2][this.mode] || unicodeAccents[accent2].text;
+        var command = unicodeAccents[accent][this.mode] || unicodeAccents[accent].text;
         if (!command) {
-          throw new ParseError("Accent " + accent2 + " unsupported in " + this.mode + " mode", nucleus);
+          throw new ParseError("Accent " + accent + " unsupported in " + this.mode + " mode", nucleus);
         }
         symbol = {
           type: "accent",
@@ -62730,7 +61087,7 @@ class Parser {
   }
 }
 Parser.endOfExpression = ["}", "\\endgroup", "\\end", "\\right", "&"];
-var parseTree = function parseTree2(toParse, settings) {
+var parseTree = function parseTree(toParse, settings) {
   if (!(typeof toParse === "string" || toParse instanceof String)) {
     throw new TypeError("KaTeX can only parse string typed expression");
   }
@@ -62752,7 +61109,7 @@ var parseTree = function parseTree2(toParse, settings) {
   }
   return tree;
 };
-var render = function render2(expression, baseNode, options) {
+var render = function render(expression, baseNode, options) {
   baseNode.textContent = "";
   var node = renderToDomTree(expression, options).toNode();
   baseNode.appendChild(node);
@@ -62760,20 +61117,20 @@ var render = function render2(expression, baseNode, options) {
 if (typeof document !== "undefined") {
   if (document.compatMode !== "CSS1Compat") {
     typeof console !== "undefined" && console.warn("Warning: KaTeX doesn't work in quirks mode. Make sure your " + "website has a suitable doctype.");
-    render = function render3() {
+    render = function render() {
       throw new ParseError("KaTeX doesn't work in quirks mode.");
     };
   }
 }
-var renderToString = function renderToString2(expression, options) {
+var renderToString = function renderToString(expression, options) {
   var markup = renderToDomTree(expression, options).toMarkup();
   return markup;
 };
-var generateParseTree = function generateParseTree2(expression, options) {
+var generateParseTree = function generateParseTree(expression, options) {
   var settings = new Settings(options);
   return parseTree(expression, settings);
 };
-var renderError = function renderError2(error, expression, options) {
+var renderError = function renderError(error, expression, options) {
   if (options.throwOnError || !(error instanceof ParseError)) {
     throw error;
   }
@@ -62782,7 +61139,7 @@ var renderError = function renderError2(error, expression, options) {
   node.setAttribute("style", "color:" + options.errorColor);
   return node;
 };
-var renderToDomTree = function renderToDomTree2(expression, options) {
+var renderToDomTree = function renderToDomTree(expression, options) {
   var settings = new Settings(options);
   try {
     var tree = parseTree(expression, settings);
@@ -62791,7 +61148,7 @@ var renderToDomTree = function renderToDomTree2(expression, options) {
     return renderError(error, expression, settings);
   }
 };
-var renderToHTMLTree = function renderToHTMLTree2(expression, options) {
+var renderToHTMLTree = function renderToHTMLTree(expression, options) {
   var settings = new Settings(options);
   try {
     var tree = parseTree(expression, settings);
@@ -62823,21 +61180,1683 @@ var katex = {
   }
 };
 
+// src/Monads.js
+function success(x) {
+  return {
+    isSuccess: () => true,
+    filter: (p) => {
+      if (p(x))
+        return success(x);
+      return fail();
+    },
+    map: (f) => {
+      try {
+        return success(f(x));
+      } catch (e) {
+        return fail(x);
+      }
+    },
+    failBind: () => success(x),
+    orCatch: () => x
+  };
+}
+function fail(x) {
+  const monad = {};
+  monad.isSuccess = () => false;
+  monad.filter = () => monad;
+  monad.map = () => monad;
+  monad.failBind = (f) => f(x);
+  monad.orCatch = (lazyError) => lazyError(x);
+  return monad;
+}
+function left(x) {
+  return {
+    mapLeft: (f) => left(f(x)),
+    mapRight: () => left(x),
+    actual: () => x
+  };
+}
+function right(x) {
+  return {
+    mapLeft: () => right(x),
+    mapRight: (f) => right(f(x)),
+    actual: () => x
+  };
+}
+function either(a, b) {
+  if (a)
+    return left(a);
+  return right(b);
+}
+function some(x) {
+  return {
+    map: (f) => maybe(f(x)),
+    orElse: () => x
+  };
+}
+function none() {
+  return { map: () => none(), orElse: (f) => f() };
+}
+function maybe(x) {
+  if (x) {
+    return some(x);
+  }
+  return none(x);
+}
+
+// src/buildDom.js
+var SVG_URL = "http://www.w3.org/2000/svg";
+var SVG_TAGS = [
+  "svg",
+  "g",
+  "circle",
+  "ellipse",
+  "line",
+  "path",
+  "polygon",
+  "polyline",
+  "rect"
+];
+function buildDom(nodeType) {
+  const domNode = {};
+  let type = nodeType;
+  const attrs = {};
+  const events = [];
+  let children = [];
+  const lazyActions = [];
+  let innerHtml = "";
+  let innerText = "";
+  let ref = null;
+  domNode.setType = (newType) => {
+    type = newType;
+    return domNode;
+  };
+  domNode.appendChild = (...nodes) => {
+    nodes.forEach((node) => children.push(node));
+    return domNode;
+  };
+  domNode.insertChild = (index, ...nodes) => {
+    if (index < 0) {
+      throw new Error("Index cannot be negative");
+    }
+    if (index >= 0 && index < children.length) {
+      children.splice(index, 0, ...nodes);
+      return domNode;
+    }
+    let i = children.length;
+    while (i < index - 1) {
+      children.push(null);
+      i++;
+    }
+    domNode.appendChild(...nodes);
+    return domNode;
+  };
+  domNode.appendChildFirst = (...nodes) => {
+    children = nodes.concat(children);
+    return domNode;
+  };
+  domNode.inner = (content) => {
+    innerHtml = content;
+    return domNode;
+  };
+  domNode.innerText = (content) => {
+    innerText = content;
+    return domNode;
+  };
+  domNode.attr = (attribute, value) => {
+    attrs[attribute] = value;
+    return domNode;
+  };
+  domNode.style = (value) => {
+    return domNode.attr("style", value);
+  };
+  domNode.event = (eventType, lambda) => {
+    events.push({ eventType, lambda });
+    return domNode;
+  };
+  domNode.lazy = (lazyAction) => {
+    lazyActions.push(lazyAction);
+    return domNode;
+  };
+  domNode.build = () => {
+    if (typeof window === "undefined")
+      return domNode.toString();
+    const dom = SVG_TAGS.includes(type) ? document.createElementNS(SVG_URL, type) : document.createElement(type);
+    Object.entries(attrs).forEach(([attr, value]) => dom.setAttribute(attr, value));
+    events.forEach((event) => dom.addEventListener(event.eventType, event.lambda));
+    innerHtml ? dom.innerHTML = innerHtml : dom.innerText = innerText;
+    if (children.length > 0) {
+      children.forEach((child) => {
+        if (child == null || child.isEmpty())
+          return;
+        dom.appendChild(child.build());
+      });
+    }
+    lazyActions.forEach((lazyAction) => lazyAction(dom));
+    ref = dom;
+    return dom;
+  };
+  domNode.toString = (options = {}) => {
+    const { isFormatted = false, n = 0 } = options;
+    const domArray = [];
+    domArray.push(...startTagToString({ nodeType: type, attrs, isFormatted }));
+    domArray.push(...childrenToString({
+      n,
+      children,
+      isFormatted,
+      innerHtml: innerHtml ? innerHtml : innerText,
+      nodeType: type
+    }));
+    domArray.push(...endTagToString({ nodeType: type, isFormatted, n }));
+    const result = domArray.join("");
+    return result;
+  };
+  domNode.isEmpty = () => !type && children.length === 0 && Object.values(attrs).length === 0 && events.length === 0 && innerHtml === "" && innerText === "";
+  domNode.getChildren = () => children;
+  domNode.getInner = () => innerHtml;
+  domNode.getAttrs = () => attrs;
+  domNode.getEvents = () => events;
+  domNode.getLazyActions = () => lazyActions;
+  domNode.getType = () => type;
+  domNode.getRef = () => (f) => f(maybe(ref));
+  domNode.log = () => {
+    return `
+            type: ${type},
+            children: ${children.map((c) => c.getType()).join()}
+            attrs: ${Object.values(attrs).join()}
+            hasEvents: ${events.length > 0}
+            innerHtml: ${innerHtml}
+            innerText: ${innerText}
+        `;
+  };
+  return domNode;
+}
+function childrenToString({
+  n,
+  children,
+  innerHtml,
+  isFormatted,
+  nodeType
+}) {
+  const result = [];
+  const verbatim = isFormatted && VERBATIM_TAGS.has(nodeType);
+  const indentation = Array(n + 1).fill("  ").join("");
+  if (children.length > 0) {
+    result.push(...children.filter((child) => child && !child.isEmpty()).map((child) => {
+      return `${isFormatted && !verbatim ? indentation : ""}${child.toString({ isFormatted, n: n + 1 })}${isFormatted && !verbatim ? `
+` : ""}`;
+    }));
+  } else {
+    result.push(innerHtml);
+    if (isFormatted && !verbatim)
+      result.push(`
+`);
+  }
+  return result;
+}
+var VERBATIM_TAGS = new Set(["code", "script", "style", "pre", "textarea"]);
+function startTagToString({ nodeType, attrs, isFormatted }) {
+  const result = [];
+  if (!nodeType)
+    return "";
+  result.push(`<${nodeType}`);
+  result.push(...Object.entries(attrs).map(([attr, value]) => ` ${attr}="${value}" `));
+  result.push(`>`);
+  if (isFormatted && !VERBATIM_TAGS.has(nodeType))
+    result.push(`
+`);
+  return result;
+}
+function endTagToString({ nodeType, isFormatted, n }) {
+  if (!nodeType)
+    return "";
+  const indentation = Array(n).fill("  ").join("");
+  const result = [];
+  if (isFormatted && !VERBATIM_TAGS.has(nodeType))
+    result.push(indentation);
+  result.push(`</${nodeType}>`);
+  return result;
+}
+
+// src/Utils.js
+var {readFileSync} = (() => ({}));
+function pair(a, b) {
+  return { left: a, right: b };
+}
+function stream(stringOrArray, index = 0) {
+  const array = stringOrArray;
+  const size = array.length;
+  const ans = {};
+  ans.head = () => array[index];
+  ans.tail = () => stream(array, index + 1);
+  ans.take = (n) => stream(array, index + n);
+  ans.isEmpty = () => index >= size;
+  ans.toString = () => {
+    const acc = [];
+    for (let i = index;i < size; i++) {
+      const s = array[i];
+      acc.push(typeof s === "string" ? s : JSON.stringify(s));
+    }
+    return acc.join("");
+  };
+  ans.filter = (predicate) => {
+    const acc = [];
+    for (let i = index;i < size; i++) {
+      if (predicate(array[i])) {
+        acc.push(array[i]);
+      }
+    }
+    return stream(acc);
+  };
+  ans.map = (lambda) => {
+    const acc = [];
+    for (let i = index;i < size; i++) {
+      acc.push(lambda(array[i]));
+    }
+    return acc;
+  };
+  ans.array = () => array.slice(index);
+  ans.log = () => {
+    for (let i = index;i < size; i++) {
+      console.log(array[i]);
+    }
+  };
+  return ans;
+}
+function eatNSymbol(n, symbolPredicate) {
+  return function(stream) {
+    if (n === 0)
+      return stream;
+    if (symbolPredicate(stream)) {
+      return eatNSymbol(n - 1, symbolPredicate)(stream.tail());
+    }
+    throw new Error(`Caught error while eating ${n} symbols`);
+  };
+}
+function eatSpaces(tokenStream) {
+  return eatSymbolsWhile(tokenStream, (s) => s.type === " ");
+}
+function eatSpacesTabsAndNewLines(tokenStream) {
+  return eatSymbolsWhile(tokenStream, (s) => s.type === " " || s.type === "\t" || s.type === `
+`);
+}
+function eatSymbolsWhile(tokenStream, predicate) {
+  let s = tokenStream;
+  while (!s.isEmpty()) {
+    if (!predicate(s.head()))
+      break;
+    s = s.tail();
+  }
+  return s;
+}
+function or(...rules) {
+  let accError = null;
+  for (let i = 0;i < rules.length; i++) {
+    try {
+      return rules[i]();
+    } catch (error) {
+      accError = error;
+    }
+  }
+  throw accError;
+}
+function returnOne(listOfPredicates, lazyDefaultValue = createDefaultEl) {
+  return (input) => {
+    for (let i = 0;i < listOfPredicates.length; i++) {
+      if (listOfPredicates[i].predicate(input))
+        return listOfPredicates[i].value(input);
+    }
+    return lazyDefaultValue(input);
+  };
+}
+function evalScriptTagOld(scriptTag) {
+  const globalEval = eval;
+  const srcUrl = scriptTag?.attributes["src"]?.textContent;
+  if (srcUrl) {
+    return fetch(srcUrl).then((code) => code.text()).then((code) => {
+      globalEval(code);
+    });
+  } else {
+    return new Promise((re) => {
+      globalEval(scriptTag.textContent);
+      re(true);
+    });
+  }
+}
+function evalScriptTag(scriptTag) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    const type = scriptTag?.attributes["type"]?.textContent;
+    if (type)
+      s.type = type;
+    const srcUrl = scriptTag?.attributes["src"]?.textContent;
+    if (srcUrl) {
+      s.onload = resolve;
+      s.onerror = reject;
+      s.src = srcUrl;
+    } else {
+      s.textContent = scriptTag.textContent;
+    }
+    scriptTag.replaceWith(s);
+    if (!srcUrl)
+      resolve();
+  });
+}
+async function runLazyAsyncInOrder(asyncLambdas) {
+  const results = [];
+  for (const asyncLambda of asyncLambdas) {
+    try {
+      const result = await asyncLambda();
+      results.push({ status: "fulfilled", value: result });
+    } catch (error) {
+      console.error("Error in lazy async lambda:", error);
+      results.push({ status: "rejected", reason: error });
+    }
+  }
+  return results;
+}
+function createDefaultEl() {
+  const defaultDiv = buildDom("div");
+  defaultDiv.inner("This could be a bug!!");
+  return defaultDiv;
+}
+function measureTime(lambda) {
+  const t = performance.now();
+  lambda();
+  return 0.001 * (performance.now() - t);
+}
+
+class MultiMap {
+  constructor() {
+    this.map = {};
+  }
+  put(key, value) {
+    if (!this.map[key])
+      this.map[key] = [];
+    this.map[key].push(value);
+  }
+  get(key) {
+    const value = this.map[key];
+    return value;
+  }
+}
+function isAlpha(str) {
+  const charCode = str.charCodeAt(0);
+  return charCode >= 65 && charCode <= 90 || charCode >= 97 && charCode <= 122;
+}
+function isNumeric(str) {
+  const charCode = str.charCodeAt(0);
+  return charCode >= 48 && charCode <= 57;
+}
+function isAlphaNumeric(str) {
+  return isAlpha(str) || isNumeric(str);
+}
+function innerHTMLToInnerText(innerHTML) {
+  let innerText = innerHTML.replace(/<[^>]*>/g, "");
+  const entities = {
+    "&lt;": "<",
+    "&gt;": ">",
+    "&amp;": "&",
+    "&quot;": '"',
+    "&apos;": "'"
+  };
+  for (const entity in entities) {
+    innerText = innerText.replace(new RegExp(entity, "g"), entities[entity]);
+  }
+  return innerText.replaceAll(`
+`, "");
+}
+function fetchResource(resourceName) {
+  return fetch(resourceName).then((data) => {
+    if (!data.ok)
+      throw new Error(`Resource ${resourceName}, not found`);
+    return data;
+  });
+}
+function readResource(resourceName) {
+  return success(resourceName).map((url) => {
+    return readFileSync(url, { encoding: "utf8" });
+  });
+}
+function tryFetch(...urls) {
+  if (urls.length === 0)
+    return Promise.reject("Fetching null resource");
+  const [url, ...rest] = urls;
+  return fetchResource(url).catch(() => tryFetch(...rest));
+}
+function tryRead(...urls) {
+  if (urls.length === 0)
+    return fail("Reading null resource");
+  const [url, ...rest] = urls;
+  return readResource(url).failBind(() => tryRead(...rest));
+}
+function sanitizeText(text) {
+  return text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// src/Lexer.js
+var ERROR = new Error("Lex error");
+var MACRO_IMPORT_SYMBOL = "::";
+var CODE_SYMBOL = "```";
+var ORDER_LIST_SYMBOL = "order_list";
+var LINE_SEPARATOR_SYMBOL = "---";
+var TEXT_SYMBOL = "text";
+var tokenBuilder = () => {
+  let _type, _text, _repeat = 1;
+  const builder = {
+    type: (t) => {
+      _type = t;
+      return builder;
+    },
+    text: (t) => {
+      _text = t;
+      return builder;
+    },
+    repeat: (r) => {
+      _repeat = r;
+      return builder;
+    },
+    build: () => ({ type: _type, text: _text, repeat: _repeat })
+  };
+  return builder;
+};
+function tokenSymbol(symbol) {
+  const sym = [...symbol];
+  return {
+    symbol,
+    lookahead: () => sym[0],
+    parse: (stream) => {
+      let s = stream;
+      let i = 0;
+      while (i < sym.length) {
+        if (s.head() === sym[i]) {
+          i++;
+          s = s.tail();
+          continue;
+        }
+        throw ERROR;
+      }
+      return pair(tokenBuilder().type(symbol).text(symbol).build(), s);
+    }
+  };
+}
+function tokenRepeat(symbol, repeat) {
+  return {
+    symbol,
+    lookahead: () => symbol,
+    parse: (stream) => {
+      let n = repeat;
+      let auxStream = stream;
+      let textArray = [];
+      while (auxStream.head() === symbol && n > 0) {
+        n--;
+        textArray.push(auxStream.head());
+        auxStream = auxStream.tail();
+      }
+      const finalN = repeat - n;
+      if (finalN > 0) {
+        return pair(tokenBuilder().type(symbol).repeat(finalN).text(textArray.join("")).build(), auxStream);
+      }
+      throw ERROR;
+    }
+  };
+}
+function tokenOrderedList() {
+  const orderedListParser = (stream) => {
+    const char = stream.head();
+    if (Number.isNaN(Number.parseInt(char))) {
+      throw ERROR;
+    }
+    const nextStream2 = stream.tail();
+    return or(() => {
+      const { left: token, right: nextNextStream } = orderedListParser(nextStream2);
+      return pair(tokenBuilder().type(ORDER_LIST_SYMBOL).text(char + token.text).build(), nextNextStream);
+    }, () => {
+      const char2 = nextStream2.head();
+      if (char2 !== ".") {
+        throw ERROR;
+      }
+      return pair(tokenBuilder().type(ORDER_LIST_SYMBOL).text(char + char2).build(), nextStream2.tail());
+    });
+  };
+  return {
+    symbol: ORDER_LIST_SYMBOL,
+    lookahead: () => [...Array(10)].map((_, i) => "" + i),
+    parse: orderedListParser
+  };
+}
+function orToken(...tokenParsers) {
+  const orMap = new MultiMap;
+  let defaultParsers = [];
+  tokenParsers.forEach((parser) => {
+    const lookAhead = parser.lookahead();
+    const parse = parser.parse;
+    if (!lookAhead) {
+      defaultParsers.push(parse);
+      return;
+    }
+    if (Array.isArray(lookAhead)) {
+      lookAhead.forEach((lookahead) => {
+        orMap.put(lookahead, parse);
+      });
+      return;
+    }
+    orMap.put(lookAhead, parse);
+  });
+  return (stream) => {
+    const char = stream.head();
+    const parsers = orMap.get(char) || [];
+    return or(...parsers.map((parser) => () => parser(stream)), ...defaultParsers.map((parser) => () => parser(stream)));
+  };
+}
+var TOKENS_PARSERS = [
+  tokenRepeat("#", 6),
+  tokenRepeat("$", 2),
+  tokenSymbol("<!--"),
+  tokenSymbol("-->"),
+  tokenSymbol("*"),
+  tokenSymbol("_"),
+  tokenSymbol(MACRO_IMPORT_SYMBOL),
+  tokenSymbol("["),
+  tokenSymbol("]"),
+  tokenSymbol("("),
+  tokenSymbol(")"),
+  tokenSymbol(LINE_SEPARATOR_SYMBOL),
+  tokenSymbol("-"),
+  tokenSymbol(CODE_SYMBOL),
+  tokenSymbol("`"),
+  tokenSymbol("^"),
+  tokenSymbol(":"),
+  tokenSymbol("!"),
+  tokenSymbol(`
+`),
+  tokenSymbol("\t"),
+  tokenSymbol(" "),
+  tokenSymbol("</"),
+  tokenSymbol("/>"),
+  tokenSymbol("/"),
+  tokenSymbol("<"),
+  tokenSymbol(">"),
+  tokenSymbol('"'),
+  tokenSymbol("'"),
+  tokenSymbol("="),
+  tokenSymbol("+"),
+  tokenSymbol("@"),
+  tokenSymbol("{"),
+  tokenSymbol("}"),
+  tokenSymbol("http"),
+  tokenOrderedList()
+];
+function tokenText() {
+  const tokenParserLookAHeads = TOKENS_PARSERS.map(({ lookahead }) => lookahead()).map((lookAHeads) => Array.isArray(lookAHeads) ? lookAHeads : [lookAHeads]).flatMap((x) => x);
+  return {
+    symbol: TEXT_SYMBOL,
+    lookahead: () => {},
+    parse: (stream) => {
+      let s = stream;
+      const token = [];
+      let isFirstChar = true;
+      while (!s.isEmpty()) {
+        const char = s.head();
+        if (!isFirstChar && tokenParserLookAHeads.includes(char))
+          break;
+        token.push(char);
+        s = s.tail();
+        isFirstChar = false;
+      }
+      return pair(tokenBuilder().type(TEXT_SYMBOL).text(token.join("")).build(), s);
+    }
+  };
+}
+var TOKEN_PARSER_FINAL = orToken(...TOKENS_PARSERS, tokenText());
+function tokenizer(charStream) {
+  const tokenArray = [];
+  let s = charStream;
+  while (!s.isEmpty()) {
+    const { left: token, right: next } = TOKEN_PARSER_FINAL(s);
+    tokenArray.push(token);
+    s = next;
+  }
+  return stream(tokenArray);
+}
+var ALL_SYMBOLS = [...TOKENS_PARSERS.map(({ symbol }) => symbol), TEXT_SYMBOL];
+
+// src/Parser.js
+var ERROR2 = new Error("Parse error");
+var TYPES = {
+  document: "document",
+  paragraph: "paragraph",
+  statement: "statement",
+  title: "title",
+  expression: "expression",
+  expressionTypes: "expressionTypes",
+  formula: "formula",
+  anyBut: "anyBut",
+  code: "code",
+  lineCode: "lineCode",
+  blockCode: "blockCode",
+  link: "link",
+  anonlink: "anonlink",
+  linkExpression: "linkExpression",
+  linkTypes: "linkTypes",
+  linkRef: "linkRef",
+  linkRefDef: "linkRefDef",
+  footnote: "footnote",
+  footnoteDef: "footnoteDef",
+  italic: "italic",
+  italicExpression: "italicExpression",
+  italicType: "italicType",
+  bold: "bold",
+  boldExpression: "boldExpression",
+  boldType: "boldType",
+  media: "media",
+  mediaRefDef: "mediaRefDef",
+  macroDef: "macroDef",
+  macroApp: "macroApp",
+  macroArgs: "macroArgs",
+  macroFunctionName: "macroFunctionName",
+  macroAppItem: "macroAppItem",
+  macroAppItemAux: "macroAppItemAux",
+  text: "text",
+  list: "list",
+  ulist: "ulist",
+  olist: "olist",
+  listItem: "listItem",
+  break: "break",
+  singleBut: "singleBut",
+  html: "html",
+  startTag: "startTag",
+  emptyTag: "emptyTag",
+  commentTag: "commentTag",
+  innerHtml: "innerHtml",
+  innerHtmlTypes: "innerHtmlTypes",
+  endTag: "endTag",
+  tagAttrName: "tagAttrName",
+  attr: "attr",
+  attrs: "attrs"
+};
+function parse(string) {
+  const input = string && !string.endsWith(`
+`) ? `${string}
+` : string;
+  const charStream = stream(input);
+  const tokenStream = tokenizer(charStream);
+  const document2 = parseDocument(tokenStream);
+  return document2.left;
+}
+var parseDocument = memo((stream) => {
+  return or(() => {
+    const { left: paragraph, right: nextStream1 } = parseParagraph(stream);
+    const { left: document2, right: nextStream2 } = parseDocument(nextStream1);
+    return pair({
+      type: TYPES.document,
+      paragraphs: [paragraph, ...document2.paragraphs]
+    }, nextStream2);
+  }, () => pair({
+    type: TYPES.document,
+    paragraphs: []
+  }, stream));
+});
+var parseParagraph = memo((stream) => {
+  return or(() => {
+    const { left: List, right: nextStream2 } = parseList(0)(stream);
+    return pair({ type: TYPES.paragraph, List }, nextStream2);
+  }, () => {
+    const { left: Statement, right: nextStream2 } = parseStatement(stream);
+    if (nextStream2.head().type === `
+`) {
+      return pair({ type: TYPES.paragraph, Statement }, nextStream2.tail());
+    }
+    throw ERROR2;
+  });
+});
+var parseStatement = memo((stream) => {
+  return or(() => {
+    const { left: Title, right: nextStream2 } = parseTitle(stream);
+    return pair({ type: TYPES.statement, Title }, nextStream2);
+  }, () => {
+    const { left: FootnoteDef, right: nextStream2 } = parseFootnoteDef(stream);
+    return pair({ type: TYPES.statement, FootnoteDef }, nextStream2);
+  }, () => {
+    const { left: LinkRefDef, right: nextStream2 } = parseLinkRefDef(stream);
+    return pair({ type: TYPES.statement, LinkRefDef }, nextStream2);
+  }, () => {
+    const { left: Break, right: nextStream2 } = parseBreak(stream);
+    return pair({ type: TYPES.statement, Break }, nextStream2);
+  }, () => {
+    const { left: Expression, right: nextStream2 } = parseExpression(stream);
+    return pair({ type: TYPES.statement, Expression }, nextStream2);
+  });
+});
+var parseTitle = memo((stream) => {
+  if (stream.head().type === "#") {
+    const level = stream.head().repeat;
+    const filterNextSpace = filterSpace(stream.tail());
+    const { left: Expression, right: nextStream2 } = parseExpression(filterNextSpace);
+    return pair({ type: TYPES.title, Expression, level }, nextStream2);
+  }
+  throw ERROR2;
+});
+var parseExpression = memo((stream) => {
+  return or(() => {
+    const { left: ExpressionTypes, right: nextStream2 } = parseExpressionTypes(stream);
+    const { left: Expression, right: nextNextStream } = parseExpression(nextStream2);
+    return pair({
+      type: TYPES.expression,
+      expressions: simplifyText([ExpressionTypes, ...Expression.expressions])
+    }, nextNextStream);
+  }, () => pair({
+    type: TYPES.expression,
+    expressions: []
+  }, stream));
+});
+var parseExpressionTypes = memo((stream) => {
+  return or(() => {
+    const { left: Formula, right: nextStream2 } = parseFormula(stream);
+    return pair({ type: TYPES.expressionTypes, Formula }, nextStream2);
+  }, () => {
+    const { left: Code, right: nextStream2 } = parseCode(stream);
+    return pair({ type: TYPES.expressionTypes, Code }, nextStream2);
+  }, () => {
+    const { left: Footnote, right: nextStream2 } = parseFootnote(stream);
+    return pair({ type: TYPES.expressionTypes, Footnote }, nextStream2);
+  }, () => {
+    const { left: Link, right: nextStream2 } = parseLink(stream);
+    return pair({ type: TYPES.expressionTypes, Link }, nextStream2);
+  }, () => {
+    const { left: Media, right: nextStream2 } = parseMedia(stream);
+    return pair({ type: TYPES.expressionTypes, Media }, nextStream2);
+  }, () => {
+    const { left: Italic, right: nextStream2 } = parseItalic(stream);
+    return pair({ type: TYPES.expressionTypes, Italic }, nextStream2);
+  }, () => {
+    const { left: Bold, right: nextStream2 } = parseBold(stream);
+    return pair({ type: TYPES.expressionTypes, Bold }, nextStream2);
+  }, () => {
+    const { left: MacroDef, right: nextStream2 } = parseMacroDef(stream);
+    return pair({ type: TYPES.expressionTypes, MacroDef }, nextStream2);
+  }, () => {
+    const { left: MacroApp, right: nextStream2 } = parseMacroApp(stream);
+    return pair({ type: TYPES.expressionTypes, MacroApp }, nextStream2);
+  }, () => {
+    const { left: Html, right: nextStream2 } = parseHtml(stream);
+    return pair({ type: TYPES.expressionTypes, Html }, nextStream2);
+  }, () => {
+    const { left: Text, right: nextStream2 } = parseText(stream);
+    return pair({ type: TYPES.expressionTypes, Text }, nextStream2);
+  });
+});
+var parseFormula = memo((stream) => {
+  const token = stream.head();
+  const repeat = token.repeat;
+  if (token.type === "$") {
+    const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => token.type === "$")(stream.tail());
+    const nextToken = nextStream2.head();
+    if (nextToken.type === "$" && nextToken?.repeat === repeat) {
+      return pair({
+        type: TYPES.formula,
+        equation: AnyBut.text,
+        isInline: nextToken?.repeat === 1
+      }, nextStream2.tail());
+    }
+  }
+  throw ERROR2;
+});
+function parseAnyBut(tokenPredicate) {
+  return memo((stream) => {
+    let nextStream2 = stream;
+    const textArray = [];
+    while (!nextStream2.isEmpty() && !tokenPredicate(nextStream2.head())) {
+      textArray.push(nextStream2.head().text);
+      nextStream2 = nextStream2.tail();
+    }
+    return pair({ type: TYPES.anyBut, text: textArray.join("") }, nextStream2);
+  });
+}
+var parseCode = memo((stream) => {
+  return or(() => {
+    const { left: LineCode, right: nextStream2 } = parseLineCode(stream);
+    return pair({ type: TYPES.code, LineCode }, nextStream2);
+  }, () => {
+    const { left: BlockCode, right: nextStream2 } = parseBlockCode(stream);
+    return pair({ type: TYPES.code, BlockCode }, nextStream2);
+  });
+});
+var parseLineCode = memo((stream) => {
+  const lineCodeTokenPredicate = (t) => t.type === "`";
+  const token = stream.head();
+  if (lineCodeTokenPredicate(token)) {
+    const { left: AnyBut, right: nextStream2 } = parseAnyBut((t) => lineCodeTokenPredicate(t))(stream.tail());
+    if (lineCodeTokenPredicate(nextStream2.head())) {
+      return pair({ type: TYPES.lineCode, code: AnyBut.text }, nextStream2.tail());
+    }
+  }
+  throw ERROR2;
+});
+var parseBlockCode = memo((stream) => {
+  const blockCodeTokenPredicate = (t) => t.type === CODE_SYMBOL;
+  const token = stream.head();
+  if (blockCodeTokenPredicate(token)) {
+    const { left: languageAnyBut, right: nextStream2 } = parseAnyBut((t) => t.type === `
+`)(stream.tail());
+    const { left: AnyBut, right: nextNextStream } = parseAnyBut(blockCodeTokenPredicate)(nextStream2.tail());
+    if (blockCodeTokenPredicate(nextNextStream.head())) {
+      return pair({
+        type: TYPES.blockCode,
+        code: AnyBut.text,
+        language: languageAnyBut.text.trim()
+      }, nextNextStream.tail());
+    }
+  }
+  throw ERROR2;
+});
+var parseLink = memo((stream) => {
+  return or(() => {
+    const { left: AnonLink, right: nextStream2 } = parseAnonLink(stream);
+    return pair({ type: TYPES.link, AnonLink }, nextStream2);
+  }, () => {
+    const { left: LinkRef, right: nextStream2 } = parseLinkRef(stream);
+    return pair({ type: TYPES.link, LinkRef }, nextStream2);
+  });
+});
+function createStringParser(string) {
+  let tokenStream = tokenizer(stream(string));
+  return memo((stream) => {
+    let s = stream;
+    while (!tokenStream.isEmpty()) {
+      if (s.head().text !== tokenStream.head().text)
+        throw ERROR2;
+      s = s.tail();
+      tokenStream = tokenStream.tail();
+    }
+    return pair(string, s);
+  });
+}
+var parseAnonLink = memo((stream) => {
+  return or(() => {
+    const cleanStream = eatSpaces(stream);
+    const { left: httpStr, right: nextStream2 } = or(() => createStringParser("https://")(cleanStream), () => createStringParser("http://")(cleanStream));
+    const { left: AnyBut, right: nextStream22 } = parseAnyBut((s) => s.type === " " || s.type === `
+` || s.type === "\t")(nextStream2);
+    const url = httpStr + AnyBut.text;
+    return pair({
+      type: TYPES.anonlink,
+      LinkExpression: {
+        type: TYPES.linkExpression,
+        expressions: [{ type: TYPES.linkTypes, SingleBut: { type: TYPES.singleBut, text: url } }]
+      },
+      link: url
+    }, nextStream22);
+  }, () => {
+    return success(stream).filter((nextStream2) => {
+      const token = nextStream2.head();
+      return token.type === "[";
+    }).map((nextStream2) => {
+      return parseLinkExpression(nextStream2.tail());
+    }).filter(({ right: nextStream2 }) => {
+      const token = nextStream2.head();
+      return token.type === "]";
+    }).filter(({ right: nextStream2 }) => {
+      const token = nextStream2.tail().head();
+      return token.type === "(";
+    }).map(({ left: LinkExpression, right: nextStream2 }) => {
+      const { left: AnyBut, right: nextStream22 } = parseAnyBut((token) => token.type === ")")(nextStream2.take(2));
+      return { LinkExpression, AnyBut, nextStream: nextStream22 };
+    }).filter(({ nextStream: nextStream2 }) => {
+      const token = nextStream2.head();
+      return token.type === ")";
+    }).map(({ LinkExpression, AnyBut, nextStream: nextStream2 }) => {
+      return pair({
+        type: TYPES.anonlink,
+        LinkExpression,
+        link: AnyBut.text
+      }, nextStream2.tail());
+    }).orCatch(() => {
+      throw ERROR2;
+    });
+  });
+});
+var parseLinkExpression = memo((stream) => {
+  return or(() => {
+    const { left: LinkTypes, right: nextStream2 } = parseLinkTypes(stream);
+    const { left: LinkExpression, right: nextNextStream } = parseLinkExpression(nextStream2);
+    return pair({
+      type: TYPES.linkExpression,
+      expressions: simplifySingleBut([LinkTypes, ...LinkExpression.expressions])
+    }, nextNextStream);
+  }, () => pair({ type: TYPES.linkExpression, expressions: [] }, stream));
+});
+var parseLinkTypes = memo((stream) => {
+  return or(() => {
+    const { left: Formula, right: nextStream2 } = parseFormula(stream);
+    return pair({ type: TYPES.linkTypes, Formula }, nextStream2);
+  }, () => {
+    const { left: Html, right: nextStream2 } = parseHtml(stream);
+    return pair({ type: TYPES.linkTypes, Html }, nextStream2);
+  }, () => {
+    const { left: Code, right: nextStream2 } = parseCode(stream);
+    return pair({ type: TYPES.linkTypes, Code }, nextStream2);
+  }, () => {
+    const { left: Italic, right: nextStream2 } = parseItalic(stream);
+    return pair({ type: TYPES.linkTypes, Italic }, nextStream2);
+  }, () => {
+    const { left: Bold, right: nextStream2 } = parseBold(stream);
+    return pair({ type: TYPES.linkTypes, Bold }, nextStream2);
+  }, () => {
+    const { left: MacroApp, right: nextStream2 } = parseMacroApp(stream);
+    return pair({ type: TYPES.linkTypes, MacroApp }, nextStream2);
+  }, () => {
+    const { left: Link, right: nextStream2 } = parseLink(stream);
+    return pair({ type: TYPES.linkTypes, Link }, nextStream2);
+  }, () => {
+    const { left: Media, right: nextStream2 } = parseMedia(stream);
+    return pair({ type: TYPES.linkTypes, Media }, nextStream2);
+  }, () => {
+    const { left: SingleBut, right: nextStream2 } = parseSingleBut((token) => [`
+`, "]"].includes(token.type))(stream);
+    return pair({ type: TYPES.linkTypes, SingleBut }, nextStream2);
+  });
+});
+var parseLinkRef = memo((stream) => {
+  return success(stream).filter((nextStream2) => {
+    const token = nextStream2.head();
+    return token.type === "[";
+  }).map((nextStream2) => {
+    return parseLinkExpression(nextStream2.tail());
+  }).filter(({ right: nextStream2 }) => {
+    const token = nextStream2.head();
+    return token.type === "]";
+  }).filter(({ right: nextStream2 }) => {
+    const token = nextStream2.tail().head();
+    return token.type === "[";
+  }).map(({ left: LinkExpression, right: nextStream2 }) => {
+    const { left: AnyBut, right: nextStream22 } = parseAnyBut((token) => token.type === "]")(nextStream2.tail().tail());
+    return { LinkExpression, AnyBut, nextStream: nextStream22 };
+  }).filter(({ nextStream: nextStream2 }) => {
+    const token = nextStream2.head();
+    return token.type === "]";
+  }).map(({ LinkExpression, AnyBut, nextStream: nextStream2 }) => {
+    return pair({
+      type: TYPES.linkRef,
+      LinkExpression,
+      id: AnyBut.text
+    }, nextStream2.tail());
+  }).orCatch(() => {
+    throw ERROR2;
+  });
+});
+var parseLinkRefDef = memo((stream) => {
+  return success(stream).filter((nextStream2) => {
+    const token = nextStream2.head();
+    return token.type === "[";
+  }).map((nextStream2) => {
+    return parseAnyBut((token) => token.type === "]")(nextStream2.tail());
+  }).filter(({ right: nextStream2 }) => {
+    const token = nextStream2.tail().head();
+    return token.type === ":";
+  }).map(({ left: AnyButRef, right: nextStream2 }) => {
+    const nextStream22 = filterSpace(nextStream2.tail().tail());
+    const { left: AnyButDef, right: nextStream3 } = parseAnyBut((token) => token.type === `
+`)(nextStream22);
+    return pair({
+      type: TYPES.linkRefDef,
+      id: AnyButRef.text,
+      url: AnyButDef.text
+    }, nextStream3);
+  }).orCatch(() => {
+    throw ERROR2;
+  });
+});
+var parseFootnote = memo((stream) => {
+  if (stream.head().type === "[") {
+    const nextStream2 = stream.tail();
+    if (nextStream2.head().type === "^") {
+      const { left: AnyBut, right: nextStream1 } = parseAnyBut((token) => token.type === "]")(nextStream2.tail());
+      return pair({ type: TYPES.footnote, id: AnyBut.text }, nextStream1.tail());
+    }
+  }
+  throw ERROR2;
+});
+var parseFootnoteDef = memo((stream) => {
+  return success(stream).filter((nextStream2) => {
+    const token = nextStream2.head();
+    return token.type === "[";
+  }).filter((nextStream2) => {
+    const token = nextStream2.tail().head();
+    return token.type === "^";
+  }).map((nextStream2) => {
+    return parseAnyBut((token) => token.type === "]")(nextStream2.tail().tail());
+  }).filter(({ right: nextStream2 }) => {
+    const token = nextStream2.tail().head();
+    return token.type === ":";
+  }).map(({ left: AnyBut, right: nextStream2 }) => {
+    const nextStream22 = filterSpace(nextStream2.tail());
+    const { left: Expression, right: nextStream3 } = parseExpression(nextStream22);
+    return pair({
+      type: TYPES.footnoteDef,
+      id: AnyBut.text,
+      Expression
+    }, nextStream3);
+  }).orCatch(() => {
+    throw ERROR2;
+  });
+});
+var parseItalic = memo((stream) => {
+  return success(stream).filter((nextStream2) => {
+    const token = nextStream2.head();
+    return token.type === "_";
+  }).map((nextStream2) => {
+    return parseItalicExpression(nextStream2.tail());
+  }).filter(({ right: nextStream2 }) => {
+    const token = nextStream2.head();
+    return token.type === "_";
+  }).map(({ left: ItalicExpression, right: nextStream2 }) => {
+    return pair({ type: TYPES.italic, ItalicExpression }, nextStream2.tail());
+  }).orCatch(() => {
+    throw ERROR2;
+  });
+});
+var parseItalicExpression = memo((stream) => {
+  return or(() => {
+    const { left: ItalicType, right: nextStream2 } = parseItalicType(stream);
+    const { left: ItalicExpression, right: nextNextStream } = parseItalicExpression(nextStream2);
+    return pair({
+      type: TYPES.italicExpression,
+      expressions: simplifySingleBut([ItalicType, ...ItalicExpression.expressions])
+    }, nextNextStream);
+  }, () => pair({ type: TYPES.italicExpression, expressions: [] }, stream));
+});
+var parseItalicType = memo((stream) => {
+  return or(() => {
+    const { left: Bold, right: nextStream2 } = parseBold(stream);
+    return pair({ type: TYPES.italicType, Bold }, nextStream2);
+  }, () => {
+    const { left: Link, right: nextStream2 } = parseLink(stream);
+    return pair({ type: TYPES.italicType, Link }, nextStream2);
+  }, () => {
+    const { left: MacroApp, right: nextStream2 } = parseMacroApp(stream);
+    return pair({ type: TYPES.italicType, MacroApp }, nextStream2);
+  }, () => {
+    const { left: SingleBut, right: nextStream2 } = parseSingleBut((token) => [`
+`, "_"].includes(token.type))(stream);
+    return pair({ type: TYPES.italicType, SingleBut }, nextStream2);
+  });
+});
+var parseBold = memo((stream) => {
+  return success(stream).filter((nextStream2) => {
+    const token = nextStream2.head();
+    return token.type === "*";
+  }).map((nextStream2) => {
+    return parseBoldExpression(nextStream2.tail());
+  }).filter(({ right: nextStream2 }) => {
+    const token = nextStream2.head();
+    return token.type === "*";
+  }).map(({ left: BoldExpression, right: nextStream2 }) => {
+    return pair({ type: TYPES.bold, BoldExpression }, nextStream2.tail());
+  }).orCatch(() => {
+    throw ERROR2;
+  });
+});
+var parseBoldExpression = memo((stream) => {
+  return or(() => {
+    const { left: BoldType, right: nextStream2 } = parseBoldType(stream);
+    const { left: BoldExpression, right: nextNextStream } = parseBoldExpression(nextStream2);
+    return pair({
+      type: TYPES.boldExpression,
+      expressions: simplifySingleBut([BoldType, ...BoldExpression.expressions])
+    }, nextNextStream);
+  }, () => pair({ type: TYPES.boldExpression, expressions: [] }, stream));
+});
+var parseBoldType = memo((stream) => {
+  return or(() => {
+    const { left: Italic, right: nextStream2 } = parseItalic(stream);
+    return pair({ type: TYPES.boldType, Italic }, nextStream2);
+  }, () => {
+    const { left: Link, right: nextStream2 } = parseLink(stream);
+    return pair({ type: TYPES.boldType, Link }, nextStream2);
+  }, () => {
+    const { left: MacroApp, right: nextStream2 } = parseMacroApp(stream);
+    return pair({ type: TYPES.boldType, MacroApp }, nextStream2);
+  }, () => {
+    const { left: SingleBut, right: nextStream2 } = parseSingleBut((token) => [`
+`, "*"].includes(token.type))(stream);
+    return pair({ type: TYPES.boldType, SingleBut }, nextStream2);
+  });
+});
+var parseMedia = memo((stream) => {
+  const token = stream.head();
+  if (token.type === "!") {
+    const { left: Link, right: nextStream2 } = parseLink(stream.tail());
+    return pair({ type: TYPES.media, Link }, nextStream2);
+  }
+});
+var parseMacroFunctionName = memo((stream) => {
+  const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => token.type === "(" || token.type === `
+`)(stream);
+  if (AnyBut.text.length === 0)
+    throw ERROR2;
+  return pair({ type: TYPES.macroFunctionName, name: AnyBut.text }, nextStream2);
+});
+var parseMacroArgs = memo((stream) => {
+  const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => token.type === ")" || token.type === `
+`)(stream);
+  if (nextStream2.head().type === `
+`)
+    throw ERROR2;
+  return pair({ type: TYPES.macroArgs, args: AnyBut.text }, nextStream2);
+});
+var parseMacroApp = memo((stream) => {
+  return success(stream).filter((nextStream2) => {
+    const token = nextStream2.head();
+    return token.type === "@";
+  }).map((nextStream2) => {
+    return parseMacroFunctionName(nextStream2.tail());
+  }).map(({ left: MacroFunctionName, right: nextStream2 }) => {
+    const { left: MacroArgs, right: nextStream22 } = parseMacroArgs(nextStream2.tail());
+    return { MacroFunctionName, MacroArgs, nextStream: nextStream22.tail() };
+  }).map(({ MacroFunctionName, MacroArgs, nextStream: nextStream2 }) => {
+    const filterNextSpace = eatSpaces(nextStream2);
+    if (filterNextSpace.head().type === "{") {
+      const { left: MacroAppItem, right: nextStream2 } = parseMacroAppItem(filterNextSpace.tail());
+      if (nextStream2.head().type === "}") {
+        return pair({
+          type: TYPES.macroApp,
+          macroName: MacroFunctionName.name,
+          args: MacroArgs.args,
+          input: MacroAppItem.text
+        }, nextStream2.tail());
+      }
+    }
+    return pair({
+      type: TYPES.macroApp,
+      macroName: MacroFunctionName.name,
+      args: MacroArgs.args,
+      input: ""
+    }, nextStream2);
+  }).orCatch(() => {
+    throw ERROR2;
+  });
+});
+var parseMacroAppItemAux = memo((stream) => {
+  return or(() => {
+    const { left: AnyButLeft, right: nextStream2 } = parseAnyBut((token) => token.type === "{")(stream);
+    if (AnyButLeft.text.includes("}"))
+      throw ERROR2;
+    if (nextStream2.head().type === "{") {
+      const { left: innerMacroAppItem, right: nextStream1 } = parseMacroAppItem(nextStream2.tail());
+      if (nextStream1.head().type === "}") {
+        return pair({
+          type: TYPES.macroAppItemAux,
+          text: `${AnyButLeft.text}{${innerMacroAppItem.text}}`
+        }, nextStream1.tail());
+      }
+    }
+  }, () => {
+    const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => token.type === "}")(stream);
+    return pair({
+      type: TYPES.macroAppItemAux,
+      text: `${AnyBut.text}`
+    }, nextStream2);
+  });
+});
+var parseMacroAppItem = memo((stream) => {
+  return or(() => {
+    const { left: MacroAppItemAux, right: nextStream2 } = parseMacroAppItemAux(stream);
+    const { left: MacroAppItem, right: nextNextStream } = parseMacroAppItem(nextStream2);
+    return pair({
+      type: TYPES.macroAppItem,
+      text: `${MacroAppItemAux.text}${MacroAppItem.text}`
+    }, nextNextStream);
+  }, () => pair({
+    type: TYPES.macroAppItem,
+    text: ""
+  }, stream));
+});
+var parseMacroDef = memo((stream) => {
+  if (stream.head().type === MACRO_IMPORT_SYMBOL) {
+    const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => MACRO_IMPORT_SYMBOL === token.type)(stream.tail());
+    const nextStream1 = nextStream2.tail();
+    return pair({
+      type: TYPES.macroDef,
+      macroDefCode: AnyBut.text
+    }, nextStream1);
+  }
+  throw ERROR2;
+});
+var parseText = memo((stream) => {
+  return or(() => {
+    const { left: AnyBut, right: nextStream2 } = parseAnyBut((t) => !(t.type === TEXT_SYMBOL || t.type === " "))(stream);
+    if (AnyBut.text.length > 0) {
+      return pair({ type: TYPES.text, text: AnyBut.text }, nextStream2);
+    }
+    throw ERROR2;
+  }, () => {
+    const token = stream.head();
+    if (token.type !== `
+` && token.type !== "</") {
+      return pair({ type: TYPES.text, text: stream.head().text }, stream.tail());
+    }
+    throw ERROR2;
+  });
+});
+function parseList(n) {
+  return memo((stream) => {
+    return or(() => {
+      const { left: UList, right: nextStream2 } = parseUList(n)(stream);
+      return pair({ type: TYPES.list, UList }, nextStream2);
+    }, () => {
+      const { left: OList, right: nextStream2 } = parseOList(n)(stream);
+      return pair({ type: TYPES.list, OList }, nextStream2);
+    });
+  });
+}
+function parseUList(n) {
+  return memo((stream) => {
+    return or(() => {
+      const { left: ListItem, right: stream1 } = parseListItem(n, "-")(stream);
+      const { left: UList, right: stream2 } = parseUList(n)(stream1);
+      return pair({
+        type: TYPES.ulist,
+        list: [ListItem, ...UList.list]
+      }, stream2);
+    }, () => {
+      const { left: ListItem, right: stream1 } = parseListItem(n, "-")(stream);
+      return pair({ type: TYPES.ulist, list: [ListItem] }, stream1);
+    });
+  });
+}
+function parseOList(n) {
+  return memo((stream) => {
+    return or(() => {
+      const { left: ListItem, right: stream1 } = or(() => parseListItem(n, "+")(stream), () => parseListItem(n, ORDER_LIST_SYMBOL)(stream));
+      const { left: OList, right: stream2 } = parseOList(n)(stream1);
+      return pair({
+        type: TYPES.olist,
+        list: [ListItem, ...OList.list]
+      }, stream2);
+    }, () => {
+      const { left: ListItem, right: stream1 } = or(() => parseListItem(n, "+")(stream), () => parseListItem(n, ORDER_LIST_SYMBOL)(stream));
+      return pair({ type: TYPES.olist, list: [ListItem] }, stream1);
+    });
+  });
+}
+function parseListItemExpression({ stream, n, λ }) {
+  return success(stream).map((nextNextStream) => {
+    return indentation(n, nextNextStream);
+  }).filter((nextStream2) => {
+    return λ === nextStream2.head().type;
+  }).map((nextStream2) => {
+    const filterNextSpace = filterSpace(nextStream2.tail());
+    return parseExpression(filterNextSpace);
+  }).filter(({ right: nextStream2 }) => {
+    return nextStream2.head().type === `
+`;
+  }).map(({ left: Expression, right: nextStream2 }) => {
+    return pair(Expression, nextStream2.tail());
+  }).orCatch(() => {
+    throw ERROR2;
+  });
+}
+function parseListItem(n, λ) {
+  return memo((stream) => {
+    return or(() => {
+      const { left: Expression, right: stream2 } = parseListItemExpression({ stream, n, λ });
+      const { left: List, right: stream3 } = parseList(n + 1)(stream2);
+      return pair({
+        type: TYPES.listItem,
+        Expression,
+        children: List
+      }, stream3);
+    }, () => {
+      const { left: Expression, right: stream2 } = parseListItemExpression({ stream, n, λ });
+      return pair({
+        type: TYPES.listItem,
+        Expression
+      }, stream2);
+    });
+  });
+}
+var parseBreak = memo((stream) => {
+  const token = stream.head();
+  if (token.type === LINE_SEPARATOR_SYMBOL) {
+    return pair({ type: TYPES.break }, stream.tail());
+  }
+});
+function parseSingleBut(tokenPredicate) {
+  return memo((stream) => {
+    const token = stream.head();
+    if (!tokenPredicate(token)) {
+      const text = token.text || "";
+      return pair({ type: TYPES.singleBut, text }, stream.tail());
+    }
+    throw ERROR2;
+  });
+}
+var parseHtml = memo((stream) => {
+  return or(() => {
+    const { left: StartTag, right: nextStream1 } = parseStartTag(stream);
+    const { left: InnerHtml, right: nextStream2 } = returnOne([
+      {
+        predicate: () => StartTag.tag === "style" || StartTag.tag === "script",
+        value: (ss) => parseSimpleInnerHtml(ss)
+      }
+    ], (ss) => parseInnerHtml(ss))(nextStream1);
+    const { left: EndTag, right: nextStream3 } = parseEndTag(nextStream2);
+    return pair({ type: TYPES.html, StartTag, InnerHtml, EndTag }, nextStream3);
+  }, () => {
+    const { left: EmptyTag, right: nextStream2 } = parseEmptyTag(stream);
+    return pair({ type: TYPES.html, EmptyTag }, nextStream2);
+  }, () => {
+    const { left: CommentTag, right: nextStream2 } = parseCommentTag(stream);
+    return pair({ type: TYPES.html, CommentTag }, nextStream2);
+  });
+});
+var parseStartTag = memo((stream) => {
+  const token = stream.head();
+  if (token.type === "<") {
+    const nextStream1 = eatSpaces(stream.tail());
+    const { left: tagName, right: nextStream2 } = parseTagAttrName(nextStream1);
+    const nextStream3 = eatSpacesTabsAndNewLines(nextStream2);
+    const { left: Attrs, right: nextStream4 } = parseAttrs(nextStream3);
+    const nextStream5 = eatSpacesTabsAndNewLines(nextStream4);
+    if (nextStream5.head().type === ">") {
+      return pair({ type: TYPES.startTag, tag: tagName.text, Attrs }, nextStream5.tail());
+    }
+  }
+  throw ERROR2;
+});
+var parseEmptyTag = memo((stream) => {
+  const token = stream.head();
+  if (token.type === "<") {
+    const nextStream1 = eatSpaces(stream.tail());
+    const { left: tagName, right: nextStream2 } = parseTagAttrName(nextStream1);
+    const nextStream3 = eatSpacesTabsAndNewLines(nextStream2);
+    const { left: Attrs, right: nextStream4 } = parseAttrs(nextStream3);
+    const nextStream5 = eatSpacesTabsAndNewLines(nextStream4);
+    if (nextStream5.head().type === "/>") {
+      return pair({ type: TYPES.emptyTag, tag: tagName.text, Attrs }, nextStream5.tail());
+    }
+  }
+  throw ERROR2;
+});
+var parseCommentTag = memo((stream) => {
+  return success(stream).filter((nextStream2) => {
+    return nextStream2.head().type === "<!--";
+  }).map((nextStream2) => {
+    const { left: AnyBut, right: nextStream1 } = parseAnyBut((token) => token.type === "-->")(nextStream2.tail());
+    if (AnyBut.text.length > 0)
+      return pair({ type: TYPES.commentTag }, nextStream1.tail());
+    throw ERROR2;
+  }).orCatch(() => {
+    throw ERROR2;
+  });
+});
+function parseTagAttrName(tokenStream) {
+  const strBuffer = [];
+  let s = tokenStream;
+  if (isNumeric(s.head().text))
+    throw ERROR2;
+  while (!s.isEmpty()) {
+    const { left: string, right: nextStream2 } = parseCharAlphaNumName(s);
+    if (string === "")
+      break;
+    strBuffer.push(string);
+    s = nextStream2;
+  }
+  if (strBuffer.length === 0)
+    throw ERROR2;
+  return pair({ type: TYPES.tagAttrName, text: strBuffer.join("") }, s);
+}
+function parseCharAlphaNumName(tokenStream) {
+  const strBuffer = [];
+  let s = tokenStream;
+  while (!s.isEmpty() && (s.head().type === "text" || s.head().type === "-" || s.head().type === ":")) {
+    if (s.head().type === "text") {
+      let charStream = stream(s.head().text);
+      while (!charStream.isEmpty() && isAlphaNumeric(charStream.head())) {
+        strBuffer.push(charStream.head());
+        charStream = charStream.tail();
+      }
+    }
+    if (s.head().type === "-") {
+      strBuffer.push("-");
+    }
+    if (s.head().type === ":") {
+      strBuffer.push(":");
+    }
+    s = s.tail();
+  }
+  return pair(strBuffer.join(""), s);
+}
+var parseAttrs = memo((stream) => {
+  return or(() => {
+    const { left: Attr, right: nextStream2 } = parseAttr(stream);
+    const nextStreamNoSpaces = eatSpacesTabsAndNewLines(nextStream2);
+    const { left: Attrs, right: nextStream1 } = parseAttrs(nextStreamNoSpaces);
+    return pair({
+      type: TYPES.attrs,
+      attributes: [Attr, ...Attrs.attributes]
+    }, nextStream1);
+  }, () => {
+    return pair({
+      type: TYPES.attrs,
+      attributes: []
+    }, stream);
+  });
+});
+var parseAttr = memo((stream) => {
+  return or(() => {
+    return success(stream).map((nextStream2) => {
+      return parseTagAttrName(nextStream2);
+    }).filter(({ right: nextStream2 }) => {
+      return nextStream2.head().type === "=" && nextStream2.tail().head().type === '"';
+    }).map(({ left: attrName, right: nextStream2 }) => {
+      const { left: AnyBut, right: nextStream1 } = parseAnyBut((token) => token.type === '"')(nextStream2.tail().tail());
+      return pair({
+        type: TYPES.attr,
+        attributeName: attrName.text,
+        attributeValue: AnyBut.text
+      }, nextStream1.tail());
+    }).orCatch(() => {
+      throw ERROR2;
+    });
+  }, () => {
+    return success(stream).map((nextStream2) => {
+      return parseTagAttrName(nextStream2);
+    }).filter(({ right: nextStream2 }) => {
+      return nextStream2.head().type === "=" && nextStream2.tail().head().type === "'";
+    }).map(({ left: attrName, right: nextStream2 }) => {
+      const { left: AnyBut, right: nextStream1 } = parseAnyBut((token) => token.type === "'")(nextStream2.tail().tail());
+      return pair({
+        type: TYPES.attr,
+        attributeName: attrName.text,
+        attributeValue: AnyBut.text
+      }, nextStream1.tail());
+    }).orCatch(() => {
+      throw ERROR2;
+    });
+  }, () => {
+    return success(stream).map((nextStream2) => {
+      return parseTagAttrName(nextStream2);
+    }).map(({ left: attrName, right: nextStream2 }) => {
+      return pair({
+        type: TYPES.attr,
+        attributeName: attrName.text,
+        attributeValue: '"true"'
+      }, nextStream2);
+    }).orCatch(() => {
+      throw ERROR2;
+    });
+  });
+});
+var parseInnerHtml = memo((stream) => {
+  return or(() => {
+    const { left: InnerHtmlTypes, right: nextStream2 } = parseInnerHtmlTypes(stream);
+    const { left: InnerHtml, right: nextStream1 } = parseInnerHtml(nextStream2);
+    return pair({
+      type: TYPES.innerHtml,
+      innerHtmls: [InnerHtmlTypes, ...InnerHtml.innerHtmls]
+    }, nextStream1);
+  }, () => {
+    return pair({
+      type: TYPES.innerHtml,
+      innerHtmls: []
+    }, stream);
+  });
+});
+var parseSimpleInnerHtml = memo((stream) => {
+  const { left: AnyBut, right: nextStream2 } = parseAnyBut((token) => token.type === "</")(stream);
+  const text = AnyBut.text;
+  return pair({
+    type: TYPES.innerHtml,
+    innerHtmls: [{
+      type: TYPES.innerHtmlTypes,
+      text
+    }]
+  }, nextStream2);
+});
+var parseInnerHtmlTypes = memo((stream) => {
+  const filteredStream = eatSymbolsWhile(stream, (token) => token.type === " " || token.type === "\t" || token.type === `
+`);
+  return or(() => {
+    const { left: Html, right: nextStream2 } = parseHtml(filteredStream);
+    return pair({
+      type: TYPES.innerHtmlTypes,
+      Html
+    }, nextStream2);
+  }, () => {
+    const { left: Paragraph, right: nextStream2 } = parseParagraph(filteredStream);
+    return pair({
+      type: TYPES.innerHtmlTypes,
+      Paragraph
+    }, nextStream2);
+  }, () => {
+    const { left: Expression, right: nextStream2 } = parseExpression(filteredStream);
+    if (Expression.expressions.length === 0)
+      throw ERROR2;
+    return pair({
+      type: TYPES.innerHtmlTypes,
+      Expression
+    }, nextStream2);
+  });
+});
+var parseEndTag = memo((stream) => {
+  const filteredStream = eatSpacesTabsAndNewLines(stream);
+  const token = filteredStream.head();
+  if (token.type === "</") {
+    const nextStream1 = eatSpaces(filteredStream.tail());
+    const { left: tagName, right: nextStream2 } = parseTagAttrName(nextStream1);
+    const nextStream3 = eatSpaces(nextStream2);
+    if (nextStream3.head().type === ">") {
+      return pair({ type: TYPES.endTag, tag: tagName.text }, nextStream3.tail());
+    }
+  }
+  throw ERROR2;
+});
+function filterSpace(stream) {
+  return stream.head().type !== " " ? stream : stream.tail();
+}
+var indentation = (n, stream) => {
+  return eatNSymbol(n, (s) => s.head().type === " " || s.head().type === "\t")(stream);
+};
+function simplifySingleBut(expressions) {
+  let groupText = [];
+  const newExpressions = [];
+  const groupSingleBut = (singleList) => ({
+    type: TYPES.linkTypes,
+    SingleBut: {
+      type: TYPES.singleBut,
+      text: singleList.map(({ SingleBut }) => SingleBut.text).join("")
+    }
+  });
+  expressions.forEach((expression) => {
+    if (expression.SingleBut) {
+      groupText.push(expression);
+    } else {
+      if (groupText.length) {
+        newExpressions.push(groupSingleBut(groupText));
+        groupText = [];
+      }
+      newExpressions.push(expression);
+    }
+  });
+  if (groupText.length)
+    newExpressions.push(groupSingleBut(groupText));
+  return newExpressions;
+}
+function simplifyText(expressions) {
+  let groupedText = [];
+  const newExpressions = [];
+  const groupText = (textList) => ({
+    type: TYPES.expressionTypes,
+    Text: {
+      type: TYPES.text,
+      text: textList.map(({ Text }) => Text.text).join("")
+    }
+  });
+  expressions.forEach((expression) => {
+    if (expression.Text) {
+      groupedText.push(expression);
+    } else {
+      if (groupedText.length) {
+        newExpressions.push(groupText(groupedText));
+        groupedText = [];
+      }
+      newExpressions.push(expression);
+    }
+  });
+  if (groupedText.length)
+    newExpressions.push(groupText(groupedText));
+  return newExpressions;
+}
+function memo(fn) {
+  const cache = new Map;
+  return function(stream) {
+    const key = hashTokens(stream);
+    if (cache.has(key)) {
+      const result = cache.get(key);
+      if (result && result.throw) {
+        throw result.throw;
+      }
+      return result;
+    } else {
+      try {
+        const result = fn(stream);
+        cache.set(key, result);
+        return result;
+      } catch (e) {
+        cache.set(key, { throw: e });
+        throw e;
+      }
+    }
+  };
+}
+function hashTokens(tokens) {
+  const str = tokens.map((t) => t.type !== "text" ? t.type : t.text).join("|");
+  let hash = 0;
+  for (let i = 0;i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = (hash << 5) - hash + char;
+    hash = hash & hash;
+  }
+  return hash;
+}
+
 // src/Macro.js
 var {readFile} = (() => ({}));
 var {readFileSync: readFileSync2} = (() => ({}));
 var isNode = typeof window === "undefined";
-var myFetch = isNode ? (path2) => readFile(path2, { encoding: "utf8" }) : (path2) => {
-  return fetch(path2).then((f) => f.text());
+var myFetch = isNode ? (path) => readFile(path, { encoding: "utf8" }) : (path) => {
+  return fetch(path).then((f) => f.text());
 };
 function parseSymbol(symbol) {
   const sym = [...symbol];
-  return (stream2) => {
-    let s = stream2;
-    let i2 = 0;
-    while (i2 < sym.length) {
-      if (s.head() === sym[i2]) {
-        i2++;
+  return (stream) => {
+    let s = stream;
+    let i = 0;
+    while (i < sym.length) {
+      if (s.head() === sym[i]) {
+        i++;
         s = s.tail();
       } else {
         throw new Error(`Error occurred while parsing ${symbol}`);
@@ -62847,8 +62866,8 @@ function parseSymbol(symbol) {
   };
 }
 function parseAnyBut2(str) {
-  return (stream2) => {
-    let nextStream2 = stream2;
+  return (stream) => {
+    let nextStream2 = stream;
     const textArray = [];
     while (!nextStream2.isEmpty() && !(nextStream2.head() === str)) {
       textArray.push(nextStream2.head());
@@ -62888,8 +62907,8 @@ function parseMacroArgs2(macroArgsStr) {
 async function getMacros(macroDef) {
   const { left: macroImports, right: nextStream } = parseMacroImports(stream(macroDef));
   let finalCode = normalizeMacroCode(nextStream.toString());
-  await Promise.all(macroImports.imports.map(async (path2) => {
-    const file = await myFetch(path2);
+  await Promise.all(macroImports.imports.map(async (path) => {
+    const file = await myFetch(path);
     finalCode += normalizeMacroCode(file);
   }));
   let MACROS = {};
@@ -62902,9 +62921,9 @@ function normalizeMacroCode(macroFiles) {
     const stream1 = stream(splitMACROS[1]).filter((x) => x !== " ");
     let { right: stream2 } = parseAnyBut2("{")(stream1);
     stream2 = stream2.tail();
-    const { left: functions2 } = parseAnyBut2("}")(stream2);
+    const { left: functions } = parseAnyBut2("}")(stream2);
     const finalCode2 = `${splitMACROS[0]}
- ${functions2.text.split(",").map((f) => `MACROS["${f}"] = ${f};`).join(`
+ ${functions.text.split(",").map((f) => `MACROS["${f}"] = ${f};`).join(`
 `)}`;
     return finalCode2;
   }
@@ -62936,17 +62955,17 @@ function parseNewLineAndSpaces(charStream) {
 }
 
 // src/Render.js
-function render3(tree) {
+function render2(tree) {
   return new Render().render(tree);
 }
-function renderToString3(tree, options) {
+function renderToString2(tree, options) {
   return new Render().abstractRender(tree).then((doc) => doc.toString(options));
 }
 
 class Render {
   render(tree) {
     if (typeof window === "undefined")
-      return renderToString3(tree);
+      return renderToString2(tree);
     return this.abstractRender(tree).then((doc) => {
       const htmlString = doc.toString();
       const parser = new DOMParser;
@@ -63054,9 +63073,9 @@ class Render {
     return container;
   }
   renderAnyBut(anyBut) {
-    const { text: text2 } = anyBut;
+    const { text } = anyBut;
     const container = buildDom("span");
-    container.inner(text2);
+    container.inner(text);
     return container;
   }
   renderCode(code, context) {
@@ -63116,15 +63135,15 @@ class Render {
     const expression = this.renderLinkExpression(LinkExpression, context);
     const container = buildDom("a");
     container.appendChild(expression);
-    either(link, refId).mapLeft((link2) => {
-      container.attr("href", link2);
-      link2.includes("http") && container.attr("target", "_blank");
-    }).mapRight((refId2) => {
+    either(link, refId).mapLeft((link) => {
+      container.attr("href", link);
+      link.includes("http") && container.attr("target", "_blank");
+    }).mapRight((refId) => {
       const { links } = context;
-      if (!links.id2dom[refId2]) {
-        links.id2dom[refId2] = [];
+      if (!links.id2dom[refId]) {
+        links.id2dom[refId] = [];
       }
-      links.id2dom[refId2].push(container);
+      links.id2dom[refId].push(container);
     });
     return container;
   }
@@ -63175,7 +63194,7 @@ class Render {
       footnotes.domBuilder = footnotesDiv;
     }
     context.finalActions.push(() => {
-      footnotes.domBuilder.getChildren()[1].insertChild(footnotes.id2label[id] - 1, buildDom("li").appendChild(this.renderExpression(Expression, context), ...footnotes.id2dom[id].map((_, i2) => buildDom("a").attr("id", `fnDef${id}`).attr("href", `#fn${id}-${i2}`).inner("↩"))));
+      footnotes.domBuilder.getChildren()[1].insertChild(footnotes.id2label[id] - 1, buildDom("li").appendChild(this.renderExpression(Expression, context), ...footnotes.id2dom[id].map((_, i) => buildDom("a").attr("id", `fnDef${id}`).attr("href", `#fn${id}-${i}`).inner("↩"))));
       footnotes.id2dom[id].forEach((dom) => dom.attr("href", `#fnDef${id}`));
     });
     return buildDom("div");
@@ -63205,15 +63224,15 @@ class Render {
     const container = buildDom("div");
     container.attr("style", "text-align:center;");
     let mediaElem;
-    either(link, refId).mapLeft((link2) => {
-      mediaElem = this.getMediaElementFromSrc(link2);
+    either(link, refId).mapLeft((link) => {
+      mediaElem = this.getMediaElementFromSrc(link);
       mediaElem.style("max-width: 97%;");
-    }).mapRight((refId2) => {
+    }).mapRight((refId) => {
       mediaElem = buildDom("div");
-      if (!links.id2dom[refId2]) {
-        links.id2dom[refId2] = [];
+      if (!links.id2dom[refId]) {
+        links.id2dom[refId] = [];
       }
-      links.id2dom[refId2].push(mediaElem);
+      links.id2dom[refId].push(mediaElem);
     });
     const caption = this.renderExpression(LinkExpression, context);
     mediaElem.attr("alt", createIdFromExpression(caption));
@@ -63300,8 +63319,8 @@ class Render {
   }
   renderMacroDef(macroDef2, context) {
     context.finalActions.push(async () => {
-      const macros2 = await getMacros(macroDef2.macroDefCode);
-      Object.assign(context.macros, macros2);
+      const macros = await getMacros(macroDef2.macroDefCode);
+      Object.assign(context.macros, macros);
     });
     return buildDom();
   }
@@ -63340,8 +63359,8 @@ class Render {
     });
     return container;
   }
-  renderText(text2) {
-    const { text: txt } = text2;
+  renderText(text) {
+    const { text: txt } = text;
     const container = buildDom("span");
     container.inner(sanitizeText(txt));
     return container;
@@ -63383,9 +63402,9 @@ class Render {
     return container;
   }
   renderSingleBut(singleBut) {
-    const { text: text2 } = singleBut;
+    const { text } = singleBut;
     const container = buildDom("span");
-    container.inner(text2);
+    container.inner(text);
     return container;
   }
   renderHtml(html, context) {
@@ -63395,9 +63414,9 @@ class Render {
         value: (h) => {
           const { StartTag, InnerHtml, EndTag } = h;
           if (StartTag.tag.text !== EndTag.tag.text) {
-            const container2 = buildDom("tag");
-            container2.inner(`startTag and endTag are not the same, ${StartTag.tag.text} !== ${EndTag.tag}`);
-            return container2;
+            const container = buildDom("tag");
+            container.inner(`startTag and endTag are not the same, ${StartTag.tag.text} !== ${EndTag.tag}`);
+            return container;
           }
           const { tag, Attrs } = StartTag;
           const container = buildDom(tag);
@@ -63435,23 +63454,23 @@ class Render {
   renderInnerHtmlTypes(innerHtmlTypes, context) {
     return returnOne([
       {
-        predicate: (i2) => !!i2.Html,
-        value: (i2) => {
-          const { Html } = i2;
+        predicate: (i) => !!i.Html,
+        value: (i) => {
+          const { Html } = i;
           return this.renderHtml(Html, context);
         }
       },
       {
-        predicate: (i2) => !!i2.Paragraph,
-        value: (i2) => {
-          const { Paragraph } = i2;
+        predicate: (i) => !!i.Paragraph,
+        value: (i) => {
+          const { Paragraph } = i;
           return this.renderParagraph(Paragraph, context);
         }
       },
       {
-        predicate: (i2) => !!i2.Expression,
-        value: (i2) => {
-          const { Expression } = i2;
+        predicate: (i) => !!i.Expression,
+        value: (i) => {
+          const { Expression } = i;
           return this.renderExpression(Expression, context);
         }
       }
@@ -63558,10 +63577,10 @@ var es_default = import_lib.default;
 var version = "4.1.11";
 
 // src/CodeRender/CodeRender.js
-function render4(tree) {
+function render3(tree) {
   return new CodeRender().render(tree);
 }
-function renderToString4(tree, options) {
+function renderToString3(tree, options) {
   return new CodeRender().abstractRender(tree).then((doc) => doc.toString(options));
 }
 
@@ -63654,10 +63673,10 @@ function createCopyButton(string2copy, context) {
 }
 
 // src/MathRender.js
-function render5(tree) {
+function render4(tree) {
   return new MathRender().render(tree);
 }
-function renderToString5(tree, options) {
+function renderToString4(tree, options) {
   return new MathRender().abstractRender(tree).then((doc) => doc.toString(options));
 }
 
@@ -63686,15 +63705,15 @@ class MathRender extends Render {
   }
 }
 // src/NabladownRender.js
-function render6(tree) {
+function render5(tree) {
   return new NabladownRender().render(tree);
 }
-function renderToString6(tree, options) {
+function renderToString5(tree, options) {
   return new NabladownRender().abstractRender(tree).then((doc) => doc.toString(options));
 }
 var NabladownRender = composeRender(MathRender, CodeRender);
 export {
-  renderToString6 as renderToString,
-  render6 as render,
-  NabladownRender as Render
+  NabladownRender as Render,
+  render5 as render,
+  renderToString5 as renderToString
 };

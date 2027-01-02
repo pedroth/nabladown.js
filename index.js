@@ -488,20 +488,25 @@ ${content.replaceAll("```", "\\`\\`\\`")}
 }
 
 const astViewerRender = ast => {
-  const json = JSON.stringify(ast, null, 3)
-  const container = document.createElement("iframe");
-  container.setAttribute("src", "https://jsoncrack.com/widget");
-  container.setAttribute("id", "CRACK");
-  container.setAttribute("width", "100%");
-  container.setAttribute("height", "100%");
-  setTimeout(() => {
-    container.contentWindow.postMessage(
-      {
-        json
-      },
-      "*"
-    )
-  }, 1000);
+  // escape "<" so that the AST text cannot close the script tag
+  const json = JSON.stringify(JSON.stringify(ast)).replaceAll("<", "\\u003c");
+  const container = document.createElement("div");
+  // renderFactory writes this as HTML into the output iframe, so the script runs there
+  const script = document.createElement("script");
+  script.textContent = `
+    window.addEventListener("message", e => {
+      const widget = document.getElementById("CRACK");
+      // any message from the widget means it is ready (it posts null when cross-origin)
+      if (e.source !== widget.contentWindow) return;
+      widget.contentWindow.postMessage({ json: ${json}, options: { theme: "dark" } }, "*");
+    });
+  `;
+  const widget = document.createElement("iframe");
+  widget.setAttribute("src", "https://jsoncrack.com/widget");
+  widget.setAttribute("id", "CRACK");
+  widget.setAttribute("style", "width: 100%; height: 95vh; border: none;");
+  container.appendChild(script);
+  container.appendChild(widget);
   return container;
 }
 
